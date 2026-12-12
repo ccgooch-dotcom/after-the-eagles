@@ -1,4 +1,5 @@
 import { RoadVignette } from '../art/RoadVignette';
+import { WaxSealButton } from '../art/WaxSeal';
 
 export function Title({ onNewJourney }: { onNewJourney: () => void }) {
   return (
@@ -19,9 +20,11 @@ export function Title({ onNewJourney }: { onNewJourney: () => void }) {
       </header>
 
       <nav class="actions">
-        <button class="btn primary" onClick={onNewJourney}>
-          New Journey
-        </button>
+        <WaxSealButton onClick={onNewJourney}>
+          New
+          <br />
+          Journey
+        </WaxSealButton>
       </nav>
     </div>
   );
