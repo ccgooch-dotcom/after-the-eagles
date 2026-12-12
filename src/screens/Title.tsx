@@ -1,7 +1,13 @@
 import { RoadVignette } from '../art/RoadVignette';
 import { WaxSealButton } from '../art/WaxSeal';
 
-export function Title({ onNewJourney }: { onNewJourney: () => void }) {
+interface Props {
+  canContinue: boolean;
+  onContinue: () => void;
+  onNewJourney: () => void;
+}
+
+export function Title({ canContinue, onContinue, onNewJourney }: Props) {
   return (
     <div class="screen title">
       <header class="title-top">
@@ -20,11 +26,20 @@ export function Title({ onNewJourney }: { onNewJourney: () => void }) {
       </header>
 
       <nav class="actions">
-        <WaxSealButton onClick={onNewJourney}>
-          New
-          <br />
-          Journey
-        </WaxSealButton>
+        {canContinue ? (
+          <>
+            <WaxSealButton onClick={onContinue}>Continue</WaxSealButton>
+            <button class="btn quiet" onClick={onNewJourney}>
+              New Journey
+            </button>
+          </>
+        ) : (
+          <WaxSealButton onClick={onNewJourney}>
+            New
+            <br />
+            Journey
+          </WaxSealButton>
+        )}
       </nav>
     </div>
   );

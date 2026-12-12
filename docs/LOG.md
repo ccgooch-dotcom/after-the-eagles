@@ -23,3 +23,26 @@ A short, plain-language record of what was built and what was decided.
 ### Change after review
 
 - At the owner's request, New Journey is now a round terracotta wax seal with the words pressed into it, matching the app icon. It presses down slightly when tapped.
+
+## Milestone 1: Walk the road (December 2026)
+
+**Built**
+
+- **The map:** the road from Soissons to Autun with its one fork at Reims, drawn in ink and watercolour washes in code. Rivers are marked with their Latin names. The two crossings are marked with red crosses; they come into play in Milestone 3.
+- **Choosing a leg:** tap a glowing stop on the map, or one of the buttons under it. The leg's cost in bread and days and one line of rumour appear before you commit, with Set out and Back. If you don't have enough bread, a warning says what hunger will cost.
+- **Walking:** the road line draws itself, then you arrive at the next stop.
+- **Every stop:** an arrival page showing what the place was "Under Rome" and what it is "Now", with the Latin name and the modern name.
+- **Hunger,** as in the brief. If a leg costs more bread than you have, you still go, eat what you have, lose 2 extra days, and have one action at that stop instead of two (the actions themselves arrive in Milestone 2).
+- **Automatic saving** after every tap. Closing the game at any moment and reopening it returns to the same screen with the same numbers.
+- **Continue** on the title page, which appears once a journey exists. The small Æ seal at the top right of the game screens returns to the title page.
+- **New Journey** asks before replacing a journey in progress.
+- **The writing** now lives in plain text files in `content/`, separate from the code. The game checks them every time it is built. A mistake there (a missing section, a mistyped heading, an over-long passage) stops the publish with a clear message instead of breaking the game.
+
+**Decided**
+
+- Reopening the game goes straight back to the screen you were on, as the brief says, rather than stopping at the title page first.
+- When you arrive hungry, you eat whatever bread you had left, so bread goes to 0.
+- Until markets arrive in Milestone 2, there is no way to get more bread, so every journey arrives hungry for the last two or three legs.
+- Found while testing: the back way needs 9 bread in total, one more than he can carry, so it always needs one purchase on the way. This seems right (the back way is meant to cost more food) and will matter once markets exist.
+- At Autun the hunger note is not shown, since the journey is over.
+- The prologue (Milestone 4) will replace the Soissons page; for now Soissons has a short arrival page.
