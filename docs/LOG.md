@@ -19,3 +19,7 @@ A short, plain-language record of what was built and what was decided.
 - The title screen has no Continue button yet, because there is nothing to save until Milestone 1. Continue arrives with saving.
 - Settings (text size, sound) is left off the title screen for now. The text-size setting is planned for Milestone 5, and there is no sound in the first version. The button can come back when there is something behind it.
 - Some of the build tools report moderate security warnings. They only run while the game is being built, and none of their code ends up in the game on the phone.
+
+### Change after review
+
+- At the owner's request, New Journey is now a round terracotta wax seal with the words pressed into it, matching the app icon. It presses down slightly when tapped.
