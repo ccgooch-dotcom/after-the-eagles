@@ -1,0 +1,196 @@
+/* After the Eagles: parchment page style.
+   Palette from the brief: parchment, ink, terracotta, ochre, olive, slate blue. */
+:root {
+  --parchment: #e9dfc7;
+  --ink: #2e2a25;
+  --terracotta: #a8553a;
+  --ochre: #c49a3c;
+  --olive: #6b6e4a;
+  --slate: #5c6f7b;
+  --ink-soft: rgba(46, 42, 37, 0.72);
+  --serif: 'EB Garamond', Georgia, 'Times New Roman', serif;
+  /* Text size: later milestones let the player change this. */
+  font-size: 18px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body {
+  font-family: var(--serif);
+  color: var(--ink);
+  background-color: var(--parchment);
+  /* Paper grain, generated in code: fine noise tinted brown, plus darker edges. */
+  background-image:
+    radial-gradient(ellipse at 50% 40%, rgba(255, 250, 235, 0.55) 0%, rgba(255, 250, 235, 0) 60%),
+    radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, 0) 55%, rgba(110, 80, 40, 0.22) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.36 0 0 0 0 0.27 0 0 0 0 0.14 0 0 0 0.13 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23p)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.008' numOctaves='3' seed='9'/%3E%3CfeColorMatrix values='0 0 0 0 0.55 0 0 0 0 0.42 0 0 0 0 0.2 0 0 0 0.16 0'/%3E%3C/filter%3E%3Crect width='600' height='600' filter='url(%23m)'/%3E%3C/svg%3E");
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+#app {
+  height: 100%;
+}
+
+/* One page fills the screen exactly: nothing scrolls, nothing needs zooming. */
+.page {
+  height: 100vh;
+  height: 100dvh;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: max(16px, env(safe-area-inset-top)) 22px max(20px, env(safe-area-inset-bottom));
+  animation: fade-in 600ms ease-out both;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page {
+    animation: none;
+  }
+}
+
+.screen {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.title-top {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.eyebrow {
+  margin: 0 0 0.4rem;
+  font-size: 0.8rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--terracotta);
+}
+
+h1 {
+  margin: 0;
+  font-weight: 600;
+  font-size: clamp(2.3rem, 12vw, 3.4rem);
+  line-height: 1.02;
+  letter-spacing: 0.01em;
+}
+
+h2 {
+  margin: 0 0 0.8rem;
+  font-weight: 600;
+  font-size: 1.7rem;
+  line-height: 1.1;
+}
+
+.rule {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 70%;
+  margin: 0.5rem 0 0;
+  color: var(--terracotta);
+  font-size: 1.1rem;
+}
+
+.rule span {
+  flex: 1;
+  height: 1px;
+  background: var(--ink);
+  opacity: 0.35;
+}
+
+.vignette {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 30dvh;
+  margin: 0.4rem 0 0.2rem;
+}
+
+.lede {
+  margin: 0;
+  max-width: 26em;
+  font-style: italic;
+  font-size: 1.02rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+.notice p {
+  max-width: 24em;
+  line-height: 1.5;
+  margin: 0 0 0.8rem;
+}
+
+.small {
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+}
+
+/* Buttons sit in the lower part of the screen, big enough for a thumb. */
+.actions {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 18px;
+}
+
+.btn {
+  min-height: 56px;
+  width: 100%;
+  padding: 0 1.2rem;
+  font-family: var(--serif);
+  font-size: 1.2rem;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  background: rgba(255, 250, 235, 0.35);
+  border: 1.5px solid var(--ink);
+  border-radius: 3px;
+  box-shadow: 0 2px 0 rgba(46, 42, 37, 0.18);
+  cursor: pointer;
+  transition: transform 80ms ease-out, background-color 120ms;
+}
+
+.btn:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 rgba(46, 42, 37, 0.18);
+}
+
+.btn.primary {
+  color: var(--parchment);
+  background: var(--terracotta);
+  border-color: #7e3b27;
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--slate);
+  outline-offset: 3px;
+}
