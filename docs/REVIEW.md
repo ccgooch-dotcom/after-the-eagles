@@ -246,3 +246,4 @@ Words in {curly brackets} are filled in by the game.
 - [Step back]: under a way through a crossing, to choose again
 - [I am certain] and [Think again]: under the deadly question at the Marne
 - [Begin a new journey] and [Title]: under the last page
+- [Settings] on the title page, and on the Settings page "Text size" with [Smaller], [Usual], [Larger] and [Largest]. The sample under them is a line from your Reims arrival.

@@ -188,3 +188,25 @@ The complete script in `docs/STORY.md` is now in the game, word for word. It rep
 - Messages and rumour lines are marked Draft, because they come after Auxerre in the script.
 - A save made before this update keeps working, but a stop may show fewer people if one of the old people (now replaced) was chosen for it.
 - `docs/REVIEW.md` now holds only my own words: the journal lines, the satchel descriptions, short messages and button labels. It points to the parts of the script awaiting your read-through instead of repeating them.
+
+## Milestone 5: A finished journey (first part)
+
+**New**
+
+- **Text size.** The title page has a Settings page with four text sizes: Smaller, Usual, Larger and Largest. The choice is kept on the phone, apart from the journey, so a new journey keeps it. The bar along the top and the wax buttons grow only a little past the usual size, so they always fit.
+- **Two journeys in a row differ.** The game remembers the journey before. At least one letter always has a different fate, and at each stop where two of three people are offered, someone not offered last time comes first.
+- **The map.** While he walks a leg, his marker now moves along the road as it is drawn.
+- **Balance checks.** A simulated player now plays thousands of journeys by the real rules each time the game is built: a careful one (delivers every letter, buys bread before he needs it, never gives up a letter) and a careless one (every choice at random).
+
+**What the balance checks found** (no numbers needed changing)
+
+- A careful player arrives with all three letters delivered every time. The fastest journey is 13 days: the 14 days of road, less the day saved at the march with the warrant and the steward's ring.
+- A careless player delivers all three letters about 1 time in 100, and loses at least one letter at a crossing 4 times in 5.
+- Careful journeys mostly take 14 to 18 days. About a quarter of them still arrive hungry somewhere, so bread stays a real concern without being a constant one. Most end with little or no coin and bread left.
+- Careless journeys take from 13 to 30 days, so all three day-bands of the ending are reached.
+- A journey is about 4,000 words of reading and about 60 taps: roughly 25 to 30 minutes, inside the brief's 20 to 40.
+
+**Decided**
+
+- The Settings page has no sound setting yet, since sound is on the brief's "later" list.
+- The careful and careless players are part of the automatic checks, so a later change to the numbers that broke these promises would be caught.

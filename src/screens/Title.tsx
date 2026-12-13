@@ -5,9 +5,10 @@ interface Props {
   canContinue: boolean;
   onContinue: () => void;
   onNewJourney: () => void;
+  onSettings: () => void;
 }
 
-export function Title({ canContinue, onContinue, onNewJourney }: Props) {
+export function Title({ canContinue, onContinue, onNewJourney, onSettings }: Props) {
   return (
     <div class="screen title">
       <header class="title-top">
@@ -40,6 +41,9 @@ export function Title({ canContinue, onContinue, onNewJourney }: Props) {
             Journey
           </WaxSealButton>
         )}
+        <button class="link" onClick={onSettings}>
+          Settings
+        </button>
       </nav>
     </div>
   );

@@ -9,7 +9,7 @@
   --slate: #5c6f7b;
   --ink-soft: rgba(46, 42, 37, 0.72);
   --serif: 'EB Garamond', Georgia, 'Times New Roman', serif;
-  /* Text size: later milestones let the player change this. */
+  /* The usual text size; the Settings page can change it (see game/settings.ts). */
   font-size: 18px;
 }
 
@@ -189,7 +189,8 @@ h2 {
   position: relative;
   color: #ecdcc4;
   font-weight: 600;
-  font-size: 1.05rem;
+  /* Wax buttons hold one short line; past the usual size they grow only a little. */
+  font-size: min(1.05rem, 20px);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   text-shadow:
@@ -282,10 +283,11 @@ h2 {
   flex: 0 0 auto;
   display: flex;
   align-items: center;
-  gap: 1.1rem;
   padding: 2px 0 8px;
   border-bottom: 1px solid rgba(46, 42, 37, 0.25);
-  font-size: 1rem;
+  /* The status line grows with the text size only so far, so it always fits across the screen. */
+  font-size: min(1rem, 19px);
+  gap: min(1.1rem, 16px);
 }
 
 .stat {
@@ -570,11 +572,17 @@ h2 {
 
 .btn.choice {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.6rem;
+  column-gap: 0.6rem;
+  row-gap: 0.1rem;
   text-align: left;
   font-size: 1.1rem;
+}
+
+.choice-name {
+  flex: 1 1 7rem;
 }
 
 .choice-name small {
@@ -1146,4 +1154,45 @@ h2 {
 
 .reading.ending .ornament {
   text-align: center;
+}
+
+/* ---------- Settings ---------- */
+.settings h2 {
+  text-align: center;
+  margin: 0 0 1rem;
+}
+
+.settings h3 {
+  margin: 0 0 0.6rem;
+  font-weight: 400;
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--terracotta);
+}
+
+.sizes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.btn.size {
+  padding: 0 0.4rem;
+  letter-spacing: 0.02em;
+}
+
+.btn.size.chosen {
+  background: rgba(168, 85, 58, 0.14);
+  border-color: var(--terracotta);
+  border-width: 2.5px;
+  color: var(--terracotta);
+}
+
+.sample {
+  margin: 1.2rem 0 0;
+  padding: 0.8rem 0.9rem;
+  line-height: 1.45;
+  border-left: 3px solid var(--ochre);
+  background: rgba(196, 154, 60, 0.12);
 }

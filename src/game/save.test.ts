@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { content, world } from '../content/content';
 import { legsFrom, type StopId } from './road';
-import { askAboutRoad, buyBread, crossBy, newJourney, takeChoice, travel, whyNot, type Journey } from './rules';
-import { clear, deserialise, load, save, SAVE_KEY, type Storage, type View } from './save';
+import { askAboutRoad, buyBread, crossBy, newJourney, rememberJourney, takeChoice, travel, whyNot, type Journey } from './rules';
+import { clear, deserialise, load, loadPrevious, save, savePrevious, PREVIOUS_KEY, SAVE_KEY, type Storage, type View } from './save';
 
 function memoryStorage(): Storage & { data: Map<string, string> } {
   const data = new Map<string, string>();
@@ -33,6 +33,21 @@ function everyStateOnTheRoad(): Journey[] {
 }
 
 describe('saving', () => {
+  it('remembers the journey before, apart from the save, so the next can differ', () => {
+    const s = memoryStorage();
+    expect(loadPrevious(s)).toBeUndefined();
+    const first = travel(newJourney(3), 'reims', world);
+    savePrevious(s, rememberJourney(first));
+    clear(s);
+    const previous = loadPrevious(s)!;
+    expect(previous.offered).toEqual(first.drawn);
+    const second = newJourney(4, previous);
+    save(s, second, { screen: 'stop' });
+    expect(load(s)!.journey.lastOffered).toEqual(first.drawn);
+    s.setItem(PREVIOUS_KEY, '{"offered": 3}');
+    expect(loadPrevious(s)).toBeUndefined();
+  });
+
   it('a saved game reloads to an identical state, at every point of every journey', () => {
     const views: View[] = [
       { screen: 'intro', page: 3 },
