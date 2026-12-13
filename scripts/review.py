@@ -15,7 +15,7 @@ def parse(path):
             m = re.match(r'^([^:]+):\s*(.*)$', l)
             if m: fields[m.group(1)] = m.group(2)
         else:
-            m = re.match(r'^(Cost|Gain|Requires|Journal):\s*(.*)$', l)
+            m = re.match(r'^(Cost|Gain|Requires|Journal|Called|Needs|Price|Learn|Group|Deadly):\s*(.*)$', l)
             if m and not cur['text']: cur['fields'][m.group(1)] = m.group(2)
             else: cur['text'].append(l)
     for s in sections:
@@ -31,9 +31,32 @@ out = ['# Story text for review', '',
        '**How to read it:** "Costs" is shown on the button before the choice is taken. "Gains" is not shown, so it comes as a surprise. "Journal" is the line added to the journal.',
        '']
 
+# Crossings (newest first)
+out += ['## Part 1: The crossings (Milestone 3)', '',
+        'Each way through is a button. "Needs" is what he must hold; each thing needed gets its own short paragraph, played one tap at a time, then the last paragraph says what happens. "Price" is shown on the button. "Heard by asking" is what he learns when he asks about the road; ways without it are always shown.', '']
+for i, cid in enumerate(['marne', 'march'], 1):
+    title, f, secs = parse(os.path.join(C, 'crossings', cid + '.md'))
+    out += [f'### {i}. {title}', '']
+    if 'Warning' in f: out += [f'*Warning, heard when asking about the road at Reims:* "{f["Warning"]}"', '']
+    for s in secs:
+        if s['name'].startswith('Way: '):
+            fx = s['fields']
+            out += [f'**[{s["name"][5:]}]**  ']
+            meta = []
+            if 'Needs' in fx: meta.append(f'Needs: {fx["Needs"]}')
+            if 'Price' in fx: meta.append(f'Price: {fx["Price"]}')
+            if 'Deadly' in fx: meta.append(f'Deadly {fx["Deadly"]}')
+            if meta: out += ['*' + ' · '.join(meta) + '*  ']
+            if 'Learn' in fx: out += [f'*Heard by asking:* "{fx["Learn"]}"  ']
+            out += [f'*Journal:* "{fx.get("Journal","")}"', '']
+            out += [x for p in s['paras'] for x in ('> ' + p, '>')][:-1] + ['']
+        else:
+            out += [f'**{s["name"]}.**', ''] + [p for para in s['paras'] for p in (para, '')]
+out += ['*{letter} is filled in by the game with the letter he chose, for example "the will".*', '']
+
 # Encounters, in road order
 order = ['almoner', 'milestone', 'culvert', 'hearth', 'deserter', 'emperor', 'veteran', 'steward']
-out += ['## Part 1: People on the road (Milestone 2)', '']
+out += ['## Part 2: People on the road (Milestone 2)', '']
 for i, eid in enumerate(order, 1):
     title, f, secs = parse(os.path.join(C, 'encounters', eid + '.md'))
     out += [f'### {i}. {title}', '', f'*Met at:* {f.get("Where")}  ', f'*Hint shown at the stop:* {f.get("Hint")}', '']
@@ -55,13 +78,13 @@ for i, eid in enumerate(order, 1):
             out += ['']
 
 title, f, secs = parse(os.path.join(C, 'favours.md'))
-out += ['## Part 2: Favours (shown in the satchel)', '']
+out += ['## Part 3: Favours (shown in the satchel)', '']
 for s in secs: out += [f'**{s["name"]}.** ' + ' '.join(s['paras']), '']
 title, f, secs = parse(os.path.join(C, 'letters.md'))
-out += ['## Part 3: Letters (shown in the satchel)', '']
-for s in secs: out += [f'**{s["name"]}.** ' + ' '.join(s['paras']), '']
+out += ['## Part 4: Letters (shown in the satchel)', '']
+for s in secs: out += [f'**{s["name"]}** (called "{s["fields"].get("Called", "")}" in a sentence). ' + ' '.join(s['paras']), '']
 
-out += ['## Part 4: Stops (from Milestone 1)', '']
+out += ['## Part 5: Stops (from Milestone 1)', '']
 for sid in ['reims', 'chalons', 'villa', 'troyes', 'auxerre', 'autun']:
     title, f, secs = parse(os.path.join(C, 'stops', sid + '.md'))
     price = f.get('Bread price')
@@ -72,10 +95,10 @@ for sid in ['reims', 'chalons', 'villa', 'troyes', 'auxerre', 'autun']:
         out += [f'**{s["name"]}.** ' + s['paras'][0], ''] + [p for para in s['paras'][1:] for p in (para, '')]
 
 title, f, secs = parse(os.path.join(C, 'legs.md'))
-out += ['## Part 5: Rumours of the road (shown with each leg)', '']
+out += ['## Part 6: Rumours of the road (shown with each leg)', '']
 for s in secs: out += [f'**{s["name"]}.** ' + ' '.join(s['paras']), '']
 title, f, secs = parse(os.path.join(C, 'messages.md'))
-out += ['## Part 6: Other passages', '', 'Words in {curly brackets} are filled in by the game.', '']
+out += ['## Part 7: Other passages', '', 'Words in {curly brackets} are filled in by the game.', '']
 for s in secs: out += [f'**{s["name"]}.** ' + ' '.join(s['paras']), '']
 
 open(os.path.join(root, 'docs', 'REVIEW.md'), 'w', encoding='utf8').write('\n'.join(out).rstrip() + '\n')

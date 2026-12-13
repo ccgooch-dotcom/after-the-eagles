@@ -2,7 +2,8 @@ import { useEffect } from 'preact/hooks';
 import { BreadIcon, DayIcon } from '../art/Icons';
 import { RoadMap } from '../art/RoadMap';
 import { content } from '../content/content';
-import { START, findLeg, legsFrom, type Leg, type StopId } from '../game/road';
+import { START, crossingOn, findLeg, legsFrom, type Leg, type StopId } from '../game/road';
+import { crossingInSentence } from './journalText';
 import { HUNGER_EXTRA_DAYS, wouldBeHungry, type Journey } from '../game/rules';
 import { Status } from './Status';
 
@@ -118,6 +119,9 @@ function LegPreview({ journey, leg, onSetOut, onBack }: { journey: Journey; leg:
           {leg.road.charAt(0).toUpperCase() + leg.road.slice(1)}, to {names[leg.to].modern}
         </p>
         <p class="rumour">{content.rumours.get(leg)}</p>
+        {crossingOn(leg.from) && (
+          <p class="crossing-ahead">{content.messages.crossingAhead.replace('{crossing}', crossingInSentence(crossingOn(leg.from)!))}</p>
+        )}
         {hungry && (
           <p class="warning">
             {journey.provisions === 0 ? 'No bread' : `Only ${journey.provisions} bread`} for this road. You will arrive

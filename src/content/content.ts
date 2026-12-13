@@ -1,8 +1,9 @@
 // Loads every story file and checks it against what the game needs.
 // The automated tests run this, and the game is not built if anything is wrong.
+import type { Crossing, LetterId, Need, Way } from '../game/crossings';
 import type { Amounts, Choice, Encounter } from '../game/encounters';
 import { FAVOURS, FAVOUR_IDS, favourByName, type FavourId } from '../game/favours';
-import { LEGS, START, STOPS, STOP_ORDER, legName, type Leg, type StopId } from '../game/road';
+import { CROSSINGS, LEGS, START, STOPS, STOP_ORDER, legName, type CrossingId, type Leg, type StopId } from '../game/road';
 import type { World } from '../game/rules';
 import { ContentError, expectSections, parseDoc } from './parse';
 
@@ -23,6 +24,8 @@ export interface IntroPage {
 export interface Letter {
   title: string;
   text: string;
+  /** How the letter is named in a sentence: "the will". */
+  called: string;
 }
 
 export interface Content {
@@ -36,10 +39,17 @@ export interface Content {
     journalArriveHungry: string;
     journalBuy: string;
     journalDrop: string;
+    journalAsk: string;
+    journalAskNothing: string;
+    askNothing: string;
+    crossingAhead: string;
+    letterGivenUp: string;
   };
   encounters: Encounter[];
   favours: Record<FavourId, string>;
+  /** The satchel's four letters, in order: the three he carries for others, then his own. */
   letters: Letter[];
+  crossings: Record<CrossingId, Crossing>;
   breadPrice: Partial<Record<StopId, number>>;
   /** Files whose "Status:" line says Draft (not yet approved by the owner). */
   drafts: string[];
@@ -52,6 +62,11 @@ const MESSAGE_SECTIONS = [
   'Journal: arriving hungry',
   'Journal: buying bread',
   'Journal: letting a favour go',
+  'Journal: asking about the road',
+  'Journal: asking, nothing new',
+  'Asking, nothing new',
+  'Map: a crossing ahead',
+  'Satchel: a letter given up',
 ];
 
 /** The placeholders each message may use. */
@@ -61,7 +76,15 @@ const PLACEHOLDERS: Record<string, string[]> = {
   'Journal: arriving hungry': ['place'],
   'Journal: buying bread': ['bread', 'coin'],
   'Journal: letting a favour go': ['favour'],
+  'Journal: asking about the road': ['crossing', 'way'],
+  'Journal: asking, nothing new': ['crossing'],
+  'Asking, nothing new': ['crossing'],
+  'Map: a crossing ahead': ['crossing'],
+  'Satchel: a letter given up': ['crossing'],
 };
+
+/** Crossing files may name the letter he gives up, in a way's Journal line and its text. */
+const CROSSING_PLACEHOLDERS = ['letter'];
 
 function stopByName(file: string, name: string): StopId {
   const n = name.trim().toLowerCase().replace(/^the /, '');
@@ -154,6 +177,115 @@ function readEncounter(file: string, text: string): Encounter {
   });
   if (choices.length < 2 || choices.length > 3) throw new ContentError(`${file}: an encounter needs two or three choices (found ${choices.length})`);
   return { id, name: doc.title, hint, where, scene, choices };
+}
+
+const DEADLY_SECTIONS = ['Before the deadly choice', 'If spared', 'Epitaph'];
+const WAY_KEYS = ['Needs', 'Price', 'Learn', 'Journal', 'Group', 'Deadly'];
+
+function readWay(file: string, name: string, doc: ReturnType<typeof parseDoc>): Way {
+  const label = name.slice('Way: '.length).trim();
+  const f = doc.sectionFields[name];
+  const where = `"## ${name}"`;
+  const needs: Need[] = (f['Needs'] ?? '')
+    .split(',')
+    .map((n) => n.trim())
+    .filter(Boolean)
+    .map((n) => {
+      const coin = /^(\d+) coins?$/i.exec(n);
+      if (coin) return { coin: Number(coin[1]) };
+      const favour = favourByName(n);
+      if (!favour) throw new ContentError(`${file}, ${where}: "Needs: ${n}" should be a favour's exact name or an amount like "4 coin"`);
+      return { favour };
+    });
+  const price = { days: 0, bread: 0, coin: 0, saved: 0, letter: false };
+  for (const part of (f['Price'] ?? '').split(',').map((p) => p.trim()).filter(Boolean)) {
+    const saved = /^(\d+) days? saved$/i.exec(part);
+    const m = /^(\d+) (bread|coins?|days?)$/i.exec(part);
+    if (/^a letter$/i.test(part)) price.letter = true;
+    else if (saved) price.saved += Number(saved[1]);
+    else if (m) {
+      const unit = m[2].toLowerCase();
+      if (unit === 'bread') price.bread += Number(m[1]);
+      else if (unit.startsWith('coin')) price.coin += Number(m[1]);
+      else price.days += Number(m[1]);
+    } else {
+      throw new ContentError(`${file}, ${where}: "Price: ${part}" is not understood (write "2 days", "1 bread", "3 coin", "1 day saved" or "a letter")`);
+    }
+  }
+  let deadlyUnless: FavourId | undefined;
+  if (f['Deadly'] !== undefined) {
+    const m = /^unless (.+)$/i.exec(f['Deadly']);
+    deadlyUnless = m ? favourByName(m[1]) : undefined;
+    if (!deadlyUnless) throw new ContentError(`${file}, ${where}: write "Deadly: unless" and the exact name of the favour that saves him`);
+  }
+  if (!f['Journal']) throw new ContentError(`${file}, ${where}: missing the line "Journal: ..."`);
+  if (!needs.length && f['Learn']) throw new ContentError(`${file}, ${where}: a way that needs nothing is always known, so it has no "Learn:" line`);
+  if (needs.length && !f['Learn'] && !deadlyUnless) throw new ContentError(`${file}, ${where}: missing the line "Learn: ..." (what asking about the road tells him)`);
+  const paras = doc.sections[name];
+  if (paras.length < needs.length + 1) {
+    throw new ContentError(
+      `${file}, ${where}: needs ${needs.length + 1} or more paragraphs: one for each thing it needs (${needs.length}), then what happens`,
+    );
+  }
+  checkWords(file, name, paras);
+  for (const t of [f['Journal'], f['Learn'] ?? '', ...paras]) {
+    for (const m of t.matchAll(/\{([^}]*)\}/g)) {
+      if (!CROSSING_PLACEHOLDERS.includes(m[1]) || !price.letter) {
+        throw new ContentError(`${file}, ${where}: "{${m[1]}}" is not something the game fills in here`);
+      }
+    }
+  }
+  if (price.letter && !f['Journal'].includes('{letter}')) throw new ContentError(`${file}, ${where}: the Journal line must name the letter, with {letter}`);
+  return {
+    label,
+    group: f['Group'] ?? label,
+    needs,
+    price,
+    learn: f['Learn'],
+    journal: f['Journal'],
+    deadlyUnless,
+    beats: paras.slice(0, needs.length),
+    result: paras.slice(needs.length),
+  };
+}
+
+function readCrossing(file: string, id: CrossingId, text: string): Crossing {
+  const doc = parseDoc(file, text, WAY_KEYS);
+  const names = Object.keys(doc.sections);
+  if (names[0] !== 'Scene' || !doc.sections['Scene'].length) throw new ContentError(`${file}: the first section must be "## Scene"`);
+  checkWords(file, 'Scene', doc.sections['Scene']);
+  const ways: Way[] = [];
+  for (const name of names.slice(1)) {
+    if (DEADLY_SECTIONS.includes(name)) continue;
+    if (!name.startsWith('Way: ')) throw new ContentError(`${file}: "## ${name}" should be "## Way: ...", or one of ${DEADLY_SECTIONS.map((d) => `"## ${d}"`).join(', ')}`);
+    ways.push(readWay(file, name, doc));
+  }
+  if (!ways.some((w) => w.needs.length === 0 && !w.price.letter)) {
+    throw new ContentError(`${file}: one way through must be open to a man with nothing (no Needs, and no letter to give)`);
+  }
+  for (const n of DEADLY_SECTIONS) if (n in doc.sections) checkWords(file, n, doc.sections[n]);
+  const deadly = ways.filter((w) => w.deadlyUnless);
+  if (deadly.length > 1) throw new ContentError(`${file}: only one way through a crossing can be deadly`);
+  for (const n of DEADLY_SECTIONS) {
+    if (deadly.length && !doc.sections[n]?.length) throw new ContentError(`${file}: a crossing with a deadly way needs "## ${n}"`);
+    if (!deadly.length && n in doc.sections) throw new ContentError(`${file}: "## ${n}" belongs only with a deadly way`);
+  }
+  for (const g of new Set(ways.map((w) => w.group))) {
+    const members = ways.filter((w) => w.group === g);
+    if (members.length > 1 && new Set(members.map((w) => w.learn)).size > 1) {
+      throw new ContentError(`${file}: the ways in the group "${g}" should share the same "Learn:" line`);
+    }
+  }
+  return {
+    id,
+    name: doc.title,
+    warning: doc.fields['Warning'],
+    scene: doc.sections['Scene'],
+    ways,
+    confirm: doc.sections['Before the deadly choice'],
+    spared: doc.sections['If spared'],
+    epitaph: doc.sections['Epitaph'],
+  };
 }
 
 function checkWords(file: string, section: string, paras: string[]) {
@@ -253,7 +385,7 @@ export function buildContent(files: Record<string, string>): Content {
   }
   // Catch placeholders in any other file, which would show up as raw text.
   for (const [f, text] of Object.entries(files)) {
-    if (f === msgFile) continue;
+    if (f === msgFile || f.startsWith('crossings/')) continue;
     const odd = /\{[^}]*\}/.exec(text);
     if (odd) throw new ContentError(`${f}: "${odd[0]}" is not something the game fills in`);
   }
@@ -271,10 +403,28 @@ export function buildContent(files: Record<string, string>): Content {
 
   const letFile = 'letters.md';
   if (!(letFile in files)) throw new ContentError(`${letFile} is missing`);
-  const letDoc = parseDoc(letFile, files[letFile]);
+  const letDoc = parseDoc(letFile, files[letFile], ['Called']);
   const letterNames = ['I. The Commander\'s Summons', 'II. A Mother\'s Letter', 'III. The Will', 'Your own letter'];
   expectSections(letFile, letDoc, letterNames, { maxWords: 40 });
-  const letters = letterNames.map((title) => ({ title, text: letDoc.sections[title].join(' ') }));
+  const letters = letterNames.map((title) => {
+    const called = letDoc.sectionFields[title]['Called'];
+    if (!called) throw new ContentError(`${letFile}: "## ${title}" needs a line "Called: ..." (how the letter is named in a sentence)`);
+    return { title, called, text: letDoc.sections[title].join(' ') };
+  });
+
+  for (const f of Object.keys(files).filter((f) => f.startsWith('crossings/'))) {
+    const id = f.slice('crossings/'.length).replace(/\.md$/, '');
+    if (!CROSSINGS.some((c) => c.id === id)) {
+      throw new ContentError(`${f}: there is no crossing called "${id}" (expected one of: ${CROSSINGS.map((c) => c.id).join(', ')})`);
+    }
+  }
+  const crossings = Object.fromEntries(
+    CROSSINGS.map((c) => {
+      const file = `crossings/${c.id}.md`;
+      if (!(file in files)) throw new ContentError(`${file} is missing`);
+      return [c.id, readCrossing(file, c.id, files[file])];
+    }),
+  ) as Record<CrossingId, Crossing>;
 
   return {
     intro,
@@ -287,10 +437,16 @@ export function buildContent(files: Record<string, string>): Content {
       journalArriveHungry: msg.sections['Journal: arriving hungry'].join(' '),
       journalBuy: msg.sections['Journal: buying bread'].join(' '),
       journalDrop: msg.sections['Journal: letting a favour go'].join(' '),
+      journalAsk: msg.sections['Journal: asking about the road'].join(' '),
+      journalAskNothing: msg.sections['Journal: asking, nothing new'].join(' '),
+      askNothing: msg.sections['Asking, nothing new'].join(' '),
+      crossingAhead: msg.sections['Map: a crossing ahead'].join(' '),
+      letterGivenUp: msg.sections['Satchel: a letter given up'].join(' '),
     },
     encounters,
     favours,
     letters,
+    crossings,
     breadPrice,
     drafts: drafts.sort(),
   };
@@ -305,7 +461,14 @@ const files = Object.fromEntries(
 
 export const content: Content = buildContent(files);
 
-export const world: World = { encounters: content.encounters, breadPrice: content.breadPrice };
+export const world: World = { encounters: content.encounters, breadPrice: content.breadPrice, crossings: content.crossings };
+
+/** The letters he carries for others, by their id in the rules. */
+export const LETTER_TEXT: Record<LetterId, Letter> = {
+  summons: content.letters[0],
+  mother: content.letters[1],
+  will: content.letters[2],
+};
 
 export function encounterById(id: string): Encounter | undefined {
   return content.encounters.find((e) => e.id === id);

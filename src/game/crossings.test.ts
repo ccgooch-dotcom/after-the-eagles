@@ -1,0 +1,277 @@
+import { describe, expect, it } from 'vitest';
+import { content, world } from '../content/content';
+import { fillLetter } from '../screens/journalText';
+import type { Way } from './crossings';
+import { FAVOUR_IDS, MAX_FAVOURS, type FavourId } from './favours';
+import { legsFrom, type StopId } from './road';
+import {
+  askAboutRoad,
+  canAsk,
+  carriedLetters,
+  crossBy,
+  newJourney,
+  returnToMilestone,
+  travel,
+  wayBlocked,
+  wayOptions,
+  type Journey,
+} from './rules';
+import { deserialise, serialise } from './save';
+
+const marne = world.crossings.marne;
+const march = world.crossings.march;
+
+/** A journey that has just reached a stop, holding what is asked for. */
+function at(stop: StopId, holds: Partial<Journey> = {}): Journey {
+  let j = travel(newJourney(7), 'reims', world);
+  if (stop === 'auxerre') j = { ...j, stop: 'auxerre', route: ['soissons', 'reims', 'chalons', 'troyes', 'auxerre'] };
+  return { ...j, ...holds };
+}
+
+function way(crossing: typeof marne, label: string): Way {
+  const w = crossing.ways.find((x) => x.label === label);
+  if (!w) throw new Error(`No way ${label}`);
+  return w;
+}
+
+/** The difference a crossing made, compared with walking the same leg without one. */
+function difference(before: Journey, to: StopId, label: string, letter?: Parameters<typeof crossBy>[4]) {
+  const plain = travel(before, to, world);
+  const after = crossBy(before, world, to, label, letter);
+  return {
+    after,
+    days: after.day - plain.day,
+    bread: after.provisions - plain.provisions,
+    coin: after.coin - plain.coin,
+    spent: before.favours.filter((f) => !after.favours.includes(f)),
+    lettersLost: carriedLetters(before).length - carriedLetters(after).length,
+  };
+}
+
+const rich = { favours: ['warrant', 'seal', 'guide', 'debt'] as FavourId[], coin: 10, provisions: 8 };
+
+describe('the Marne picket: every way gives exactly the result in the brief', () => {
+  const j = at('reims', rich);
+
+  it('under the bishop\'s protection: passes freely, spending the Seal', () => {
+    expect(difference(j, 'chalons', "Under the bishop's protection")).toMatchObject({ days: 0, bread: 0, coin: 0, spent: ['seal'], lettersLost: 0 });
+  });
+  it('pay the toll: 4 coin', () => {
+    expect(difference(j, 'chalons', 'Pay the toll')).toMatchObject({ days: 0, bread: 0, coin: -4, spent: [], lettersLost: 0 });
+  });
+  it('the upstream ford: a Guide, 1 extra day and 1 bread', () => {
+    expect(difference(j, 'villa', 'The upstream ford')).toMatchObject({ days: 1, bread: -1, coin: 0, spent: ['guide'], lettersLost: 0 });
+  });
+  it('submit to the search: one letter of his choice', () => {
+    const d = difference(j, 'chalons', 'Submit to the search', 'mother');
+    expect(d).toMatchObject({ days: 0, bread: 0, coin: 0, spent: [], lettersLost: 1 });
+    expect(d.after.letters).toEqual({ summons: 'carried', mother: 'marne', will: 'carried' });
+  });
+  it('or go the long way round: 3 days and 2 bread', () => {
+    expect(difference(j, 'chalons', 'Go the long way round')).toMatchObject({ days: 3, bread: -2, coin: 0, spent: [], lettersLost: 0 });
+  });
+  it('demand passage in the name of Rome, holding the Seal: the warrant is burned and he crosses', () => {
+    const d = difference(j, 'chalons', 'Demand passage in the name of Rome');
+    expect(d).toMatchObject({ days: 0, bread: 0, coin: 0, spent: ['warrant'], lettersLost: 0 });
+    expect(d.after.dead).toBe(false);
+    expect(d.after.stop).toBe('chalons');
+  });
+});
+
+describe('the deadly choice', () => {
+  it('kills him without the Bishop\'s Seal, and the warrant goes with him', () => {
+    const j = at('reims', { favours: ['warrant', 'guide'] });
+    const after = crossBy(j, world, 'chalons', 'Demand passage in the name of Rome');
+    expect(after.dead).toBe(true);
+    expect(after.favours).not.toContain('warrant');
+    expect(after.stop).toBe('reims');
+    expect(() => travel(after, 'chalons', world)).toThrow();
+  });
+
+  it('is warned about twice: by asking at Reims, and in the crossing\'s own text', () => {
+    expect(marne.warning).toMatch(/warrant/);
+    expect(marne.scene.join(' ')).toMatch(/warrant/);
+    const res = askAboutRoad(at('reims'), world);
+    expect(res.warned).toBe(true);
+    expect(marne.confirm?.length).toBeGreaterThan(0);
+  });
+
+  it('after a death, returning to the last milestone restores the moment he arrived at Reims', () => {
+    const arrived = at('reims');
+    let j = askAboutRoad(arrived, world).journey;
+    j = { ...j, coin: 0 };
+    const dead = crossBy(j, world, 'villa', 'Demand passage in the name of Rome');
+    const back = returnToMilestone(dead);
+    const { milestone: _m, ...state } = back;
+    const { milestone: _a, ...expected } = arrived;
+    expect(state).toEqual(expected);
+    expect(back.dead).toBe(false);
+    // and he can die and return again
+    const again = returnToMilestone(crossBy(back, world, 'chalons', 'Demand passage in the name of Rome'));
+    expect(again.stop).toBe('reims');
+    expect(again.actionsLeft).toBe(arrived.actionsLeft);
+  });
+
+  it('survives a reload: a dead journey saves and reloads, and can still return', () => {
+    const dead = crossBy(at('reims'), world, 'chalons', 'Demand passage in the name of Rome');
+    const data = deserialise(serialise(dead, { screen: 'epitaph' }))!;
+    expect(data.journey).toEqual(dead);
+    expect(data.view).toEqual({ screen: 'epitaph' });
+    expect(returnToMilestone(data.journey).stop).toBe('reims');
+  });
+
+  it('has an epitaph', () => {
+    expect(marne.epitaph?.join(' ')).toMatch(/Paulinus/);
+  });
+});
+
+describe('the Burgundian march: every way gives exactly the result in the brief', () => {
+  const j = at('auxerre', { favours: ['warrant', 'token', 'debt', 'soldier'], coin: 10, provisions: 8 });
+
+  it('received as an imperial courier: the Warrant and the Token, 1 day saved (the warrant is kept)', () => {
+    expect(difference(j, 'autun', 'Received as an imperial courier')).toMatchObject({ days: -1, bread: 0, coin: 0, spent: ['token'], lettersLost: 0 });
+  });
+  it('papers examined: the Warrant, admitted after 2 days', () => {
+    expect(difference(j, 'autun', 'Papers examined')).toMatchObject({ days: 2, bread: 0, coin: 0, spent: [], lettersLost: 0 });
+  });
+  it('a private traveller, vouched for: the Token, a Debt Owed, or a Soldier\'s Word, and 2 coin duty', () => {
+    expect(difference(j, 'autun', "A private traveller, vouched for by a steward's ring")).toMatchObject({ days: 0, coin: -2, spent: ['token'] });
+    expect(difference(j, 'autun', "A private traveller, vouched for by Faustus's debt")).toMatchObject({ days: 0, coin: -2, spent: ['debt'] });
+    expect(difference(j, 'autun', "A private traveller, vouched for by a soldier's word")).toMatchObject({ days: 0, coin: -2, spent: ['soldier'] });
+  });
+  it('the vouched traveller shows as one way, using whichever he holds', () => {
+    const only = { ...j, favours: ['warrant', 'soldier'] as FavourId[] };
+    const opt = wayOptions(only, march).find((o) => o.group === 'A private traveller, vouched for')!;
+    expect(opt.ways).toHaveLength(3);
+    expect(opt.use?.label).toBe("A private traveller, vouched for by a soldier's word");
+  });
+  it('the hill path: a Guide, 2 bread and 2 extra days', () => {
+    const g = { ...j, favours: ['warrant', 'guide'] as FavourId[] };
+    expect(difference(g, 'autun', 'The hill path')).toMatchObject({ days: 2, bread: -2, coin: 0, spent: ['guide'] });
+  });
+  it('wait at the barrier: 4 days and 3 coin', () => {
+    expect(difference(j, 'autun', 'Wait at the barrier')).toMatchObject({ days: 4, bread: 0, coin: -3, spent: [], lettersLost: 0 });
+  });
+  it('or leave one letter as bond', () => {
+    const d = difference(j, 'autun', 'Leave a letter as bond', 'will');
+    expect(d).toMatchObject({ days: 0, bread: 0, coin: 0, spent: [], lettersLost: 1 });
+    expect(d.after.letters.will).toBe('march');
+  });
+});
+
+describe('a crossing never leaves him stuck', () => {
+  const broke = (stop: StopId, extra: Partial<Journey> = {}) =>
+    at(stop, {
+      favours: [],
+      coin: 0,
+      provisions: 0,
+      letters: { summons: 'marne', mother: 'marne', will: 'marne' },
+      ...extra,
+    });
+
+  for (const [stop, crossing] of [['reims', marne], ['auxerre', march]] as const) {
+    it(`a man with nothing can pass ${crossing.name}, on every road out`, () => {
+      const j = broke(stop);
+      const open = wayOptions(j, crossing).filter((o) => o.use);
+      expect(open.length).toBeGreaterThan(0);
+      for (const o of open) {
+        for (const leg of legsFrom(stop)) {
+          const after = crossBy(j, world, leg.to, o.use!.label);
+          expect(after.dead).toBe(false);
+          expect(after.stop).toBe(leg.to);
+          expect(after.coin).toBe(0);
+          expect(after.provisions).toBe(0);
+        }
+      }
+    });
+  }
+
+  it('a price larger than he holds takes what he has, and he still passes', () => {
+    const j = broke('auxerre', { coin: 1 });
+    const after = crossBy(j, world, 'autun', 'Wait at the barrier');
+    expect(after.coin).toBe(0);
+    expect(after.stop).toBe('autun');
+  });
+
+  it('a way with a letter to give cannot be taken with no letters left', () => {
+    expect(wayBlocked(broke('reims'), way(marne, 'Submit to the search'))).not.toBeNull();
+  });
+
+  it('every way in the story files can be taken by someone, in every state the tests try', () => {
+    for (const crossing of [marne, march]) {
+      for (const w of crossing.ways) {
+        const favours = w.needs.flatMap((n) => ('favour' in n ? [n.favour] : []));
+        const j = at(crossing.id === 'marne' ? 'reims' : 'auxerre', { favours: [...new Set<FavourId>(['warrant', ...favours, 'seal'])].slice(0, MAX_FAVOURS), coin: 9 });
+        expect(wayBlocked(j, w)).toBeNull();
+      }
+    }
+  });
+});
+
+describe('asking about the road', () => {
+  it('reveals a way through that then appears at the crossing', () => {
+    const j = at('reims', { favours: ['warrant'], coin: 0 });
+    const before = wayOptions(j, marne).map((o) => o.group);
+    const res = askAboutRoad(j, world);
+    expect(res.group).toBeDefined();
+    expect(before).not.toContain(res.group);
+    expect(wayOptions(res.journey, marne).map((o) => o.group)).toContain(res.group);
+    expect(res.journey.actionsLeft).toBe(j.actionsLeft - 1);
+    expect(res.journey.journal.at(-1)).toMatchObject({ kind: 'ask', crossing: 'marne', group: res.group });
+  });
+
+  it('once at each stop', () => {
+    const res = askAboutRoad(at('reims'), world);
+    expect(canAsk(res.journey, world)).toBe(false);
+    expect(() => askAboutRoad(res.journey, world)).toThrow();
+  });
+
+  it('asks about the next crossing: the Marne from Reims, the march from later stops', () => {
+    const later = travel(at('reims'), 'chalons', world);
+    expect(askAboutRoad(later, world).crossing).toBe('march');
+    expect(askAboutRoad(later, world).warned).toBe(false);
+  });
+
+  it('a way he already holds the means for is seen without asking', () => {
+    const j = at('reims', { favours: ['warrant', 'seal'], coin: 0 });
+    expect(wayOptions(j, marne).map((o) => o.group)).toContain("Under the bishop's protection");
+  });
+
+  it('asking three times at the march stops tells him of every way through it', () => {
+    let j = at('reims', { favours: ['warrant'], coin: 0 });
+    const groups = new Set<string>();
+    for (const stop of ['chalons', 'troyes', 'auxerre'] as StopId[]) {
+      j = { ...j, stop, actionsLeft: 2, askedHere: false };
+      const res = askAboutRoad(j, world);
+      if (res.group) groups.add(res.group);
+      j = res.journey;
+    }
+    const shown = wayOptions({ ...j, favours: [] }, march).map((o) => o.group);
+    for (const g of groups) expect(shown).toContain(g);
+  });
+});
+
+describe('crossing text', () => {
+  it('names the letter given up, with a capital only at the start of a sentence', () => {
+    expect(fillLetter('Gave up {letter} to the Franks.', 'the will')).toBe('Gave up the will to the Franks.');
+    expect(fillLetter('{letter} is gone. So is {letter}.', 'the will')).toBe('The will is gone. So is the will.');
+  });
+
+  it('every way plays one beat for each thing it needs, then what happens', () => {
+    for (const c of Object.values(content.crossings)) {
+      for (const w of c.ways) {
+        expect(w.beats).toHaveLength(w.needs.length);
+        expect(w.result.length).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it('favours never exceed four through any crossing', () => {
+    const j = at('reims', { favours: FAVOUR_IDS.slice(0, MAX_FAVOURS) });
+    for (const w of marne.ways) {
+      if (wayBlocked(j, w)) continue;
+      const after = crossBy(j, world, 'chalons', w.label, w.price.letter ? 'summons' : undefined);
+      expect(after.favours.length).toBeLessThanOrEqual(MAX_FAVOURS);
+    }
+  });
+});

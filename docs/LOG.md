@@ -90,3 +90,29 @@ A short, plain-language record of what was built and what was decided.
 - The brief allows a Guide only at Reims, the Villa or Auxerre. The Frankish household can be met near Châlons as well as at the Villa, so its draft choice of "his son teaches you the hill paths" became "spend a day teaching his children their letters".
 - With eight people and eight places to meet them on each road, almost everyone appears on every journey for now. Variety in who you meet comes with the remaining encounters in Milestone 5.
 - Saves from the previous version are carried over: the journey continues with the Old Warrant and an empty journal.
+
+## Milestone 3: Crossings (December 2026)
+
+**Built**
+
+- **Asking about the road.** A new action at every stop. It tells you of one way past the next crossing and what that way needs: the Marne picket from Reims, the Burgundian march from every stop after it. You can ask once at each stop. At Reims, asking also gives a warning about showing your warrant at the bridge.
+- **Both crossings, with every way through from the brief.** On leaving Reims (by either road) you come to the Marne picket. On leaving Auxerre you come to the Burgundian march. The crossing shows the scene, then the ways you know of, what each needs and what it costs. Ways you can't take are greyed out and say what is missing.
+- **The resolution.** Choosing a way plays it out one piece at a time. Each thing it needs settles into a slot with its own short paragraph, then a last paragraph says what happens and what it cost. Then you walk on to the next stop.
+- **The deadly choice.** "Demand passage in the name of Rome" at the Marne. It is warned about by asking at Reims, by the hanged courier in the crossing's own scene, and by a last question before you can take it. Without the Bishop's Seal, Paulinus is hanged. With it, the captain burns the warrant and lets him pass.
+- **The epitaph,** and two buttons under it: **Return to the last milestone** (back to the moment you arrived at Reims, with everything you held then) and **Begin a new journey**.
+- **Letters can be given up** at a crossing, to the search at the Marne or as a bond at the march. The satchel shows a letter that is gone, and where you gave it up.
+- **The map** says when a road passes a crossing. The journal records what you asked and how you got through.
+
+**Decided**
+
+- At a crossing you see the ways you have heard of by asking, plus any way whose needs you already hold. The ways open to a man with nothing, and the deadly way, are always shown. Chosen by the owner.
+- A way through needs what it says (a favour held, or coin in hand); a price is taken as far as it can be, never below nothing, and you still pass, as the brief says.
+- Favours used at a crossing are spent. The Old Warrant is only shown, never spent, except at the Marne bridge, where the captain burns it.
+- The brief's "or" choices became separate ways: "Submit to the search" and "Go the long way round" at the Marne, "Wait at the barrier" and "Leave a letter as bond" at the march.
+- "A private traveller, vouched for" shows as one way. It uses whichever of the Token, a Debt Owed or a Soldier's Word you hold, and each has its own short text.
+- Only the three letters you carry for others can be given up. Your own letter to Severus stays with you for the end of the road.
+- Asking reveals the ways in the order they are written, skipping any you can already see. Once you have heard of every way, there is nothing more to ask, except at Reims, where the warning can always be heard.
+- Holding the Bishop's Seal does not spend it when the captain spares you, because the brief says only that the warrant is burned.
+- The crossing comes before the road. Choosing "Back to the map" at a crossing is allowed until you pick a way; after that you are committed.
+- Saves from Milestone 2 carry over with all three letters, nothing asked yet, and the moment they were saved as their last milestone.
+- The brief says asking also tells of "any hazard on the next leg". There are no hazards on the legs yet apart from the crossings, so for now asking is about the crossing alone.

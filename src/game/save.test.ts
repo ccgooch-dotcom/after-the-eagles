@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { content, world } from '../content/content';
 import { legsFrom, type StopId } from './road';
-import { buyBread, newJourney, takeChoice, travel, type Journey } from './rules';
+import { askAboutRoad, buyBread, crossBy, newJourney, takeChoice, travel, type Journey } from './rules';
 import { clear, deserialise, load, save, SAVE_KEY, type Storage, type View } from './save';
 
 function memoryStorage(): Storage & { data: Map<string, string> } {
@@ -41,8 +41,17 @@ describe('saving', () => {
       { screen: 'scene', encounter: 'almoner', choice: 1, pendingFavour: 'seal' },
       { screen: 'satchel', back: { screen: 'map' } },
       { screen: 'journal', back: { screen: 'satchel', back: { screen: 'here' } } },
-      { screen: 'stop' }, { screen: 'map' }, { screen: 'map', preview: 'reims' }, { screen: 'title', back: { screen: 'map' } }];
-    for (const journey of everyStateOnTheRoad()) {
+      { screen: 'stop' }, { screen: 'map' }, { screen: 'map', preview: 'reims' }, { screen: 'title', back: { screen: 'map' } },
+      { screen: 'asked', crossing: 'marne', group: 'Pay the toll', warned: true },
+      { screen: 'asked', crossing: 'march', warned: false },
+      { screen: 'crossing', to: 'chalons' },
+      { screen: 'crossing', to: 'villa', way: 'Submit to the search', letter: 'will' },
+      { screen: 'crossing', to: 'villa', way: 'Demand passage in the name of Rome', confirmed: true, beat: 1 },
+      { screen: 'epitaph' },
+      { screen: 'title', back: { screen: 'epitaph' } }];
+    const crossed = crossBy(askAboutRoad(travel(newJourney(3), 'reims', world), world).journey, world, 'chalons', 'Submit to the search', 'mother');
+    const dead = crossBy(travel(newJourney(4), 'reims', world), world, 'villa', 'Demand passage in the name of Rome');
+    for (const journey of [...everyStateOnTheRoad(), crossed, dead]) {
       for (const view of views) {
         const storage = memoryStorage();
         save(storage, journey, view);
@@ -82,6 +91,20 @@ describe('saving', () => {
     const loaded = deserialise(JSON.stringify(old));
     expect(loaded?.journey).toMatchObject({ stop: 'troyes', day: 9, provisions: 2, coin: 3, favours: ['warrant'], journal: [] });
     expect(loaded?.view).toEqual({ screen: 'map' });
+  });
+
+  it('a journey saved before crossings existed carries on, with every letter in the satchel', () => {
+    const { letters: _l, known: _k, askedHere: _a, dead: _d, milestone: _m, ...v2journey } = travel(newJourney(9), 'reims', world);
+    const loaded = deserialise(JSON.stringify({ version: 2, journey: v2journey, view: { screen: 'here' } }));
+    expect(loaded?.journey).toMatchObject({
+      ...v2journey,
+      letters: { summons: 'carried', mother: 'carried', will: 'carried' },
+      known: { marne: [], march: [] },
+      askedHere: false,
+      dead: false,
+    });
+    expect(loaded?.journey.milestone).toMatchObject({ stop: 'reims', day: v2journey.day });
+    expect(loaded?.view).toEqual({ screen: 'here' });
   });
 
   it('a storage that refuses to save does not crash the game', () => {

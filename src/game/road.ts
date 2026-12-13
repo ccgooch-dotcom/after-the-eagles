@@ -45,11 +45,26 @@ export const LEGS: Leg[] = [
   { from: 'auxerre', to: 'autun', provisions: 2, days: 4, road: 'up into the hills' },
 ];
 
-/** Where the crossings will stand on the map (they come alive in Milestone 3). */
-export const CROSSINGS = [
-  { id: 'marne', name: 'The Marne picket', x: 172, y: 88 },
-  { id: 'march', name: 'The Burgundian march', x: 150, y: 368 },
-] as const;
+export type CrossingId = 'marne' | 'march';
+
+/** Where the crossings stand: on the map, and on which legs (faced on leaving the first stop). */
+export const CROSSINGS: { id: CrossingId; x: number; y: number; from: StopId }[] = [
+  { id: 'marne', x: 172, y: 88, from: 'reims' },
+  { id: 'march', x: 150, y: 368, from: 'auxerre' },
+];
+
+/** The crossing faced on setting out from this stop, whichever road he takes (both roads out of Reims pass the Marne picket). */
+export function crossingOn(from: StopId): CrossingId | undefined {
+  return CROSSINGS.find((c) => c.from === from)?.id;
+}
+
+/** The next crossing on the road ahead of a stop (what "asking about the road" is about). */
+export function nextCrossing(stop: StopId): CrossingId | undefined {
+  const order: StopId[] = ['soissons', 'reims', 'chalons', 'villa', 'troyes', 'auxerre', 'autun'];
+  if (stop === 'autun') return undefined;
+  if (order.indexOf(stop) <= order.indexOf('reims')) return 'marne';
+  return 'march';
+}
 
 export function legsFrom(stop: StopId): Leg[] {
   return LEGS.filter((l) => l.from === stop);

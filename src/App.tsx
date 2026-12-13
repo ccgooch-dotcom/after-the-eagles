@@ -1,9 +1,23 @@
 import { useLayoutEffect, useState } from 'preact/hooks';
 import { content, encounterById, world } from './content/content';
-import { START, findLeg, type Leg, type StopId } from './game/road';
-import { buyBread, canCallOn, newJourney, settleFavour, takeChoice, travel, type Journey } from './game/rules';
+import { START, crossingOn, findLeg, type Leg, type StopId } from './game/road';
+import {
+  askAboutRoad,
+  buyBread,
+  canCallOn,
+  crossBy,
+  newJourney,
+  returnToMilestone,
+  settleFavour,
+  takeChoice,
+  travel,
+  type Journey,
+} from './game/rules';
 import { clear, load, save, type GameView, type View } from './game/save';
+import { Asked } from './screens/Asked';
 import { ConfirmNew } from './screens/ConfirmNew';
+import { Crossing } from './screens/Crossing';
+import { Epitaph } from './screens/Epitaph';
 import { Here } from './screens/Here';
 import { Intro } from './screens/Intro';
 import { Journal } from './screens/Journal';
@@ -54,12 +68,18 @@ export function App() {
     }
   };
 
+  /** Walk a leg, showing the road drawn on the map, then the new stop. */
+  const walkTo = (before: Journey, after: Journey, to: StopId) => {
+    setWalking({ leg: findLeg(before.stop, to)!, before });
+    setJourney(after);
+    setView({ screen: 'stop' });
+  };
+
   const setOut = (to: StopId) => {
     if (!journey) return;
-    const leg = findLeg(journey.stop, to)!;
-    setWalking({ leg, before: journey });
-    setJourney(travel(journey, to, world));
-    setView({ screen: 'stop' });
+    // A road with a crossing on it: the crossing comes first.
+    if (crossingOn(journey.stop)) go({ screen: 'crossing', to });
+    else walkTo(journey, travel(journey, to, world), to);
   };
 
   let screen;
@@ -78,12 +98,26 @@ export function App() {
   } else if (view.screen === 'confirmNew') {
     screen = <ConfirmNew onConfirm={startJourney} onCancel={() => setView({ screen: 'title', back: { screen: 'stop' } })} />;
   } else if (view.screen === 'title' || !journey) {
+    // (A death is shown again on Continue: the saved view is the epitaph.)
     const back = view.screen === 'title' ? view.back : { screen: 'stop' as const };
     screen = (
       <Title
         canContinue={!!journey}
         onContinue={() => go(back)}
         onNewJourney={() => (journey && !journey.finished ? setView({ screen: 'confirmNew' }) : startJourney())}
+      />
+    );
+  } else if (journey.dead) {
+    const crossing = content.crossings[crossingOn(journey.stop) ?? 'marne'];
+    screen = (
+      <Epitaph
+        crossing={crossing}
+        milestone={journey.milestone ? content.stops[journey.milestone.stop].latin : undefined}
+        onReturn={() => {
+          setJourney(returnToMilestone(journey));
+          go({ screen: 'stop' });
+        }}
+        onNewJourney={() => setView({ screen: 'confirmNew' })}
       />
     );
   } else if (view.screen === 'satchel') {
@@ -107,10 +141,59 @@ export function App() {
     // Soissons is told by the introduction (an older save may still point at its stop page).
     const page = view.screen === 'intro' ? view.page : content.intro.length - 1;
     screen = <Intro page={page} onPage={(n) => go({ screen: 'intro', page: n })} onDone={() => go({ screen: 'map' })} />;
+  } else if (view.screen === 'crossing' && crossingOn(journey.stop) && findLeg(journey.stop, view.to)) {
+    const crossing = content.crossings[crossingOn(journey.stop)!];
+    const way = crossing.ways.find((w) => w.label === view.way);
+    const at = { screen: 'crossing' as const, to: view.to };
+    screen = (
+      <Crossing
+        journey={journey}
+        crossing={crossing}
+        way={way}
+        letter={view.letter}
+        confirmed={view.confirmed}
+        beat={view.beat}
+        onPick={(w) => go({ ...at, way: w.label })}
+        onLetter={(l) => go({ ...at, way: view.way, letter: l })}
+        onConfirm={() => go({ ...at, way: view.way, confirmed: true })}
+        onReconsider={() => go(at)}
+        onBeat={(b) => go({ ...view, beat: b })}
+        onDone={() => {
+          if (!way) return;
+          const after = crossBy(journey, world, view.to, way.label, view.letter);
+          if (after.dead) {
+            setJourney(after);
+            go({ screen: 'epitaph' });
+          } else {
+            walkTo(journey, after, view.to);
+          }
+        }}
+        onBackToMap={() => go({ screen: 'map', preview: view.to })}
+        onTitle={toTitle}
+        onSatchel={openSatchel}
+      />
+    );
+  } else if (view.screen === 'asked') {
+    screen = (
+      <Asked
+        journey={journey}
+        crossing={view.crossing}
+        group={view.group}
+        warned={view.warned}
+        onDone={() => go({ screen: 'here' })}
+        onTitle={toTitle}
+        onSatchel={openSatchel}
+      />
+    );
   } else if (view.screen === 'here') {
     screen = (
       <Here
         journey={journey}
+        onAsk={() => {
+          const res = askAboutRoad(journey, world);
+          setJourney(res.journey);
+          go({ screen: 'asked', crossing: res.crossing, warned: res.warned, ...(res.group ? { group: res.group } : {}) });
+        }}
         onCall={(id) => go({ screen: 'scene', encounter: id })}
         onMarket={() => go({ screen: 'market' })}
         onReread={() => go({ screen: 'stop' })}
@@ -177,7 +260,10 @@ export function App() {
         ? `intro-${view.page}`
         : view.screen === 'scene'
           ? `scene-${view.encounter}-${view.choice ?? ''}-${view.pendingFavour ?? ''}`
-          : `${view.screen}-${journey?.stop}`;
+          : view.screen === 'crossing'
+            ? // The beats of a crossing play on one page; each new piece fades in by itself.
+              `crossing-${view.way ?? ''}-${view.beat === undefined ? `${view.letter ?? ''}${view.confirmed ?? ''}` : 'beats'}`
+            : `${view.screen}-${journey?.stop}-${journey?.dead ?? ''}`;
   return (
     <main class="page" key={key}>
       {screen}
