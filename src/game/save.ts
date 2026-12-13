@@ -7,7 +7,7 @@ export const SAVE_KEY = 'after-the-eagles/save';
 export const SAVE_VERSION = 1;
 
 /** Which screen he was looking at, so reopening the game returns to it. */
-export type GameView = { screen: 'stop' } | { screen: 'map'; preview?: StopId };
+export type GameView = { screen: 'intro'; page: number } | { screen: 'stop' } | { screen: 'map'; preview?: StopId };
 /** The title page remembers which game screen Continue goes back to. */
 export type View = GameView | { screen: 'title'; back: GameView };
 
@@ -57,8 +57,11 @@ export function deserialise(text: string | null): SaveData | null {
   ) {
     return null;
   }
-  const readGameView = (v: any): GameView =>
-    v?.screen === 'map' ? (isStop(v.preview) ? { screen: 'map', preview: v.preview } : { screen: 'map' }) : { screen: 'stop' };
+  const readGameView = (v: any): GameView => {
+    if (v?.screen === 'map') return isStop(v.preview) ? { screen: 'map', preview: v.preview } : { screen: 'map' };
+    if (v?.screen === 'intro') return { screen: 'intro', page: isCount(v.page) ? v.page : 0 };
+    return { screen: 'stop' };
+  };
   const v = data.view;
   const view: View = v?.screen === 'title' ? { screen: 'title', back: readGameView(v.back) } : readGameView(v);
   const journey: Journey = {

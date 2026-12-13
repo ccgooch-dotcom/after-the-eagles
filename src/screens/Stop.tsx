@@ -1,6 +1,5 @@
 import { content } from '../content/content';
 import { daysOnRoad, type Journey } from '../game/rules';
-import { START } from '../game/road';
 import { Status } from './Status';
 
 interface Props {
@@ -12,7 +11,6 @@ interface Props {
 
 export function Stop({ journey, onMap, onTitle, onNewJourney }: Props) {
   const text = content.stops[journey.stop];
-  const atStart = journey.stop === START;
 
   return (
     <div class="screen">
@@ -68,7 +66,7 @@ export function Stop({ journey, onMap, onTitle, onNewJourney }: Props) {
           </>
         ) : (
           <button class="btn primary" onClick={onMap}>
-            {atStart ? 'Take the south road' : 'Look at the map'}
+            Look at the map
           </button>
         )}
       </nav>

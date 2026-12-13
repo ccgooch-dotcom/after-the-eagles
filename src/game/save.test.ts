@@ -25,7 +25,7 @@ function everyStateOnTheRoad(): Journey[] {
 
 describe('saving', () => {
   it('a saved game reloads to an identical state, at every point of every journey', () => {
-    const views: View[] = [{ screen: 'stop' }, { screen: 'map' }, { screen: 'map', preview: 'reims' }, { screen: 'title', back: { screen: 'map' } }];
+    const views: View[] = [{ screen: 'intro', page: 3 }, { screen: 'stop' }, { screen: 'map' }, { screen: 'map', preview: 'reims' }, { screen: 'title', back: { screen: 'map' } }];
     for (const journey of everyStateOnTheRoad()) {
       for (const view of views) {
         const storage = memoryStorage();

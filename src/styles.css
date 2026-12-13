@@ -604,3 +604,73 @@ h2 {
   font-size: 0.95rem;
   line-height: 1.35;
 }
+
+/* ---------- The introduction ---------- */
+.reading.intro {
+  padding-top: 22px;
+}
+
+.reading.intro p {
+  margin: 0 0 0.85rem;
+  line-height: 1.5;
+  font-size: 1.05rem;
+}
+
+.reading.intro .ornament {
+  text-align: center;
+  margin-bottom: 0.6rem;
+}
+
+.intro-title {
+  text-align: center;
+  margin-bottom: 1rem;
+}
+
+.page-count {
+  display: flex;
+  justify-content: center;
+  gap: 7px;
+  margin: 4px 0 0;
+}
+
+.page-count span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ink);
+  opacity: 0.22;
+}
+
+.page-count span.on {
+  background: var(--terracotta);
+  opacity: 1;
+}
+
+.actions.pair {
+  flex-direction: row;
+}
+
+.actions.pair .btn {
+  flex: 1;
+}
+
+.actions.pair .btn.quiet {
+  flex: 0 0 34%;
+  min-height: 56px;
+}
+
+/* Sit the introduction's text a little above the middle of tall screens, without clipping on small ones. */
+.reading.intro {
+  display: flex;
+  flex-direction: column;
+}
+
+.reading.intro > :first-child {
+  margin-top: auto;
+}
+
+.reading.intro::after {
+  content: '';
+  flex: 0 1 10vh;
+  margin-top: auto;
+}
