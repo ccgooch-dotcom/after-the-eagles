@@ -1,5 +1,6 @@
 # Durocortorum
 Modern name: Reims
+Bread price: 1
 
 ## Under Rome
 The city of the Remi, loyal to Rome since the first legions came. A great arch stands at the north gate, carved with the labours of the months, and the post house here never wanted for horses.

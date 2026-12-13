@@ -75,7 +75,7 @@ describe('hunger', () => {
         expect(wouldBeHungry(before, leg.to)).toBe(expected);
         expect(after.hungry).toBe(expected);
         expect(after.day - before.day).toBe(leg.days + (expected ? 2 : 0));
-        expect(after.actionsLeft).toBe(expected ? 1 : 2);
+        expect(after.actionsLeft).toBe(leg.to === 'autun' ? 0 : expected ? 1 : 2);
       }
     }
   });

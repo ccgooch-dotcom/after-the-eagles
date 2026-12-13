@@ -16,6 +16,7 @@ interface Props {
   onArrived: () => void;
   onBackToStop: () => void;
   onTitle: () => void;
+  onSatchel?: () => void;
 }
 
 const WALK_MS = 1300;
@@ -35,7 +36,7 @@ export function MapScreen(props: Props) {
 
   return (
     <div class="screen">
-      <Status journey={journey} onTitle={props.onTitle} />
+      <Status journey={journey} onTitle={props.onTitle} onSatchel={walking ? undefined : props.onSatchel} />
       <div class="map-wrap" onClick={walking ? props.onArrived : undefined}>
         <RoadMap
           here={walking ? walking.from : journey.stop}
@@ -96,7 +97,7 @@ function Choices({ journey, legs, onPick, onBackToStop }: { journey: Journey; le
           </button>
         ))}
         <button class="btn quiet" onClick={onBackToStop}>
-          {journey.stop === START ? 'Back to the introduction' : `Back to ${names[journey.stop].latin}`}
+          {journey.stop === START ? 'Back to the introduction' : `Back into ${names[journey.stop].latin}`}
         </button>
       </div>
     </>

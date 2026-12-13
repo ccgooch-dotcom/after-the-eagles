@@ -41,3 +41,37 @@ export function CoinIcon() {
     </svg>
   );
 }
+
+/** The satchel: a courier's bag with its flap and strap. */
+export function SatchelIcon() {
+  return (
+    <svg {...common}>
+      <path d="M8 8V6.5A2.5 2.5 0 0 1 10.5 4h3A2.5 2.5 0 0 1 16 6.5V8" />
+      <path d="M4 9.5C4 8.7 4.7 8 5.5 8h13c.8 0 1.5.7 1.5 1.5V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z" />
+      <path d="M4 10.5c2.5 2.3 5 3.3 8 3.3s5.5-1 8-3.3" />
+      <circle cx="12" cy="14.2" r="1.1" />
+    </svg>
+  );
+}
+
+/** A favour: a small sealed token. */
+export function FavourIcon() {
+  return (
+    <svg {...common}>
+      <circle cx="12" cy="11" r="6" />
+      <path d="M9.5 16.2 8 21l4-1.8 4 1.8-1.5-4.8" />
+      <path d="M12 8.2v5.6M9.2 11h5.6" stroke-width="1.1" />
+    </svg>
+  );
+}
+
+/** A letter: folded and sealed. */
+export function LetterIcon() {
+  return (
+    <svg {...common}>
+      <rect x="3.5" y="6" width="17" height="12" rx="1" />
+      <path d="M3.5 6.5 12 13l8.5-6.5" />
+      <circle cx="12" cy="13" r="1.6" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}

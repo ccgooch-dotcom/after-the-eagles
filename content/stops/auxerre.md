@@ -1,5 +1,6 @@
 # Autessiodurum
 Modern name: Auxerre
+Bread price: 2
 
 ## Under Rome
 A river town on the Yonne, its walls rebuilt in the bad years, its bishops known for their learning. Barges carried wine and stone down toward the Seine.

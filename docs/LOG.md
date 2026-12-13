@@ -66,3 +66,27 @@ A short, plain-language record of what was built and what was decided.
 ### Change after review
 
 - At the owner's request, the main buttons (Next, Set out, Look at the map, Begin again, New Journey at the end) now have the wax-seal look: terracotta wax with grain, an uneven pressed edge, the ring left by a stamp, and stamped capitals. Quieter buttons (Back, Keep my journey, the road choices) stay parchment, so the main choice stands out.
+
+## Milestone 2: People on the road (December 2026)
+
+**Built**
+
+- **Two actions at every stop.** After the arrival page, "Look around" shows what you can do: call on one of two people, or visit the market. Two red pips show the actions left: one if you arrived hungry. Once they are used, nothing more can be done there.
+- **Eight encounters,** each with two or three choices. The cost of each choice (bread, coin or days) is shown on its button before you take it. A choice you can't afford is greyed out and says what it needs. One choice, showing your warrant to the veteran at Troyes, appears only while you hold the Old Warrant.
+- **Who you meet** is drawn when you arrive. No one is offered twice in one journey, and the draw always leaves enough people for every stop still ahead, whichever road you take. Reims always offers the almoner (the Bishop's Seal) and the farmer (a Guide, or two coins), as the brief requires.
+- **Markets** at Reims, Châlons and Troyes (1 coin a loaf) and Auxerre (2 coins). There is no market at the Villa. Buying is one action, as many loaves as you can pay for and carry.
+- **Favours:** you start with the Old Warrant and can hold four. Winning a fifth asks which to let go (it can be the new one). The Old Warrant can't be let go.
+- **The satchel,** opened with the bag button at the top of the map and stop screens. It shows day, bread, coin, favours with what each is, and the letters.
+- **The journal,** opened from the satchel. Every choice adds a line: arriving, buying, each encounter choice, and letting a favour go. The newest is at the bottom.
+- **`docs/REVIEW.md`** gathers all the writing not yet approved, for the owner to read in one place.
+
+**Decided**
+
+- All the new writing is a first draft, marked `Status: Draft`, until the owner approves it.
+- The cost of a choice is shown before it is taken. What it gains is not, so it can be a small surprise.
+- Calling on someone is committed once you open the scene. The action is used when you make a choice, and every encounter has a choice that costs nothing.
+- Each favour can be held only once. A choice that would give a favour you already hold gives nothing extra.
+- The market can be used once per stop.
+- The brief allows a Guide only at Reims, the Villa or Auxerre. The Frankish household can be met near Châlons as well as at the Villa, so its draft choice of "his son teaches you the hill paths" became "spend a day teaching his children their letters".
+- With eight people and eight places to meet them on each road, almost everyone appears on every journey for now. Variety in who you meet comes with the remaining encounters in Milestone 5.
+- Saves from the previous version are carried over: the journey continues with the Old Warrant and an empty journal.

@@ -1,5 +1,6 @@
 # Catalaunum
 Modern name: Châlons-en-Champagne
+Bread price: 1
 
 ## Under Rome
 A town of the plain on the Marne, where the main road ran south as straight as a rule. Wagons of wine and wool went one way, soldiers the other.
