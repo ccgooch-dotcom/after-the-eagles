@@ -17,16 +17,16 @@ Your father kept this place. Eight horses, changed and watered in the time it to
 You stand at the gate among the sheep. How do you carry this?
 
 ## With pride
-Journal: Passed the station where I was born. My father raised me to something.
+Journal: Passed my father's station. Touched the ring in the wall, and walked on.
 
 He raised you to something. For thirty-four years, when a seal was put in your hand, the letter arrived. Few men can say what they were for. You can. You touch the nearest ring once, the way he used to, and walk on.
 
 ## With shame
-Journal: Passed the station where I was born, and did not go in.
+Journal: Passed my father's station. Did not go in.
 
 He kept eight horses fit on this road. You have kept nothing. The station fell while you walked past it twice a year, telling yourself it was not your post to mend. You do not go in. You walk on.
 
 ## With grief
-Journal: Filled my flask at my father's trough, at the station where I was born.
+Journal: Passed my father's station. Filled my flask at his trough.
 
 You would give the satchel and everything in it to hear him name the seals once more. No one is left who knows them all but you, and no one needs them known. You fill your flask at his trough and walk on.

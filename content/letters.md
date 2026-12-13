@@ -16,3 +16,7 @@ From the old master of the Villa of the Aurelii to his nephew at Autun. It leave
 ## Your own letter
 Called: your letter to Severus
 To Severus, your son. Written, folded, and never sent.
+
+## To the Senate, at Rome
+Called: the packet for the Senate
+The roll of the last command in Gaul: the men, the stores, the accounts. Sealed three times with the commander's seal. Found sewn into the satchel's lining at Autun.

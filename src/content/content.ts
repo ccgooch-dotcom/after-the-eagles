@@ -6,7 +6,8 @@ import { FAVOURS, FAVOUR_IDS, favourByName, type FavourId } from '../game/favour
 import { CROSSINGS, END, LEGS, START, STOPS, STOP_ORDER, legName, nextCrossing, type CrossingId, type Leg, type StopId } from '../game/road';
 import type { World } from '../game/rules';
 import { ContentError, expectSections, parseDoc, type Doc } from './parse';
-import { KNOWLEDGE, type DeliveryChoice, type EndingText, type LetterStory, type Memory, type OwnLetterChoice } from '../game/story';
+import { KNOWLEDGE, LETTER_ENDS, LETTER_STATUSES, type DeliveryChoice, type EndingText, type LetterEnd, type LetterStatus, type LetterStory, type Memory, type OwnLetterChoice } from '../game/story';
+import { conditionProblem, splitCondition } from '../game/conditions';
 import { hasActions } from '../game/rules';
 
 export interface StopPage {
@@ -60,10 +61,13 @@ export interface Content {
     askNothing: string;
     crossingAhead: string;
     letterGivenUp: string;
+    journalStart: string;
+    journalParting: string;
+    journalFound: string;
   };
   encounters: Encounter[];
   favours: Record<FavourId, string>;
-  /** The satchel's four letters, in order: the three he carries for others, then his own. */
+  /** The satchel's letters, in order: the three he carries for others, his own, then the packet for Rome (found at Autun). */
   letters: Letter[];
   crossings: Record<CrossingId, Crossing>;
   memories: Memory[];
@@ -93,18 +97,13 @@ const MESSAGE_SECTIONS = [
   'Asking, nothing new',
   'Map: a crossing ahead',
   'Satchel: a letter given up',
+  'Journal: setting out',
+  'Journal: the guide turns back',
+  'Journal: the fourth letter',
 ];
 
 /** The placeholders each message may use. */
 const PLACEHOLDERS: Record<string, string[]> = {
-  'Journal: arriving': ['place'],
-  'Journal: arriving hungry': ['place'],
-  'Journal: arriving, with pride': ['place'],
-  'Journal: arriving, with shame': ['place'],
-  'Journal: arriving, with grief': ['place'],
-  'Journal: arriving hungry, with pride': ['place'],
-  'Journal: arriving hungry, with shame': ['place'],
-  'Journal: arriving hungry, with grief': ['place'],
   'Journal: buying bread': ['bread', 'coin'],
   'Journal: letting a favour go': ['favour'],
   'Journal: asking about the road': ['crossing', 'way'],
@@ -236,6 +235,8 @@ function readMemory(file: string, text: string): Memory {
   if (!doc.fields['Where']) throw new ContentError(`${file}: missing the line "Where: ..."`);
   const where = stopByName(file, doc.fields['Where']);
   if (!hasActions(where)) throw new ContentError(`${file}: memories happen at stops on the road, not at ${STOPS[where].name}`);
+  const when = doc.fields['When'];
+  if (when !== undefined && when !== 'after the arrival pages') throw new ContentError(`${file}: "When: ${when}" should be "When: after the arrival pages" (or left out, for before them)`);
   const pages: string[][] = [];
   const closings = {} as Memory['closings'];
   for (const [name, paras] of Object.entries(doc.sections)) {
@@ -256,13 +257,13 @@ function readMemory(file: string, text: string): Memory {
   }
   if (!pages.length) throw new ContentError(`${file}: a memory needs at least "## Page 1"`);
   for (const b of BEARINGS) if (!closings[b]) throw new ContentError(`${file}: missing "## With ${b}"`);
-  return { id, title: doc.title, where, pages, closings };
+  return { id, title: doc.title, where, afterArrival: when !== undefined, pages, closings };
 }
 
 const LETTER_FILES: Record<LetterId, number> = { summons: 0, mother: 1, will: 2 };
 
 function readLetter(file: string, id: LetterId, text: string, title: string): LetterStory {
-  const doc = parseDoc(file, text, [...CHOICE_KEYS, 'Ending']);
+  const doc = parseDoc(file, text, [...CHOICE_KEYS, 'Letter']);
   if (doc.title !== title) throw new ContentError(`${file}: the title should be "# ${title}", as in letters.md`);
   if (!doc.fields['Where']) throw new ContentError(`${file}: missing the line "Where: ..."`);
   const where = stopByName(file, doc.fields['Where']);
@@ -270,109 +271,111 @@ function readLetter(file: string, id: LetterId, text: string, title: string): Le
   if (!addressee) throw new ContentError(`${file}: missing the line "Addressee: ..."`);
   const fates = (doc.fields['Fates'] ?? '').split(',').map((f) => f.trim()).filter(Boolean);
   if (fates.length !== 2) throw new ContentError(`${file}: "Fates: ..." should name exactly two fates, like "Fates: alive, dead"`);
-  const scenes: Record<string, string[]> = {};
+  const pages: Record<string, string[][]> = {};
   const choices: DeliveryChoice[] = [];
-  const endings: Partial<LetterStory['endings']> = {};
+  let ifLost: string[] | undefined;
   for (const [name, paras] of Object.entries(doc.sections)) {
-    const scene = /^Scene: (.+)$/.exec(name);
+    const page = /^([^:]+): Page (\d+)$/.exec(name);
     const choice = /^Choice: ([^:]+): (.+)$/.exec(name);
-    const ending = /^Ending: (given up at the Marne|left at the frontier|never delivered)$/.exec(name);
-    if (scene) {
-      if (!fates.includes(scene[1])) throw new ContentError(`${file}: "## ${name}" names a fate not in "Fates:"`);
+    if (page) {
+      if (!fates.includes(page[1])) throw new ContentError(`${file}: "## ${name}" names a fate not in "Fates:"`);
       if (!paras.length) throw new ContentError(`${file}: "## ${name}" is empty`);
-      checkWords(file, name, paras);
-      scenes[scene[1]] = paras;
+      checkWords(file, name, paras, 100);
+      const list = (pages[page[1]] ??= []);
+      if (Number(page[2]) !== list.length + 1) throw new ContentError(`${file}: "## ${name}" is out of order`);
+      list.push(paras);
     } else if (choice) {
       if (!fates.includes(choice[1])) throw new ContentError(`${file}: "## ${name}" names a fate not in "Fates:"`);
+      if (!pages[choice[1]]) throw new ContentError(`${file}: "## ${name}" comes before the pages of "${choice[1]}"`);
       const c = readChoice(file, name, choice[2].trim(), doc, [where]);
       if (c.gain.favour || c.costFavour) throw new ContentError(`${file}, "## ${name}": a delivery cannot give or take favours`);
-      const end = doc.sectionFields[name]['Ending'];
-      if (!end) throw new ContentError(`${file}, "## ${name}": missing the line "Ending: ..." (what the last pages say became of the letter)`);
-      choices.push({ ...c, fate: choice[1], ending: end });
-    } else if (ending) {
-      if (paras.length !== 1) throw new ContentError(`${file}: "## ${name}" should be a single paragraph`);
-      const key = ending[1] === 'given up at the Marne' ? 'marne' : ending[1] === 'left at the frontier' ? 'march' : 'undelivered';
-      endings[key] = paras[0];
+      const status = doc.sectionFields[name]['Letter'] as LetterStatus;
+      if (!LETTER_STATUSES.includes(status)) {
+        throw new ContentError(`${file}, "## ${name}": needs a line "Letter: delivered", "Letter: withheld" or "Letter: destroyed"`);
+      }
+      choices.push({ ...c, fate: choice[1], status });
+    } else if (name === 'If the Will was lost or left in bond' && where === END) {
+      checkWords(file, name, paras);
+      ifLost = paras;
     } else {
-      throw new ContentError(`${file}: "## ${name}" should be "## Scene: <fate>", "## Choice: <fate>: <label>" or "## Ending: ..."`);
+      throw new ContentError(`${file}: "## ${name}" should be "## <fate>: Page 1" or "## Choice: <fate>: <label>"`);
     }
   }
   for (const fate of fates) {
-    if (!scenes[fate]) throw new ContentError(`${file}: missing "## Scene: ${fate}"`);
+    if (!pages[fate]) throw new ContentError(`${file}: missing "## ${fate}: Page 1"`);
     const own = choices.filter((c) => c.fate === fate);
     const always = own.filter((c) => !c.requiresKnowledge && !c.requiresBearing && !c.cost.bread && !c.cost.coin && !c.cost.days);
     if (own.length < 2 || own.length > 5) throw new ContentError(`${file}: the fate "${fate}" needs two to five choices`);
     if (always.length < 2) throw new ContentError(`${file}: the fate "${fate}" needs at least two choices that are always open and cost nothing`);
     if (new Set(own.map((c) => c.label)).size !== own.length) throw new ContentError(`${file}: two choices for "${fate}" have the same label`);
   }
-  if (!endings.marne) throw new ContentError(`${file}: missing "## Ending: given up at the Marne"`);
-  if (!endings.march) throw new ContentError(`${file}: missing "## Ending: left at the frontier"`);
-  // A letter for Autun is always handed over there; one for a stop on the road can be passed by.
-  if (where !== END && !endings.undelivered) throw new ContentError(`${file}: missing "## Ending: never delivered"`);
-  if (where === END && endings.undelivered) throw new ContentError(`${file}: a letter for Autun is always taken to its addressee there, so it needs no "## Ending: never delivered"`);
-  return { id, title, where, addressee, fates: [fates[0], fates[1]], scenes, choices, endings: endings as LetterStory['endings'] };
+  if (where === END && !ifLost) throw new ContentError(`${file}: a letter for Autun needs "## If the Will was lost or left in bond"`);
+  return { id, title, where, addressee, fates: [fates[0], fates[1]], pages, choices, ...(ifLost ? { ifLost } : {}) };
 }
 
-const BANDS = ['17 or fewer', '18 to 22', '23 or more'];
+const ROAD = ['17 days or fewer', '18 to 22 days', '23 days or more'];
+/** How each letter is named in the last pages' section headings. */
+const ENDING_LETTER: Record<string, LetterId> = { 'The summons': 'summons', "The mother's letter": 'mother', 'The will': 'will' };
 
-function readEnding(file: string, text: string): EndingText {
-  const doc = parseDoc(file, text, ['Journal']);
-  const own = doc.sections['Your own letter'];
-  if (!own?.length) throw new ContentError(`${file}: missing "## Your own letter"`);
-  checkWords(file, 'Your own letter', own);
+function readEnding(file: string, text: string, stories: Record<LetterId, LetterStory>): EndingText {
+  const doc = parseDoc(file, text, ['Journal', 'Requires knowledge']);
+  const satchel: string[][] = [];
   const ownChoices: OwnLetterChoice[] = [];
-  const opening = {} as EndingText['opening'];
-  const days: string[][] = [];
-  const afterwards: EndingText['afterwards'] = {};
-  let lastLine = '';
+  const road: string[][] = [];
+  const letters = { summons: {}, mother: {}, will: {} } as EndingText['letters'];
+  const carries = {} as EndingText['carries'];
   for (const [name, paras] of Object.entries(doc.sections)) {
-    if (name === 'Your own letter') continue;
     if (!paras.length) throw new ContentError(`${file}: "## ${name}" is empty`);
-    checkWords(file, name, paras);
+    checkWords(file, name, paras, 100);
+    const page = /^The emptied satchel: Page (\d+)$/.exec(name);
     const choice = /^Choice: (.+)$/.exec(name);
-    const open = /^Opening: (pride|shame|grief)$/.exec(name);
-    const band = /^Days: (.+)$/.exec(name);
-    const after = /^Afterwards: (.+), with (pride|shame|grief)$/.exec(name);
-    if (choice) {
-      const journal = doc.sectionFields[name]['Journal'];
-      if (!journal) throw new ContentError(`${file}, "## ${name}": missing the line "Journal: ..."`);
-      ownChoices.push({ label: choice[1].trim(), journal, outcome: paras });
-    } else if (open) {
-      opening[open[1] as Bearing] = paras;
+    const band = /^The road: (.+)$/.exec(name);
+    const line = /^(The summons|The mother's letter|The will): (.+)$/.exec(name);
+    const carry = /^How he carries it: (.+)$/.exec(name);
+    if (page) {
+      if (Number(page[1]) !== satchel.length + 1) throw new ContentError(`${file}: "## ${name}" is out of order`);
+      satchel.push(paras);
+    } else if (choice) {
+      const f = doc.sectionFields[name];
+      if (!f['Journal']) throw new ContentError(`${file}, "## ${name}": missing the line "Journal: ..."`);
+      const k = f['Requires knowledge'];
+      if (k !== undefined && !(KNOWLEDGE as string[]).includes(k)) throw new ContentError(`${file}, "## ${name}": "Requires knowledge: ${k}" is not something he can know`);
+      ownChoices.push({ label: choice[1].trim(), journal: f['Journal'], outcome: paras, ...(k ? { requiresKnowledge: k } : {}) });
     } else if (band) {
-      const i = BANDS.indexOf(band[1]);
-      if (i < 0) throw new ContentError(`${file}: "## ${name}" should be one of ${BANDS.map((b) => `"## Days: ${b}"`).join(', ')}`);
-      if (!paras.join(' ').includes('{days}')) throw new ContentError(`${file}: "## ${name}" must include {days}`);
-      days[i] = paras;
-    } else if (after) {
-      (afterwards[after[1]] ??= {} as Record<Bearing, string[]>)[after[2] as Bearing] = paras;
-    } else if (name === 'The last line') {
-      if (paras.length !== 1) throw new ContentError(`${file}: "## The last line" should be one line`);
-      lastLine = paras[0];
-    } else {
+      const i = ROAD.indexOf(band[1]);
+      if (i < 0) throw new ContentError(`${file}: "## ${name}" should be one of ${ROAD.map((b) => `"## The road: ${b}"`).join(', ')}`);
+      road[i] = paras;
+    } else if (line) {
+      const end = line[2] as LetterEnd;
+      if (!LETTER_ENDS.includes(end)) throw new ContentError(`${file}: "## ${name}": after the colon write one of ${LETTER_ENDS.join(', ')}`);
+      if (paras.length !== 1) throw new ContentError(`${file}: "## ${name}" should be a single line`);
+      letters[ENDING_LETTER[line[1]]][end] = paras[0];
+    } else if (carry) {
+      if (!(BEARINGS as string[]).includes(carry[1])) throw new ContentError(`${file}: "## ${name}" should end with pride, shame or grief`);
+      carries[carry[1] as Bearing] = paras;
+    } else if (name !== 'His own letter' && name !== 'The road to Rome') {
       throw new ContentError(`${file}: unexpected section "## ${name}"`);
     }
   }
-  if (ownChoices.length < 2) throw new ContentError(`${file}: "## Your own letter" needs at least two choices`);
-  for (const b of BEARINGS) if (!opening[b]) throw new ContentError(`${file}: missing "## Opening: ${b}"`);
-  BANDS.forEach((b, i) => {
-    if (!days[i]) throw new ContentError(`${file}: missing "## Days: ${b}"`);
+  const own = doc.sections['His own letter'];
+  if (!own) throw new ContentError(`${file}: missing "## His own letter"`);
+  const rome = doc.sections['The road to Rome'];
+  if (!rome) throw new ContentError(`${file}: missing "## The road to Rome"`);
+  if (!satchel.length) throw new ContentError(`${file}: missing "## The emptied satchel: Page 1"`);
+  if (ownChoices.filter((c) => !c.requiresKnowledge).length < 2) throw new ContentError(`${file}: his own letter needs at least two choices that are always open`);
+  ROAD.forEach((b, i) => {
+    if (!road[i]) throw new ContentError(`${file}: missing "## The road: ${b}"`);
   });
-  for (const c of ownChoices) {
-    for (const b of BEARINGS) {
-      if (!afterwards[c.label]?.[b]) throw new ContentError(`${file}: missing "## Afterwards: ${c.label}, with ${b}"`);
-    }
+  for (const b of BEARINGS) if (!carries[b]) throw new ContentError(`${file}: missing "## How he carries it: ${b}"`);
+  // Every way a letter can end must have its line: each choice's, lost at the Marne, left in bond,
+  // and withheld for a letter on the road that he never delivered.
+  for (const id of LETTER_IDS) {
+    const heading = Object.keys(ENDING_LETTER).find((k) => ENDING_LETTER[k] === id)!;
+    const needed = new Set<LetterEnd>(['lost at the Marne', 'left in bond', ...stories[id].choices.map((c) => c.status)]);
+    if (stories[id].where !== END) needed.add('withheld');
+    for (const end of needed) if (!letters[id][end]) throw new ContentError(`${file}: missing "## ${heading}: ${end}"`);
   }
-  for (const label of Object.keys(afterwards)) {
-    if (!ownChoices.some((c) => c.label === label)) throw new ContentError(`${file}: "## Afterwards: ${label}, ..." does not match a choice`);
-  }
-  if (!lastLine) throw new ContentError(`${file}: missing "## The last line"`);
-  for (const [name, paras] of Object.entries(doc.sections)) {
-    for (const m of paras.join(' ').matchAll(/\{([^}]*)\}/g)) {
-      if (m[1] !== 'days' || !name.startsWith('Days: ')) throw new ContentError(`${file}: "## ${name}" uses {${m[1]}}, which the game does not fill in here`);
-    }
-  }
-  return { ownLetter: own, ownChoices, opening, days: days as EndingText['days'], afterwards, lastLine };
+  return { satchel, ownLetter: own, ownChoices, road: road as EndingText['road'], letters, carries, rome };
 }
 
 /** "the Will", "the Summons", "the Mother's Letter", as the script names them. */
@@ -430,6 +433,7 @@ function readStop(file: string, id: StopId, doc: ReturnType<typeof parseDoc>): S
 }
 
 const DEADLY_SECTIONS = ['Before the deadly choice', 'If not spared', 'Epitaph', 'If spared'];
+const PARTING = 'If Cotta was hired and another way was used';
 const WAY_KEYS = ['Needs', 'Price', 'Journal', 'Group', 'Deadly'];
 
 function readWay(file: string, name: string, doc: ReturnType<typeof parseDoc>): Way {
@@ -471,7 +475,8 @@ function readWay(file: string, name: string, doc: ReturnType<typeof parseDoc>): 
   if (!f['Journal']) throw new ContentError(`${file}, ${where}: missing the line "Journal: ..."`);
   const paras = doc.sections[name];
   if (!paras.length) throw new ContentError(`${file}, ${where}: there is no text for what happens`);
-  checkWords(file, name, paras);
+  // A way's passage builds up beat by beat; the script's longest (the warrant and the ring) is 104 words.
+  checkWords(file, name, paras, 110);
   for (const t of [f['Journal'], ...paras]) {
     for (const m of t.matchAll(/\{([^}]*)\}/g)) {
       if (!CROSSING_PLACEHOLDERS.includes(m[1]) || !price.letter) {
@@ -513,7 +518,7 @@ function readCrossing(file: string, id: CrossingId, text: string): Crossing {
       ifGiven[letterByName(file, given[1])] = paras;
     } else if (name.startsWith('Way: ')) {
       ways.push(readWay(file, name, doc));
-    } else if (!DEADLY_SECTIONS.includes(name)) {
+    } else if (!DEADLY_SECTIONS.includes(name) && name !== PARTING) {
       throw new ContentError(`${file}: "## ${name}" should be "## Page 1", "## Way: ...", "## If he gives up the Will" (or another letter), or one of ${DEADLY_SECTIONS.map((d) => `"## ${d}"`).join(', ')}`);
     }
   }
@@ -544,11 +549,18 @@ function readCrossing(file: string, id: CrossingId, text: string): Crossing {
     notSpared: doc.sections['If not spared'],
     spared: doc.sections['If spared'],
     epitaph: doc.sections['Epitaph'],
+    ...(doc.sections[PARTING] ? { parting: doc.sections[PARTING] } : {}),
   };
 }
 
 function checkWords(file: string, section: string, paras: string[], max = 90) {
-  const words = paras.join(' ').split(/\s+/).length;
+  // Count the longest way the passage can read: every plain paragraph, and the longest of those
+  // that appear only sometimes ("[if ...]", which is not itself read out).
+  const count = (t: string) => t.split(/\s+/).filter(Boolean).length;
+  const parts = paras.map(splitCondition);
+  const words =
+    count(parts.filter((p) => !p.condition).map((p) => p.text).join(' ')) +
+    Math.max(0, ...parts.filter((p) => p.condition).map((p) => count(p.text)));
   if (words > max) throw new ContentError(`${file}: "## ${section}" has ${words} words; a page is ${max} words or fewer`);
 }
 
@@ -643,9 +655,18 @@ export function buildContent(files: Record<string, string>): Content {
   }
   // Catch placeholders in any other file, which would show up as raw text.
   for (const [f, text] of Object.entries(files)) {
-    if (f === msgFile || f.startsWith('crossings/') || f === 'ending.md') continue;
+    if (f === msgFile || f.startsWith('crossings/')) continue;
     const odd = /\{[^}]*\}/.exec(text);
     if (odd) throw new ContentError(`${f}: "${odd[0]}" is not something the game fills in`);
+  }
+
+  // A paragraph that starts "[if ...]" appears only when its condition holds: check every condition is understood.
+  for (const [f, text] of Object.entries(files)) {
+    for (const line of text.split('\n')) {
+      const { condition } = splitCondition(line.trim());
+      const problem = condition && conditionProblem(condition);
+      if (problem) throw new ContentError(`${f}: "[if ${condition}]" is not understood: ${problem}`);
+    }
   }
 
   const encounters = Object.keys(files)
@@ -662,7 +683,7 @@ export function buildContent(files: Record<string, string>): Content {
   const letFile = 'letters.md';
   if (!(letFile in files)) throw new ContentError(`${letFile} is missing`);
   const letDoc = parseDoc(letFile, files[letFile], ['Called']);
-  const letterNames = ['I. The Commander\'s Summons', 'II. A Mother\'s Letter', 'III. The Will', 'Your own letter'];
+  const letterNames = ['I. The Commander\'s Summons', 'II. A Mother\'s Letter', 'III. The Will', 'Your own letter', 'To the Senate, at Rome'];
   expectSections(letFile, letDoc, letterNames, { maxWords: 40 });
   const letters = letterNames.map((title) => {
     const called = letDoc.sectionFields[title]['Called'];
@@ -704,7 +725,7 @@ export function buildContent(files: Record<string, string>): Content {
   }
 
   if (!('ending.md' in files)) throw new ContentError('ending.md is missing');
-  const ending = readEnding('ending.md', files['ending.md']);
+  const ending = readEnding('ending.md', files['ending.md'], letterStories);
 
   // What asking about the road tells of, at each stop: a way through the next crossing.
   const asks: Partial<Record<StopId, string>> = {};
@@ -746,6 +767,9 @@ export function buildContent(files: Record<string, string>): Content {
       askNothing: msg.sections['Asking, nothing new'].join(' '),
       crossingAhead: msg.sections['Map: a crossing ahead'].join(' '),
       letterGivenUp: msg.sections['Satchel: a letter given up'].join(' '),
+      journalStart: msg.sections['Journal: setting out'].join(' '),
+      journalParting: msg.sections['Journal: the guide turns back'].join(' '),
+      journalFound: msg.sections['Journal: the fourth letter'].join(' '),
     },
     encounters,
     favours,
@@ -776,7 +800,7 @@ export const world: World = {
   asks: content.asks,
   memories: content.memories,
   letterStories: content.letterStories,
-  ownLetterChoices: content.ending.ownChoices.map((c) => c.label),
+  ownLetterChoices: content.ending.ownChoices.map((c) => ({ label: c.label, requiresKnowledge: c.requiresKnowledge })),
 };
 
 /** The letters he carries for others, by their id in the rules. */

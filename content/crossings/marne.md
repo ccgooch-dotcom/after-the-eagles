@@ -17,26 +17,26 @@ Your warrant carries the same seal. You have a little time to decide how you mea
 
 ## Way: Show the bishop's seal
 Needs: The Bishop's Seal
-Journal: Crossed the Marne under the bishop's seal.
+Journal: Passed the Frankish picket under the bishop's seal. Not searched.
 
 The captain holds the lead seal to the firelight and his manner changes, as a man's does when he remembers he is watched from above. He does not open the satchel. "Tell the bishop the bridge is kept." The wagon is rolled back a cart's width, for you alone.
 
 ## Way: Pay the toll
 Needs: 4 coin
-Journal: Paid four coins to cross the Marne. No receipt.
+Journal: Paid four coins toll to the Frankish picket. No receipt.
 
 "Four," the captain says, and waits to see if you argue. You do not. The coins go into a helmet with the rest. Nobody writes anything down. For three hundred years a toll on this bridge meant a receipt. You find you miss the receipt more than the coins.
 
 ## Way: Take Cotta's ford
 Needs: A Guide
 Price: 1 day, 1 bread
-Journal: Crossed the Marne by Cotta's ford. A day lost.
+Journal: Crossed the river by Cotta's ford above the bridge. One day.
 
 Cotta leads you upstream through alder and nettles until the bridge is only smoke behind you. The ford is a gravel bar no wider than a cart. He goes first, reading the water with a pole. On the far bank he looks back at his river for a long moment. Then he goes home the way you came.
 
 ## Way: Submit to the search
 Price: a letter
-Journal: Gave up {letter} to the Franks at the Marne.
+Journal: Searched by the Frankish picket. Gave up {letter}.
 
 The captain cannot read. He does not need to. He lays the letters on the wagon bed and looks at you, and you understand that one of them is the toll. You have carried other men's words for thirty-four years and never once decided which of them mattered.
 
@@ -51,14 +51,14 @@ The heavy seal pleases him. He keeps it for the wax. An old man's last wishes, w
 
 ## Way: Turn back and go the long way round
 Price: 3 days, 2 bread
-Journal: Went the long way round the Marne picket. Three days lost.
+Journal: Turned back from the bridge, and crossed by a rope ferry. Three days round.
 
 You step out of the line. Nobody stops a man walking away. It is three days by cart tracks to a rope ferry kept by a family who ask no questions. You eat as you walk. The letters are all still there. You count them twice.
 
 ## Way: Present your warrant, in the name of Rome
 Needs: The Old Warrant
 Deadly: unless The Bishop's Seal
-Journal: Showed my warrant at the Marne. The captain burned it, and let me pass for the bishop's sake.
+Journal: Presented my warrant at the bridge. Spared for the bishop's sake. The warrant burned, and the seal given up.
 
 You unroll the warrant and hold it up, as you have at a thousand stations. "Aurelius Paulinus, of the public post. In the name of Rome, let me pass."
 
@@ -75,3 +75,6 @@ He nods to two of his men, almost gently. There is room on the pier beside the o
 
 ## If spared
 He reaches for the rope himself. Then he sees the lead seal at your neck, and stops. He will not hang the bishop's man. He holds the warrant in the fire until the eagle curls. "Now you are nobody. Nobodies may cross." You cross. Thirty-four years, and it burned like any other paper.
+
+## If Cotta was hired and another way was used
+Cotta walks with you to the far end of the bridge and no farther. "The hills aren't my country," he says. You part as men do who might have been friends, given more road.

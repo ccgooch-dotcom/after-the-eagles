@@ -1,72 +1,122 @@
 # The end of the road
 Status: Draft
+Source: docs/STORY.md, waiting for the owner's read-through
 
-## Your own letter
-Evening in Autun. The satchel is lighter than it was at Soissons. One letter is left that is yours: folded, addressed to Severus, at the court of the Frankish king.
+## The emptied satchel: Page 1
+That evening you turn the satchel out on a table, from habit, to check the stitching. Whatever you still carry, you set to one side.
 
-A wine merchant at the inn says his wagons go north in the morning, as far as Reims, and from there wherever the king is. He would carry a letter, for a coin or for nothing.
+Under the lining the leather has been slit and sewn up again, in a hand you know. Inside is a fourth packet. Flat, heavy, sealed three times with the commander's seal.
 
-You take it out, and turn it over in your hands.
+## The emptied satchel: Page 2
+It is addressed in the notary's hand: *To the Senate, at Rome.*
 
-## Choice: Send it north
-Journal: Sent my letter to Severus north with a wine merchant's wagons.
+A slip is folded under the cord, for you.
 
-You give it to the merchant before you can think better of it. He tucks it into his shirt with his accounts. "Reims, then the king's court," he says. "It'll get there. Things do, mostly." You sit a long time after he has gone up to bed.
+*Paulinus. The roll of the last command in Gaul: the men, the stores, the accounts, to the day it ended. It should be filed where such things are filed. I did not tell you at the gate, because you would have said it was too far. It is too far. Deliver the near ones first.*
 
-## Choice: Keep it, and carry it on
-Journal: Kept my letter to Severus. It goes on south with me.
+## The emptied satchel: Page 3
+Rome.
 
-You put it back in the satchel, at the bottom, where it has always been. Not yet. The road goes south from here, and so does the letter. One day there will be the right words, or the right messenger, or neither.
+You have carried its letters since you were sixteen, and you have never stood in the place they came from. They say the Senate still meets, under a king who leaves it to its speeches. They say there are more statues than people.
+
+It is six weeks' walk, with the Alps in the middle. Someone should finish the work. He meant this. He meant it all along.
+
+## His own letter
+And beneath the packet, where it has ridden the whole way, is your own.
+
+One sheet, folded small, addressed in your best hand: Severus, son of Paulinus. You wrote it the winter after he left, and then eleven times more. This is the twelfth. It says less than the first one did. That may be why it is the best.
+
+You have delivered every letter you were ever given but this.
+
+[if he knows: has news of his son] *He asked if you still came through,* Gaudentius said. *He nearly laughed.*
+
+## Choice: Send it to the inn at Troyes
+Journal: Sent my letter to Severus with a carter, to be held for him at the inn at Troyes.
+
+A carter in the market is loading for Troyes. You pay him and tell him: the inn by the mill channel, to be held for Severus. He tucks it in his hat as if it were any letter. You watch the wagon to the gate. After thirty-four years you learn what it is to be the one who waits.
+
+## Choice: Add a line, and send it
+Requires knowledge: has news of his son
+Journal: Added a line to my letter to Severus, and sent it to the inn at Troyes.
+
+You borrow a pen. Under your name you write: *The post is late. I am going to Rome. Wait for me at the inn.* You give it to a carter loading for Troyes before you can read it over. He nearly laughed, Gaudentius said. You find you are counting on the nearly.
+
+## Choice: Keep it, and carry it south
+Journal: Kept my letter to Severus. It goes to Rome with the packet.
+
+Not yet. You put it back beneath the packet for the Senate, the two of them together: the last word of the last Roman command, and one sheet from a father. You will carry both to Rome. One of them, at least, you know how to deliver.
 
 ## Choice: Burn it
-Journal: Burned my letter to Severus in the fire at the inn.
+Journal: Burned my letter to Severus at the lamp.
 
-You read it once more by the fire: every word you wrote and never sent. Then you lay it on the coals and watch the seal run. Whatever happens between you and your son now, it will not be what you wrote at that table five years ago.
+You hold it to the lamp. It takes quickly. It was only one sheet. You know every word, so nothing is lost but the chance of his reading it. Some letters are written to be written. You tell yourself that, and watch until the seal has run.
 
-## Opening: pride
-Augustodunum. You came on foot the whole way from Soissons, as the post once came on horseback, and you carried what you were given. Few men can say that at the end of a world. You can.
+## The road: 17 days or fewer
+You reached Autun in good time, as the post reckons it. No one was waiting to note the hour. You noted it yourself.
 
-## Opening: shame
-Augustodunum. You have reached the end of the road you were given, and found no one waiting to receive it. The post died years ago. Only now do you admit you were carrying its body.
+## The road: 18 to 22 days
+You reached Autun later than a courier should, and sooner than the roads deserved.
 
-## Opening: grief
-Augustodunum. The road is done, or this part of it. Everyone who sent you is gone, or scattered, or Frankish now, and the letters were what you had left of them.
+## The road: 23 days or more
+You reached Autun late. Late beyond excusing, for the first time in your life, and the world did not end over it. It had ended already, and gone on.
 
-## Days: 17 or fewer
-{days} days from Soissons. Even in the old days, with fresh horses, few riders would have been ashamed of that.
+## The summons: delivered
+The summons reached Troyes. It changed nothing, and it arrived.
 
-## Days: 18 to 22
-{days} days from Soissons: a long walk, and not a wasted one.
+## The summons: withheld
+The summons is still in your satchel, an order with no one left to obey it.
 
-## Days: 23 or more
-{days} days from Soissons. The road took its time with you, and took its toll.
+## The summons: destroyed
+The summons is gone, by your own hand. You ended that order yourself.
 
-## Afterwards: Send it north, with pride
-Somewhere north a wagon is carrying your letter to Severus. You said it at last, plainly, as a courier should. What he does with it is his.
+## The summons: lost at the Marne
+The summons went into a Frankish fire at the Marne.
 
-## Afterwards: Send it north, with shame
-Your letter to Severus is on the road north. You wonder whether it says enough, or too much, or whether he will even break the seal. Five years late is still late.
+## The summons: left in bond
+The summons lies in an iron box in the hills, surety for a man who will not come back.
 
-## Afterwards: Send it north, with grief
-Your letter is going north to your son. You will likely never know whether it arrives. That, too, is a courier's life.
+## The mother's letter: delivered
+The mother's letter reached her son at Auxerre. You do not let yourself wonder who will write the reply.
 
-## Afterwards: Keep it, and carry it on, with pride
-Your letter to Severus is still in the satchel. A courier does not send what is not ready. When it is, you will carry it yourself.
+## The mother's letter: withheld
+The mother's letter is still against your ribs. You tell yourself you are keeping it safe.
 
-## Afterwards: Keep it, and carry it on, with shame
-Your letter to Severus is still in the satchel. You could have sent it. You know you could have sent it.
+## The mother's letter: lost at the Marne
+The mother's letter was taken at the Marne, for kindling or for nothing.
 
-## Afterwards: Keep it, and carry it on, with grief
-Your letter to Severus is still in the satchel, at the bottom, where it has always been, keeping you company.
+## The mother's letter: left in bond
+The mother's letter lies in an iron box in the hills. Of all things to leave as surety.
 
-## Afterwards: Burn it, with pride
-Your letter to Severus is ash. If you meet him again, you will say it to his face, as a man should.
+## The will: delivered
+The will reached the heir it named. What he makes of it is his.
 
-## Afterwards: Burn it, with shame
-Your letter to Severus is ash, like the tax rolls at Soissons. It was easier than sending it.
+## The will: withheld
+The will is still in your satchel, undelivered, naming an heir to a house that others live in.
 
-## Afterwards: Burn it, with grief
-Your letter to Severus is ash. Whatever you meant to tell him is only in you now, and you are fifty.
+## The will: lost at the Marne
+The will hangs from a Frank's belt at the Marne, kept for its wax.
 
-## The last line
-The road goes on south.
+## The will: left in bond
+The will lies in an iron box in the hills, which is perhaps the safest that estate has been in years.
+
+## How he carries it: pride
+You carried the last post in Gaul to the end of its road, and you did it properly. That is not nothing. It may be the only thing that was ever yours: not the empire, which was never any one man's, but the manner of serving it. Rome is gone from here. The manner is not. You have it still.
+
+## How he carries it: shame
+You have counted, on this road, the things you walked past. A station. A mule. A lamp. A boy at a gate. You were always on your way to wherever the letter said. It has taken the end of the empire to leave you with no address but your own, and you are surprised to find that you can bear to look at it.
+
+## How he carries it: grief
+You have stopped expecting it to come back. Somewhere between the bridge and the hills the waiting went out of you, the way a fever goes, not all at once. What is left is lighter than you feared. A man can love a thing that is gone. You have had practice.
+
+## The road to Rome
+You have one letter left, and it is for Rome.
+
+[if he holds the Old Warrant] The count's clerk has countersigned your warrant for the Alpine road, in a Burgundian king's name. It is the strangest stamp it has ever carried.
+
+[if he does not hold the Old Warrant] You have no warrant now. You will go as a private man, which is to say as everyone goes.
+
+You are fifty years old, and you are going to see Rome.
+
+You shoulder the satchel.
+
+*End of Part One. The road continues south.*

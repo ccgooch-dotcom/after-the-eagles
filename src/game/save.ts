@@ -27,7 +27,9 @@ export type GameView =
   /** A memory, before the arrival pages: its pages, then (once chosen) the closing passage. */
   | { screen: 'memory'; id: string; page?: number; chosen?: boolean }
   /** Taking a letter to its addressee; once chosen, the outcome. */
-  | { screen: 'delivery'; letter: LetterId; choice?: string }
+  | { screen: 'delivery'; letter: LetterId; page?: number; choice?: string }
+  /** At Autun: the satchel turned out, and the fourth letter found. */
+  | { screen: 'emptied'; page?: number }
   /** At Autun: his own letter; once chosen, what follows. */
   | { screen: 'unsent'; chosen?: boolean }
   | { screen: 'ending'; page?: number }
@@ -76,6 +78,12 @@ function readEntry(e: any): JournalEntry | null {
       return isLetter(e.letter) && isText(e.choice) ? { day: e.day, kind: 'deliver', letter: e.letter, choice: e.choice } : null;
     case 'unsent':
       return isText(e.choice) ? { day: e.day, kind: 'unsent', choice: e.choice } : null;
+    case 'start':
+      return { day: e.day, kind: 'start' };
+    case 'found':
+      return { day: e.day, kind: 'found' };
+    case 'parting':
+      return isCrossing(e.crossing) ? { day: e.day, kind: 'parting', crossing: e.crossing } : null;
     case 'buy':
       return isStop(e.stop) && isCount(e.bread) && isCount(e.coin) ? { day: e.day, kind: 'buy', stop: e.stop, bread: e.bread, coin: e.coin } : null;
     case 'choice':
@@ -138,7 +146,13 @@ function readGameView(v: any, depth = 0): GameView {
     }
     case 'delivery':
       if (!isLetter(v.letter)) return { screen: 'here' };
-      return isText(v.choice) ? { screen: 'delivery', letter: v.letter, choice: v.choice } : { screen: 'delivery', letter: v.letter };
+      return isText(v.choice)
+        ? { screen: 'delivery', letter: v.letter, choice: v.choice }
+        : isCount(v.page)
+          ? { screen: 'delivery', letter: v.letter, page: v.page }
+          : { screen: 'delivery', letter: v.letter };
+    case 'emptied':
+      return isCount(v.page) ? { screen: 'emptied', page: v.page } : { screen: 'emptied' };
     case 'unsent':
       return v.chosen === true ? { screen: 'unsent', chosen: true } : { screen: 'unsent' };
     case 'ending':
@@ -274,6 +288,10 @@ function readJourney(j: any, version: number, depth = 0): Journey | null {
     journey.knowledge = [...j.knowledge];
     journey.outcomes = { ...j.outcomes };
     if (j.unsent !== undefined) journey.unsent = j.unsent;
+    if (j.guide !== undefined) {
+      if (!isText(j.guide)) return null;
+      journey.guide = j.guide;
+    }
   }
   // The milestone is a journey too (one level deep). A broken one is dropped rather than losing the save.
   if (j.milestone !== undefined && depth === 0) {

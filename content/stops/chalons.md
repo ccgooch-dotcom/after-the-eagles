@@ -18,7 +18,7 @@ They have heard about Soissons the way people hear of weather in another provinc
 You had expected the world to stop. It has only changed whom it pays.
 
 ## Asking about the road
-Reveals: Papers examined
+Reveals: Present your warrant
 A salt trader up from the Saône, counting sacks.
 
 "Burgundian country? They'll want papers. They love papers down there. The king's clerks still date everything by the consuls. Show them anything with an eagle on it and they'll sit you down and send for wine. Mind, they'll keep you two days reading it."

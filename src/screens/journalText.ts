@@ -1,7 +1,7 @@
 // Turns the journal's plain facts into words, using the story files.
 import { LETTER_TEXT, content, encounterById } from '../content/content';
 import { BEARINGS } from '../game/encounters';
-import type { CrossingId } from '../game/road';
+import { START, STOPS, type CrossingId } from '../game/road';
 import { favourInSentence } from '../game/favours';
 import type { JournalEntry } from '../game/rules';
 
@@ -18,6 +18,12 @@ export function journalText(e: JournalEntry): string {
       return content.memories.find((x) => x.id === e.memory)?.closings[e.bearing]?.journal ?? '';
     case 'deliver':
       return content.letterStories[e.letter].choices.find((c) => c.label === e.choice)?.journal ?? '';
+    case 'start':
+      return m.journalStart;
+    case 'parting':
+      return m.journalParting;
+    case 'found':
+      return m.journalFound;
     case 'unsent':
       return content.ending.ownChoices.find((c) => c.label === e.choice)?.journal ?? '';
     case 'buy':
@@ -52,4 +58,16 @@ export function fillLetter(text: string, called: string): string {
   return text.replace(/\{letter\}/g, (_m, offset: number) =>
     offset === 0 || /[.!?]["”’]?\s+$/.test(text.slice(0, offset)) ? called.charAt(0).toUpperCase() + called.slice(1) : called,
   );
+}
+
+/** Where each journal entry was written: the stop he was at, or the crossing he was passing. */
+const CROSSING_PLACE: Record<CrossingId, string> = { marne: 'The Marne', march: 'The Burgundian march' };
+
+export function journalPlaces(entries: JournalEntry[]): string[] {
+  let here = STOPS[START].name;
+  return entries.map((e) => {
+    if (e.kind === 'arrive') here = STOPS[e.stop].name;
+    const place = e.kind === 'cross' || e.kind === 'parting' ? CROSSING_PLACE[e.crossing] : here;
+    return place.charAt(0).toUpperCase() + place.slice(1);
+  });
 }

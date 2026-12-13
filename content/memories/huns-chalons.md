@@ -22,11 +22,11 @@ Journal: Crossed the plain where I found the army at fifteen. The bag arrived.
 The bag arrived. Whatever was in it, the general had it before the battle, and the battle was won. You were fifteen and you stopped for nothing. He would have asked only that.
 
 ## With shame
-Journal: Crossed the plain where I found the army at fifteen. I was glad to go, that day.
+Journal: Crossed the plain where I found the army at fifteen. I was glad to go.
 
 You have told it for thirty-five years as obedience. But you were glad to go. You remember being glad. He stood at the gate with eight horses and no son, and you ran toward the army because it was away from the Huns.
 
 ## With grief
-Journal: Crossed the plain where I found the army at fifteen, and thought of my father in the yard.
+Journal: Crossed the plain where I found the army at fifteen. Thought of my father at the gate.
 
 He knew. He gave you the bag so that you would be gone, and he signed for the horses so that he would have a reason to stay. You have never decided whether that was duty or love, and there is no one left to ask.

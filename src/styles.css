@@ -945,15 +945,9 @@ h2 {
 }
 
 .entry-day {
-  display: block;
-  font-size: 0.75rem;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
+  font-variant: small-caps;
+  letter-spacing: 0.04em;
   color: var(--terracotta);
-}
-
-.entry-text {
-  font-style: italic;
 }
 
 /* ---------- Milestone 3: asking about the road, crossings, the epitaph ---------- */

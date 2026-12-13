@@ -1,5 +1,5 @@
-// The end of the road: three pages put together from the journey, then a new journey or the title.
-import { content } from '../content/content';
+// The last pages, put together from the journey, then a new journey or the title.
+import { content, world } from '../content/content';
 import { assembleEnding } from '../game/ending';
 import type { Journey } from '../game/rules';
 import { Rich } from './Rich';
@@ -13,7 +13,7 @@ interface Props {
 }
 
 export function Ending({ journey, page = 0, onPage, onNewJourney, onTitle }: Props) {
-  const pages = assembleEnding(content.ending, content.letterStories, journey);
+  const pages = assembleEnding(content.ending, world, journey);
   const p = Math.min(Math.max(page, 0), pages.length - 1);
   const last = p === pages.length - 1;
   return (
@@ -37,7 +37,7 @@ export function Ending({ journey, page = 0, onPage, onNewJourney, onTitle }: Pro
         {last ? (
           <>
             <button class="btn primary" onClick={onNewJourney}>
-              New Journey
+              Begin a new journey
             </button>
             <button class="btn" onClick={onTitle}>
               Title

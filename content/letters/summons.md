@@ -1,61 +1,67 @@
 # I. The Commander's Summons
-Status: Draft
+Status: Approved story text; the Journal lines are a draft
 Where: Troyes
-Addressee: Decentius, tribune of the garrison
-Fates: sworn, dead
+Addressee: the tribune Decentius
+Fates: changed his banner, dead
 
-## Scene: sworn
-The garrison is drilling in the square when you ask for Decentius. He comes out himself: a broad man in a Roman cuirass, with a Frankish cloak pinned over it and a Frankish officer at his elbow.
+## changed his banner: Page 1
+The barracks are in good order. That is the first wrong thing.
 
-"From the commander?" he says quietly, seeing the seal. "The commander has no men left to call. I have sworn to the king, and so have they." He glances at the Frank. "Be careful what you hand me here."
+The yard is swept. The sentries challenge you in Latin. Over the gate, where the eagle was, hangs a strip of red cloth on a spear.
 
-## Choice: sworn: Hand it over anyway
-Journal: Delivered the commander's summons to Decentius, who has sworn to the Franks.
-Ending: The commander's summons reached Decentius at Troyes. He read it and fed it to a brazier, and his men drill for the Frankish king.
+The tribune Decentius receives you behind the same desk, in the same mail. On his right arm is a gold ring as thick as a thumb.
 
-He breaks the seal, reads it through once, and holds it to the brazier. "Delivered," he says. "Tell anyone who asks that it was delivered." The Frank watches the ash rise and says nothing.
+## changed his banner: Page 2
+"Post," he says. "I wondered if they'd send."
 
-## Choice: sworn: Say it was for another man
-Journal: Kept the commander's summons. Decentius has sworn to the Franks.
-Ending: The commander's summons is still sealed in your satchel. Decentius, who swore to the Franks, was glad never to have read it.
+He does not hold out his hand. "Three weeks ago a Frank rode in with terms. Keep my rank, keep my men, keep the town fed. I asked for a day to think. I didn't need it."
 
-You tell him you were mistaken, that it was for another officer. He knows you are lying, and is grateful. "Safe road, courier." The seal stays unbroken against your ribs.
+He looks at the satchel. "Is that what I think it is?"
 
-## Choice: sworn: Burn it yourself
+## Choice: changed his banner: Deliver the summons
+Gain: 2 coin
+Letter: delivered
+Journal: Delivered the summons to the tribune Decentius. Signed for.
+
+He breaks the seal and reads it standing. Bring your men north. Hold the Soissons road. He reads it twice. Then he has his clerk sign your receipt, and gives you two coins from his own purse. "I'll keep this," he says. "A man should know exactly what he didn't do."
+
+## Choice: changed his banner: Say you have nothing for him
+Letter: withheld
+Journal: Told the tribune Decentius there was nothing for Troyes. Kept the summons.
+
+"Nothing for Troyes," you say. It is the first lie you have told with the satchel on your shoulder. He knows. He looks at the strap a long moment and then, very slightly, he nods. He is thanking you. You are not sure you meant it as a kindness.
+
+## Choice: changed his banner: Burn it in his brazier
+Letter: destroyed
+Journal: Burned the summons in the tribune's brazier, unopened.
+
+You show him the seal, so he knows what it was, and lay it on the coals. Neither of you speaks while it burns. "That was an order," he says at last. "It was. There is no one left to have given it." He lets you walk out. You do not know which of you has just deserted.
+
+## dead: Page 1
+The barracks are empty. The gate stands open, and somebody has taken the hinges. In the yard, a goat. In the armoury, nothing, not even the racks.
+
+A woman at the well tells you without being asked. The tribune took a fever in the spring and was dead in four days. The men waited a month for orders. Then they went home, or north to the Franks, or nowhere.
+
+## dead: Page 2
+His widow keeps the house by the gate. Her name is Aemilia. She looks at the seal a long time without touching it.
+
+"He sat up for that. Every night, at the end. He said they would send, and he must be fit to march." She raises her eyes. "I cannot read a military hand. Will you?"
+
+## Choice: dead: Read it to her
 Gain: 2 bread
-Journal: Burned the commander's summons in the square at Troyes, so that Decentius need not refuse it.
-Ending: You burned the commander's summons in the square at Troyes, so that Decentius would never have to refuse it.
+Letter: delivered
+Journal: Read the summons to the tribune's widow, Aemilia. Broke a seal not my own.
 
-You break the seal yourself and feed the order to the brazier. Decentius nods once, the way soldiers thank each other. Later a boy brings you two loaves from the garrison kitchen, and will not say who sent them.
+You break a seal that is not yours to break, for the first time in your life, and read. Bring your men north. Hold the Soissons road. She listens with her hands folded. "He would have gone," she says. "Write that somewhere." She packs your bag herself, as she must once have packed his.
 
-## Scene: dead
-The tribune's house is shuttered on the street side. A woman in mourning opens the door a hand's width.
+## Choice: dead: Leave it sealed, and keep it
+Letter: withheld
+Journal: Kept the summons sealed. The tribune Decentius is dead.
 
-"Decentius died at the new year," she says. "A fall from his horse. The garrison has a Frankish captain now." She looks at the seal and does not reach for it. "If that is for him, it comes too late. Everything does."
+"It is addressed to the tribune. I may give it only to him." She looks at you as if you were simple, and then as if you were not. "Then you will carry it a long time," she says. You think that is probably true.
 
-## Choice: dead: Give it to his widow
-Journal: Gave the commander's summons to Decentius's widow.
-Ending: The commander's summons went to Decentius's widow, who keeps it unread in a chest with his medals.
+## Choice: dead: Lay it on his grave
+Letter: destroyed
+Journal: Laid the summons on the tribune's grave. Not signed for.
 
-She takes it at last, and holds it the way you hold something of the dead. "He would have gone," she says. "Whatever it said, he would have gone." She closes the door gently.
-
-## Choice: dead: Tell her it was nothing
-Journal: Did not trouble Decentius's widow with the summons.
-Ending: You kept the commander's summons from Decentius's widow. It is still sealed in your satchel.
-
-You tell her it was an old order, overtaken by events, and that you are sorry. Both things are true. She thanks you for coming, and you walk back up the street with the letter still in your hand.
-
-## Choice: dead: Burn it at the garrison gate
-Journal: Burned the commander's summons at the gate of the garrison Decentius once commanded.
-Ending: You burned the commander's summons at the gate of the garrison Decentius once commanded. He had been dead since the new year.
-
-The Frankish sentry watches you burn it without curiosity. An order to a dead man from a beaten one: this seems the right place for it. The ash blows across the square where Decentius once drilled his men.
-
-## Ending: given up at the Marne
-The commander's summons went into a Frankish fire at the Marne bridge. Decentius never knew it had been written.
-
-## Ending: left at the frontier
-The commander's summons is in a Burgundian clerk's register at the frontier, sealed and unread, a long way from Troyes.
-
-## Ending: never delivered
-The commander's summons is still in your satchel. You passed through Troyes, and never went looking for Decentius.
+He is buried outside the east gate, among soldiers, under a stone with his rank on it. You set the letter against the stone, seal upward, and weigh it with a pebble. It is the only delivery you have ever made that no one signed for. The rain will open it.

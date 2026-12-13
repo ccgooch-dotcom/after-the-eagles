@@ -3,7 +3,7 @@ import { content } from '../content/content';
 import { LETTER_IDS } from '../game/crossings';
 import { crossingInSentence } from './journalText';
 import { FAVOURS, MAX_FAVOURS } from '../game/favours';
-import { MAX_PROVISIONS, type Journey } from '../game/rules';
+import { MAX_PROVISIONS, hasFoundPacket, type Journey } from '../game/rules';
 
 interface Props {
   journey: Journey;
@@ -48,9 +48,11 @@ export function Satchel({ journey, onJournal, onBack }: Props) {
         <h3>Letters</h3>
         <ul class="items">
           {content.letters.map((l, i) => {
+            // The packet for Rome is in the satchel all along, but nobody knows it until Autun.
+            if (i === 4 && !hasFoundPacket(journey)) return null;
             const state = i < LETTER_IDS.length ? journey.letters[LETTER_IDS[i]] : 'carried';
             return (
-              <li class={state === 'carried' && !(i >= LETTER_IDS.length && journey.unsent) ? '' : 'gone'}>
+              <li class={state === 'carried' ? '' : 'gone'}>
                 <LetterIcon />
                 <span>
                   <b>{l.title}</b>
@@ -76,7 +78,8 @@ export function Satchel({ journey, onJournal, onBack }: Props) {
 
 /** What has become of a letter, if anything yet: settled with its addressee, given up, or (his own) decided. */
 function fateLine(journey: Journey, i: number): string | undefined {
-  if (i >= LETTER_IDS.length) {
+  if (i > LETTER_IDS.length) return undefined;
+  if (i === LETTER_IDS.length) {
     return journey.unsent ? content.ending.ownChoices.find((c) => c.label === journey.unsent)?.journal : undefined;
   }
   const id = LETTER_IDS[i];

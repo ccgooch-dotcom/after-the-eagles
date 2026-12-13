@@ -1,7 +1,7 @@
 // The rules of the journey. Plain functions with no screen code, so they can be tested directly.
 import { LETTER_IDS, type Crossing, type LetterId, type Way } from './crossings';
 import { BEARINGS, type Bearing, type Choice, type Encounter } from './encounters';
-import type { LetterStory, Memory } from './story';
+import type { LetterEnd, LetterStory, Memory } from './story';
 import { MAX_FAVOURS, favourInSentence, type FavourId } from './favours';
 import { END, START, STOPS, crossingOn, findLeg, legsFrom, nextCrossing, type CrossingId, type StopId } from './road';
 
@@ -21,7 +21,13 @@ export type JournalEntry =
   | { day: number; kind: 'cross'; crossing: CrossingId; way: string; letter?: LetterId }
   | { day: number; kind: 'memory'; memory: string; bearing: Bearing }
   | { day: number; kind: 'deliver'; letter: LetterId; choice: string }
-  | { day: number; kind: 'unsent'; choice: string };
+  | { day: number; kind: 'unsent'; choice: string }
+  /** The journey begins at Soissons. */
+  | { day: number; kind: 'start' }
+  /** A guide who goes no farther turns back after a crossing. */
+  | { day: number; kind: 'parting'; crossing: CrossingId }
+  /** At Autun, the fourth letter under the lining. */
+  | { day: number; kind: 'found' };
 
 /** Where a letter is: still in the satchel, given up at a crossing, or settled with its addressee (see outcomes). */
 export type LetterState = 'carried' | CrossingId | 'settled';
@@ -69,6 +75,8 @@ export interface Journey {
   outcomes: Partial<Record<LetterId, string>>;
   /** What he did with his own letter, at Autun. */
   unsent?: string;
+  /** Who his guide is, while he holds A Guide: Cotta, Maro or Silvanus. */
+  guide?: string;
   /** The journey as it was when he arrived at the current stop: where he returns to after a death. */
   milestone?: Journey;
 }
@@ -84,7 +92,7 @@ export interface World {
   memories: Memory[];
   letterStories: Record<LetterId, LetterStory>;
   /** The choices for his own letter, at Autun. */
-  ownLetterChoices: string[];
+  ownLetterChoices: { label: string; requiresKnowledge?: string }[];
 }
 
 export function newJourney(seed: number = Math.floor(Math.random() * 2 ** 31)): Journey {
@@ -103,7 +111,6 @@ export function newJourney(seed: number = Math.floor(Math.random() * 2 ** 31)): 
     offers: [],
     called: [],
     marketUsed: false,
-    journal: [],
     letters: { summons: 'carried', mother: 'carried', will: 'carried' },
     known: { marne: [], march: [] },
     askedHere: false,
@@ -112,6 +119,7 @@ export function newJourney(seed: number = Math.floor(Math.random() * 2 ** 31)): 
     memories: [],
     knowledge: [],
     outcomes: {},
+    journal: [{ day: 1, kind: 'start' }],
   };
 }
 
@@ -120,6 +128,12 @@ export function chooseFates(seed: number): Record<LetterId, 0 | 1> {
   const rnd = random(seed ^ 0x5bd1e995);
   return Object.fromEntries(LETTER_IDS.map((l) => [l, rnd() < 0.5 ? 0 : 1])) as Record<LetterId, 0 | 1>;
 }
+
+/** Who guides him, by the person who offered A Guide. */
+export const GUIDES: Record<string, string> = { cotta: 'Cotta', vitalis: 'Maro', silvanus: 'Silvanus' };
+
+/** Cotta knows the Marne and nothing beyond it: his guiding ends there, whichever way he crosses. */
+const GUIDE_ONLY_AT: Record<string, CrossingId> = { Cotta: 'marne' };
 
 /** Things he comes to know just by arriving somewhere. */
 const KNOWN_ON_ARRIVAL: Partial<Record<StopId, string>> = { villa: 'saw who lives on the estate' };
@@ -301,6 +315,7 @@ export function takeChoice(j: Journey, encounter: Encounter, index: number): Cho
   let favours = choice.costFavour ? j.favours.filter((f) => f !== choice.costFavour) : j.favours;
   let pendingFavour: FavourId | undefined;
   const won = choice.gain.favour;
+  const guide = won === 'guide' && !favours.includes('guide') && GUIDES[encounter.id] ? GUIDES[encounter.id] : j.guide;
   if (won && !favours.includes(won)) {
     if (favours.length < MAX_FAVOURS) favours = [...favours, won];
     else pendingFavour = won;
@@ -312,6 +327,7 @@ export function takeChoice(j: Journey, encounter: Encounter, index: number): Cho
     provisions: Math.min(MAX_PROVISIONS, Math.max(0, j.provisions - choice.cost.bread + choice.gain.bread)),
     coin: Math.max(0, j.coin - choice.cost.coin + choice.gain.coin),
     favours,
+    ...(guide ? { guide } : {}),
     actionsLeft: j.actionsLeft - 1,
     called: [...j.called, encounter.id],
     knowledge: choice.setsKnowledge && !j.knowledge.includes(choice.setsKnowledge) ? [...j.knowledge, choice.setsKnowledge] : j.knowledge,
@@ -486,6 +502,9 @@ export function crossBy(j: Journey, world: World, to: StopId, wayLabel: string, 
   // Spared at the bridge: the favour that saved him is given up with the warrant.
   if (way.deadlyUnless) favours = favours.filter((f) => f !== way.deadlyUnless);
   const day = j.day + way.price.days;
+  // A guide who knows only this crossing turns back here, if he was not needed.
+  const parting = favours.includes('guide') && j.guide !== undefined && GUIDE_ONLY_AT[j.guide] === id;
+  if (parting) favours = favours.filter((f) => f !== 'guide');
   const crossed: Journey = {
     ...j,
     day: day - way.price.saved,
@@ -493,14 +512,24 @@ export function crossBy(j: Journey, world: World, to: StopId, wayLabel: string, 
     coin: Math.max(0, coin - way.price.coin),
     favours,
     letters: letter ? { ...j.letters, [letter]: id } : j.letters,
-    journal: [...j.journal, letter ? { day, kind: 'cross', crossing: id, way: way.label, letter } : { day, kind: 'cross', crossing: id, way: way.label }],
+    journal: [
+      ...j.journal,
+      letter ? { day, kind: 'cross', crossing: id, way: way.label, letter } : { day, kind: 'cross', crossing: id, way: way.label },
+      ...(parting ? [{ day, kind: 'parting' as const, crossing: id }] : []),
+    ],
   };
   return travel(crossed, to, world);
 }
 
+/** Will a guide turn back after this way through, having not been needed? (Shown with the way's ending.) */
+export function guideTurnsBack(j: Journey, crossing: CrossingId, way: Way): boolean {
+  const spent = way.needs.some((n) => 'favour' in n && n.favour === 'guide');
+  return !spent && j.favours.includes('guide') && j.guide !== undefined && GUIDE_ONLY_AT[j.guide] === crossing;
+}
+
 // ---------- Memories ----------
 
-/** The memory waiting at this stop, if he has not met it yet. It plays before the arrival pages. */
+/** The memory waiting at this stop, if he has not met it yet. Most play before the arrival pages, Troyes's after. */
 export function pendingMemory(j: Journey, world: World): Memory | undefined {
   if (j.dead) return undefined;
   return world.memories.find((m) => m.where === j.stop && !j.memories.some((x) => x.id === m.id));
@@ -562,17 +591,47 @@ export function deliver(j: Journey, world: World, letter: LetterId, label: strin
   };
 }
 
+/** What became of a letter, as the last pages tell it. One never delivered is still withheld. */
+export function letterEnd(j: Journey, world: World, letter: LetterId): LetterEnd {
+  const state = j.letters[letter];
+  if (state === 'marne') return 'lost at the Marne';
+  if (state === 'march') return 'left in bond';
+  if (state === 'carried') return 'withheld';
+  const fate = fateOf(j, world, letter);
+  return world.letterStories[letter].choices.find((c) => c.fate === fate && c.label === j.outcomes[letter])?.status ?? 'withheld';
+}
+
+/** Has he found the fourth letter, under the lining at Autun? */
+export function hasFoundPacket(j: Journey): boolean {
+  return j.journal.some((e) => e.kind === 'found');
+}
+
+/** At Autun, after the will: the satchel turned out, and the packet for Rome found. */
+export function findPacket(j: Journey): Journey {
+  if (j.stop !== END || hasFoundPacket(j)) throw new Error('Not now');
+  return { ...j, journal: [...j.journal, { day: j.day, kind: 'found' }] };
+}
+
+/** The choices for his own letter that he can see (one needs news of his son). */
+export function ownLetterChoices(j: Journey, world: World): string[] {
+  return world.ownLetterChoices.filter((c) => !c.requiresKnowledge || j.knowledge.includes(c.requiresKnowledge)).map((c) => c.label);
+}
+
 /** At Autun, the last choice of the journey: what he does with his own letter to his son. */
 export function chooseOwnLetter(j: Journey, world: World, label: string): Journey {
-  if (j.stop !== END || j.unsent !== undefined) throw new Error('Not now');
-  if (!world.ownLetterChoices.includes(label)) throw new Error(`No choice "${label}"`);
+  if (j.stop !== END || j.unsent !== undefined || !hasFoundPacket(j)) throw new Error('Not now');
+  if (!ownLetterChoices(j, world).includes(label)) throw new Error(`No choice "${label}"`);
   return { ...j, unsent: label, journal: [...j.journal, { day: j.day, kind: 'unsent', choice: label }] };
 }
 
-/** What comes next at Autun: the will (if he still carries it), then his own letter, then the ending. */
-export function nextAtEnd(j: Journey, world: World): { step: 'deliver'; letter: LetterId } | { step: 'own letter' } | { step: 'ending' } {
+/** What comes next at Autun: the will (if he still carries it), the emptied satchel, his own letter, then the last pages. */
+export function nextAtEnd(
+  j: Journey,
+  world: World,
+): { step: 'deliver'; letter: LetterId } | { step: 'satchel' } | { step: 'own letter' } | { step: 'ending' } {
   const letter = letterHere(j, world);
   if (letter) return { step: 'deliver', letter };
+  if (!hasFoundPacket(j)) return { step: 'satchel' };
   if (j.unsent === undefined) return { step: 'own letter' };
   return { step: 'ending' };
 }

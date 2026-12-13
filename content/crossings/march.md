@@ -1,82 +1,86 @@
 # The Burgundian march
 Status: Draft
+Source: docs/STORY.md, waiting for the owner's read-through
 
 ## Page 1
-The road climbs into the hills, and at the top of the pass a barrier of new timber crosses it. Behind it stands a tollhouse of old stone, and in the tollhouse a Burgundian clerk with a stylus and a register, very proud of both.
+Two days into the hills the road climbs through oak and beech to a saddle between two ridges, and there, absurdly, is a barrier.
 
-"Papers," he says, in better Latin than yours. Beyond him the road goes down into the country of the Burgundians, who keep Rome's forms even now that Rome does not.
+A painted pole on a pivot. A hut with a tiled roof. A clerk at a table under an awning, with ink, sand, and a ledger ruled in columns. A Burgundian spearman leans at each end of the pole, bored.
 
-## Way: Received as an imperial courier
-Needs: The Old Warrant, The Burgundian Token
+## Page 2
+"Name, origin, business, papers," the clerk says, in the Latin of the law courts, without looking up.
+
+It is ten years since anyone asked for your papers as if papers were an ordinary thing to have. Something in your chest turns over. You had forgotten what it was to be expected to be in order.
+
+## Way: Present your warrant and the steward's ring
+Needs: The Burgundian Token, The Old Warrant
 Price: 1 day saved
-Journal: Received at the Burgundian frontier as an imperial courier, with an escort.
+Journal: Received at the Burgundian march on my warrant and a steward's ring. Given a post horse. One day saved.
 
-You lay your warrant on the clerk's table. He reads it twice, slowly, his lips moving at the titles.
+You lay the bronze ring on the ledger. The clerk reads the name on it, and sits up.
 
-Then you set the steward's ring beside it. The clerk looks up. He stands, and calls for his officer.
+You unroll the warrant beside it. He reads the seal, then the words, then the seal again. He stands.
 
-They give you a horse, for the first time in ten years, and two riders to see you down the mountain. You reach the valley a day sooner than you could have walked it.
+The count comes out himself, a grey man with ink on his cuffs, and takes the warrant in both hands like something from a shrine. "From Soissons? On foot?" He is shouting for a groom before you can answer.
 
-## Way: Papers examined
+They put you on a horse. A post horse, fed and shod, with a trooper riding ahead to clear the road. You had forgotten the height of it.
+
+## Way: Present your warrant
 Needs: The Old Warrant
 Price: 2 days
-Journal: Waited two days while the frontier clerk examined my warrant.
+Journal: Passed the Burgundian march on my warrant. Two days on the bench.
 
-You lay your warrant on the table. The clerk reads it, copies it into his register, reads it again, and sends down to the valley for instructions.
+The clerk reads the seal and stops being bored. "This will have to go in." It goes in. You wait two days on a bench in the sun while men who have never seen an imperial warrant argue over whether one can still be valid. On the third morning the count stamps it himself. "It is in order," he says, with a kind of hunger. "It is entirely in order."
 
-Two days later the answer comes back: admitted. He returns your warrant with a small bow, as if handing back a relic.
-
-## Way: A private traveller, vouched for by a steward's ring
-Group: A private traveller, vouched for
+## Way: Give a name to vouch for you, with the Burgundian Token
+Group: Give a name to vouch for you
 Needs: The Burgundian Token
 Price: 2 coin
-Journal: Crossed the Burgundian march on a steward's ring. Two coins duty.
+Journal: Passed the Burgundian march as a private person, on Eucherius's name. Two coins duty. Receipt given.
 
-You show the steward's ring. The clerk knows the house, and his manner warms by a careful degree.
+"Eucherius's man," the clerk says, reading the ring. "He might have sent word."
 
-"A private traveller, vouched for," he writes, and takes two coins duty. The barrier lifts.
+The clerk writes you down as a private person on private business and holds out his hand for the duty. Two coins. And then a receipt, with the date by the consuls. You look at the receipt for a long time. The pole goes up.
 
-## Way: A private traveller, vouched for by Faustus's debt
-Group: A private traveller, vouched for
+## Way: Give a name to vouch for you, with a Debt Owed
+Group: Give a name to vouch for you
 Needs: A Debt Owed
 Price: 2 coin
-Journal: Crossed the Burgundian march on Faustus's name. Two coins duty.
+Journal: Passed the Burgundian march as a private person, on Sabinus's name. Two coins duty. Receipt given.
 
-You give Faustus's name. The clerk's eyebrows rise. Half the wine in his tollhouse came up this road on Faustus's wagons.
+"Sabinus, the wine merchant. Yes. His wagons are in the book twice a month."
 
-"A private traveller, vouched for," he writes, and takes two coins duty. The barrier lifts.
+The clerk writes you down as a private person on private business and holds out his hand for the duty. Two coins. And then a receipt, with the date by the consuls. You look at the receipt for a long time. The pole goes up.
 
-## Way: A private traveller, vouched for by a soldier's word
-Group: A private traveller, vouched for
+## Way: Give a name to vouch for you, with a Soldier's Word
+Group: Give a name to vouch for you
 Needs: A Soldier's Word
 Price: 2 coin
-Journal: Crossed the Burgundian march on Marcellinus's word. Two coins duty.
+Journal: Passed the Burgundian march as a private person, on Marcellus's word. Two coins duty. Receipt given.
 
-You give Marcellinus's name. The officer of the post, an old soldier himself, comes out to look at you. "Marcellinus of Troyes? Then you'll do."
+One of the spearmen straightens. "Marcellus? Of Troyes? I stood a wall with him once."
 
-"A private traveller, vouched for," the clerk writes, and takes two coins duty. The barrier lifts.
+The clerk writes you down as a private person on private business and holds out his hand for the duty. Two coins. And then a receipt, with the date by the consuls. You look at the receipt for a long time. The pole goes up.
 
-## Way: The hill path
+## Way: Go round by the drovers' path
 Needs: A Guide
 Price: 2 days, 2 bread
-Journal: Went round the frontier by the shepherds' paths. Two days, and hungry work.
+Journal: Went round the Burgundian march by the drovers' path. Two days.
 
-You leave the road below the pass and climb, following what you were taught: the split rock, the stream that runs the wrong way.
+Your guide leaves the road a mile below the post without breaking stride. Two days of sheep tracks, bracken to the waist, a night under a rock with no fire. You see the barrier once, far below, small as a toy, with its little pole and its little table. Nobody looks up.
 
-Two days of goat tracks and cold nights, and then the valley opens below you, and nobody has written your name in anything.
+[if the guide is Maro] On the far side Maro points down at the road. "That's yours. The hill markets are mine." He is fourteen and has somewhere to be. You watch him out of sight.
+
+[if the guide is Silvanus] On the far side Silvanus points down at the road. "If you ever work out who does it now," he says, "send word. The girl will ask again."
 
 ## Way: Wait at the barrier
 Price: 4 days, 3 coin
-Journal: Waited four days at the Burgundian barrier. It cost me three coins.
+Journal: Waited four days at the Burgundian barrier. Three coins. Nothing stamped.
 
-Without papers or friends there is nothing to do but wait, and the clerk is in no hurry. Every day costs something: a bed in the loft, a bowl of beans, a coin for the clerk's goodwill.
-
-On the fourth day he lifts the barrier, mostly to be rid of you.
+"No papers, no name," the clerk says, writing it down. "You may wait." You wait. Four days on the wrong side of a pole, buying bread from the hut at the hut's prices, while the clerk decides you are too dull to be a spy. On the fifth morning the pole goes up without a word. Nobody stamps anything.
 
 ## Way: Leave a letter as bond
 Price: a letter
-Journal: Left {letter} as bond at the Burgundian frontier.
+Journal: Left {letter} in bond at the Burgundian barrier.
 
-The clerk will take a letter as surety, sealed and unread, to be redeemed when you come back this way.
-
-You hand him {letter}. He enters it in his register with great care. You both know you will not be coming back.
+"Surety, then," the clerk says. "Something you would come back for." You put a letter on his ledger. He enters it: one sealed letter, received in bond, to be returned on the bearer's coming again. He locks it in an iron box. You both know how that entry will read in a year. The pole goes up.

@@ -2,6 +2,7 @@
 import { BreadIcon, CoinIcon, DayIcon, FavourIcon } from '../art/Icons';
 import type { Choice, Encounter } from '../game/encounters';
 import { FAVOURS, favourInSentence, type FavourId } from '../game/favours';
+import { passage } from '../game/conditions';
 import { isVisible, whyNot, type Journey } from '../game/rules';
 import { Rich } from './Rich';
 import { Status } from './Status';
@@ -16,19 +17,26 @@ interface Props {
   onLetGo: (favour: FavourId) => void;
   onDone: () => void;
   onTitle: () => void;
+  /** A scene told in pages (a letter's delivery): the choices come under the last page. */
+  pages?: string[][];
+  page?: number;
+  onPage?: (page: number) => void;
 }
 
-export function Scene({ journey, encounter, chosen, pendingFavour, onChoose, onLetGo, onDone, onTitle }: Props) {
+export function Scene({ journey, encounter, chosen, pendingFavour, onChoose, onLetGo, onDone, onTitle, pages, page = 0, onPage }: Props) {
   const choice = chosen !== undefined ? encounter.choices[chosen] : undefined;
+  const p = pages ? Math.min(Math.max(page, 0), pages.length - 1) : 0;
+  const lastPage = !pages || p === pages.length - 1;
+  const scene = pages ? pages[p] : encounter.scene;
 
   return (
     <div class="screen">
       <Status journey={journey} onTitle={onTitle} />
       <article class="reading scene">
         <h2 class="scene-title">{encounter.name}</h2>
-        {(choice ? choice.outcome : encounter.scene).map((p) => (
+        {passage(journey, choice ? choice.outcome : scene).map((t) => (
           <p>
-            <Rich text={p} />
+            <Rich text={t} />
           </p>
         ))}
         {choice && !pendingFavour && <Changes choice={choice} journey={journey} />}
@@ -42,8 +50,26 @@ export function Scene({ journey, encounter, chosen, pendingFavour, onChoose, onL
         )}
       </article>
 
-      <nav class="actions">
-        {pendingFavour ? (
+      {!choice && pages && pages.length > 1 && (
+        <p class="page-count" aria-label={`Page ${p + 1} of ${pages.length}`}>
+          {pages.map((_, i) => (
+            <span class={i === p ? 'on' : ''} />
+          ))}
+        </p>
+      )}
+      <nav class={`actions${!choice && !lastPage && p > 0 ? ' pair' : ''}`}>
+        {!choice && !lastPage ? (
+          <>
+            {p > 0 && (
+              <button class="btn quiet" onClick={() => onPage?.(p - 1)}>
+                Back
+              </button>
+            )}
+            <button class="btn primary" onClick={() => onPage?.(p + 1)}>
+              Next
+            </button>
+          </>
+        ) : pendingFavour ? (
           [...journey.favours, pendingFavour]
             .filter((f) => f !== 'warrant')
             .map((f) => (
@@ -59,7 +85,8 @@ export function Scene({ journey, encounter, chosen, pendingFavour, onChoose, onL
             Continue
           </button>
         ) : (
-          encounter.choices.map((c, i) => {
+          [
+            ...encounter.choices.map((c, i) => {
             if (!isVisible(journey, c)) return null;
             const reason = whyNot(journey, c);
             return (
@@ -72,7 +99,15 @@ export function Scene({ journey, encounter, chosen, pendingFavour, onChoose, onL
                 <CostChips choice={c} />
               </button>
             );
-          })
+          }),
+            ...(pages && p > 0
+              ? [
+                  <button class="link" onClick={() => onPage?.(p - 1)}>
+                    Read the page before again
+                  </button>,
+                ]
+              : []),
+          ]
         )}
       </nav>
     </div>

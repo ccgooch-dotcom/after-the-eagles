@@ -50,4 +50,6 @@ export interface Crossing {
   /** The deadly way's ending when he survives it. */
   spared?: string[];
   epitaph?: string[];
+  /** Told after the crossing when a guide who goes no farther turns back (Cotta, at the Marne). */
+  parting?: string[];
 }

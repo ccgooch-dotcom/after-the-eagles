@@ -1,62 +1,68 @@
 # II. A Mother's Letter
 Status: Draft
+Source: docs/STORY.md, waiting for the owner's read-through
 Where: Auxerre
-Addressee: Lucius, a student with the clergy
+Addressee: Marcianus, son of Marcia
 Fates: alive, dead
 
-## Scene: alive
-You find Lucius at the bishop's school, a thin young man copying at a long table, ink to the wrists. He has heard about Soissons. Everyone has.
+## alive: Page 1
+The school is a lean-to against the wall of the saint's church: benches, wax tablets, a dozen boys chanting a psalm after a deacon.
 
-"My mother is there," he says, before you can speak. "I mean to go home and find her. You have come from the north. Is the road open?"
+You ask for Marcianus, son of Marcia, of Soissons. A boy of sixteen stands so fast he knocks the bench over. He has ink on his chin, and he is already holding out both hands.
 
-The letter is in your hand, in her writing. He has not seen it yet.
+## alive: Page 2
+"Is she well? Does she say when I may come home? I've asked and asked. I could walk it in ten days."
 
-## Choice: alive: Give it to him, with the truth about the road
-Journal: Gave Lucius his mother's letter, and told him what I saw at Soissons.
-Ending: The mother's letter reached Lucius at Auxerre. He has gone north to find her, knowing what he will find.
+He has not heard. The deacon behind him has. He looks at you over the boy's head and, very slightly, shakes his own.
 
-He reads it twice, and laughs aloud. Then you tell him about the gate, the smoke, the riders in the forum. He listens to all of it. Then he packs his books into a bag anyway. "She is still there," he says. "So I am going."
+## Choice: alive: Give him the letter, and tell him what you saw
+Gain: 2 bread
+Letter: delivered
+Journal: Delivered a mother's letter to her son, Marcianus. Told him what I saw at Soissons.
 
-## Choice: alive: Give it to him, and tell him to stay
-Journal: Gave Lucius his mother's letter, and told him to stay in Auxerre.
-Ending: The mother's letter reached Lucius at Auxerre. On your word he stayed with the clergy, and wrote to her instead.
+He reads it first. Keep warm. Mind the deacon. The fig tree has taken. Then you tell him: the broken line, the Franks in the forum, the smoke. He does not cry. He folds the letter very small. "Then she's alone," he says. The deacon fills your bag himself and will not look at you.
 
-There is nothing in Soissons for a scholar now, you tell him, and a letter can go where he cannot. He does not like it. But that evening you see him at the window, writing, and he writes for a long time.
+## Choice: alive: Give him the letter, and say nothing of Soissons
+Gain: 1 bread
+Letter: delivered
+Journal: Delivered a mother's letter to her son, Marcianus. Said nothing of Soissons.
 
-## Choice: alive: Keep it, and say the road is closed
-Journal: Kept the mother's letter from her son, so that he would not go north.
-Ending: You kept the mother's letter from Lucius, so that he would not go north into the fire. He is safe in Auxerre, and does not know she is alive.
+He reads it walking in circles. Keep warm. Mind the deacon. The fig tree has taken. He laughs at the fig tree, presses his own supper on you, and runs to show the others her hand. You have brought a letter from a city that may no longer hold its writer, and let it sound like any other week.
 
-"Closed," you say. "Franks on every bridge." He nods slowly, believing you, and goes back to his copying. The letter goes back into the satchel, and you hate the weight of it.
+## Choice: alive: Keep it, and say there was nothing
+Letter: withheld
+Journal: Told Marcianus there was no letter. Kept his mother's.
 
-## Scene: dead
-At the bishop's school they take you to an old priest, who hears the name and closes his eyes.
+"Nothing this time," you say. His hands come down slowly. "She's a bad correspondent," he says, being brave about it. The deacon breathes out. You walk back through the pilgrims with a mother's letter against your ribs, and cannot tell whether you have spared him or robbed him.
 
-"Lucius died of the fever in the winter. A good boy, and a fair hand at copying." He looks at the letter. "His mother does not know? Then read it to him. He lies by the east wall of the churchyard. The dead should have their letters, as the living do."
+## dead: Page 1
+The school is a lean-to against the wall of the saint's church. You ask for Marcianus, son of Marcia, of Soissons, and the chanting stops.
 
-## Choice: dead: Read it at his grave
-Journal: Read the mother's letter aloud at Lucius's grave in Auxerre.
-Ending: You read the mother's letter aloud at Lucius's grave, by the east wall at Auxerre, and the priest said the amen.
+A priest takes you by the elbow and walks you out among the graves. The boy took the fever at midwinter. They carried him to the saint's tomb, and he died there on the third night.
 
-You break the seal, which you have never done in thirty-four years. She writes about the cold, and the price of oil, and how she keeps his room. You read every word of it to the grass. The priest says the amen.
+You know something about arriving after a fever.
 
-## Choice: dead: Leave it with the priest
-Journal: Left the mother's letter with the priest who buried her son.
-Ending: You left the mother's letter with the priest at Auxerre, who promised to write and tell her gently.
+## dead: Page 2
+The grave is new enough that the earth has not settled. Someone has scratched his name on a tile.
 
-You cannot do it. You give him the letter, and he takes it kindly, as if this were usual. "I will write to her," he says. "Someone should tell her gently, and I have had practice."
+"We wrote to her," the priest says. "I doubt it reached Soissons before the Franks did." He looks at the letter in your hand. "He asked for her, at the end. Would you read it to him? It would be a mercy to somebody. I am not sure whom."
 
-## Choice: dead: Carry it on unopened
-Journal: Kept the mother's letter. I could not read it to a grave.
-Ending: The mother's letter is still sealed in your satchel. In Soissons she is waiting for an answer that will not come.
+## Choice: dead: Read it at the grave
+Gain: 2 bread
+Letter: delivered
+Journal: Read a mother's letter at her son's grave.
 
-You thank him and go out without visiting the grave. The letter stays sealed. You tell yourself someone may be going north who could carry it back to her, and you know no one is.
+You break the seal and read to the turned earth. Keep warm. Mind the deacon. The fig tree has taken, and will fruit by the time you come home. Your voice holds until the fig tree. The priest takes the letter gently and lays it under the tile. Afterward he feeds you, and neither of you speaks of it.
 
-## Ending: given up at the Marne
-The mother's letter burned at the Marne bridge. You did not have the heart to look for her son at Auxerre.
+## Choice: dead: Leave it with the priest, sealed
+Gain: 1 bread
+Letter: delivered
+Journal: Left a mother's letter with the priest, sealed, to go under her son's tile.
 
-## Ending: left at the frontier
-The mother's letter is in a Burgundian clerk's register at the frontier, a day's walk past the son it was written to.
+"It was not written to me. I should not be the one to hear it." He nods, and tucks it into his sleeve, to go under the tile unopened. A letter read by no one at all. You have never before thought of that as a kind of delivery.
 
-## Ending: never delivered
-The mother's letter is still in your satchel. You passed through Auxerre, and never went looking for her son.
+## Choice: dead: Keep it, to carry back to her
+Letter: withheld
+Journal: Kept a mother's letter, to carry back to her.
+
+"It should go back to her. She should know it arrived, and where." The priest does not say what you both know about the road north, and the city at the end of it. He says only, "Then God lengthen your road, courier."

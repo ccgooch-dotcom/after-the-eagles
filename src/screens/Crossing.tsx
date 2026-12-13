@@ -4,7 +4,8 @@ import { BreadIcon, CoinIcon, DayIcon, FavourIcon, LetterIcon } from '../art/Ico
 import { LETTER_TEXT } from '../content/content';
 import type { Crossing as CrossingText, LetterId, Need, Way } from '../game/crossings';
 import { FAVOURS, favourInSentence } from '../game/favours';
-import { carriedLetters, isDeadly, wayOptions, type Journey } from '../game/rules';
+import { carriedLetters, guideTurnsBack, isDeadly, wayOptions, type Journey } from '../game/rules';
+import { passage } from '../game/conditions';
 import { fillLetter } from './journalText';
 import { Rich } from './Rich';
 import { Status } from './Status';
@@ -42,7 +43,7 @@ export function Crossing(props: Props) {
       <div class="screen">
         {status}
         <article class="reading scene">
-          <h2 class="scene-title">{way.label}</h2>
+          <h2 class="scene-title">{way.group}</h2>
           <p>Which letter will you give up?</p>
         </article>
         <nav class="actions">
@@ -69,7 +70,7 @@ export function Crossing(props: Props) {
       <div class="screen">
         {status}
         <article class="reading scene">
-          <h2 class="scene-title">{way.label}</h2>
+          <h2 class="scene-title">{way.group}</h2>
           {(crossing.confirm ?? []).map((p) => (
             <p>
               <Rich text={p} />
@@ -81,7 +82,7 @@ export function Crossing(props: Props) {
             I am certain
           </button>
           <button class="btn primary" onClick={props.onReconsider}>
-            Think again
+            Step back
           </button>
         </nav>
       </div>
@@ -102,13 +103,15 @@ export function Crossing(props: Props) {
     : letter
       ? (crossing.ifGiven?.[letter] ?? [])
       : [];
-  const paragraphs = [...way.beats.slice(0, beat + 1), ...(done ? [...way.result, ...ending] : [])];
+  // Cotta goes no farther than the Marne: if he was not needed, he turns back here.
+  const parting = !deadly && guideTurnsBack(journey, crossing.id, way) ? (crossing.parting ?? []) : [];
+  const paragraphs = passage(journey, [...way.beats.slice(0, beat + 1), ...(done ? [...way.result, ...ending, ...parting] : [])]);
 
   return (
     <div class="screen">
       {status}
       <article class="reading scene resolution">
-        <h2 class="scene-title">{way.label}</h2>
+        <h2 class="scene-title">{way.group}</h2>
         {way.needs.length > 0 && (
           <div class="slots" aria-label="What this way needs">
             {way.needs.map((n, i) => (

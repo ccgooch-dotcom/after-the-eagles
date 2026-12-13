@@ -22,7 +22,7 @@ It would have been the deed to a place that is no longer anyone's to give.
 Your name is theirs, too. Your grandfather carried water in this house before he was freed. You have never told anyone that.
 
 ## Asking about the road
-Reveals: The hill path
+Reveals: Go round by the drovers' path
 An old vine-dresser, tying up vines that no one will harvest.
 
 "Burgundian post, in the hills past Auxerre. My grandson took sheep round it every autumn. There's a drovers' path goes behind. Hard walking, two days more, and you'll eat twice what you think. But nobody asks a man on a sheep track for his papers."
