@@ -65,6 +65,8 @@ export interface World {
   /** Price of a loaf at each stop with a market. */
   breadPrice: Partial<Record<StopId, number>>;
   crossings: Record<CrossingId, Crossing>;
+  /** The way through (its group) that asking about the road tells of, at each stop. */
+  asks: Partial<Record<StopId, string>>;
 }
 
 export function newJourney(seed: number = Math.floor(Math.random() * 2 ** 31)): Journey {
@@ -168,22 +170,33 @@ export function futurePaths(stop: StopId): StopId[][] {
   return next.flatMap((l) => futurePaths(l.to).map((p) => (hasActions(l.to) ? [l.to, ...p] : p)));
 }
 
-/** Can every stop on this path still be offered two unused people? */
+/**
+ * How many people are offered at a stop. Reims offers all three of its people, because the brief
+ * needs Reims to offer the Bishop's Seal, a Guide and a way to earn coin before the first crossing.
+ */
+export function offersAt(stop: StopId): number {
+  return stop === 'reims' ? 3 : OFFERS_PER_STOP;
+}
+
+/** Every way of choosing k of the items, keeping their order. */
+function choose<T>(items: T[], k: number): T[][] {
+  if (k === 0) return [[]];
+  if (items.length < k) return [];
+  const [first, ...rest] = items;
+  return [...choose(rest, k - 1).map((c) => [first, ...c]), ...choose(rest, k)];
+}
+
+/** Can every stop on this path still be offered its people, none of them used before? */
 function canFill(path: StopId[], pool: Encounter[]): boolean {
   if (path.length === 0) return true;
   const [here, ...rest] = path;
-  const here_ = pool.filter((e) => e.where.includes(here));
-  for (let a = 0; a < here_.length; a++) {
-    for (let b = a + 1; b < here_.length; b++) {
-      const left = pool.filter((e) => e !== here_[a] && e !== here_[b]);
-      if (canFill(rest, left)) return true;
-    }
-  }
-  return false;
+  return choose(pool.filter((e) => e.where.includes(here)), offersAt(here)).some((picked) =>
+    canFill(rest, pool.filter((e) => !picked.includes(e))),
+  );
 }
 
 /**
- * Choose the two people offered at the current stop: never anyone offered before on this journey,
+ * Choose the people offered at the current stop: never anyone offered before on this journey,
  * and always leaving enough people for every stop still ahead, whichever road he takes.
  */
 export function drawOffers(j: Journey, encounters: Encounter[]): string[] {
@@ -191,21 +204,21 @@ export function drawOffers(j: Journey, encounters: Encounter[]): string[] {
   const here = pool.filter((e) => e.where.includes(j.stop));
   const rnd = random(j.seed ^ (j.route.length * 2654435761));
   const order = here.map((e) => ({ e, r: rnd() })).sort((x, y) => x.r - y.r).map((x) => x.e);
-  const pairs: [Encounter, Encounter][] = [];
-  for (let a = 0; a < order.length; a++) for (let b = a + 1; b < order.length; b++) pairs.push([order[a], order[b]]);
+  const k = offersAt(j.stop);
   const ahead = futurePaths(j.stop);
-  for (const [a, b] of pairs) {
-    const left = pool.filter((e) => e !== a && e !== b);
-    if (ahead.every((path) => canFill(path, left))) return [a.id, b.id];
+  for (const picked of choose(order, k)) {
+    const left = pool.filter((e) => !picked.includes(e));
+    if (ahead.every((path) => canFill(path, left))) return picked.map((e) => e.id);
   }
   // Not enough people written for every road ahead: offer what there is.
-  return order.slice(0, OFFERS_PER_STOP).map((e) => e.id);
+  return order.slice(0, k).map((e) => e.id);
 }
 
 // ---------- Choices in an encounter ----------
 
 /** Can this choice be seen at all? (Some appear only with a certain favour.) */
 export function isVisible(j: Journey, choice: Choice): boolean {
+  if (choice.requiresBearing) return false; // bearing arrives with the memories, in Milestone 4
   return choice.requires.every((f) => j.favours.includes(f));
 }
 
@@ -313,7 +326,7 @@ export function carriedLetters(j: Journey): LetterId[] {
  * Others are seen once he has heard of them by asking, or while he already holds what they need.
  */
 export function isWayKnown(j: Journey, crossing: Crossing, way: Way): boolean {
-  if (!way.learn) return true;
+  if (!way.needs.length || way.deadlyUnless) return true;
   return j.known[crossing.id].includes(way.group) || holdsNeeds(j, way);
 }
 
@@ -361,43 +374,31 @@ export function askingAbout(j: Journey): CrossingId | undefined {
   return hasActions(j.stop) ? nextCrossing(j.stop) : undefined;
 }
 
-/** The next way he would hear of by asking: the first, in the order written, that he neither knows nor sees already. */
-export function nextToLearn(j: Journey, crossing: Crossing): string | undefined {
-  return crossing.ways.find((w) => w.learn && !isWayKnown(j, crossing, w))?.group;
-}
-
-/** Can he ask about the road here now? Once per stop, and only if there is something to hear. */
+/** Can he ask about the road here now? Once per stop, where someone has something to tell. */
 export function canAsk(j: Journey, world: World): boolean {
-  const id = askingAbout(j);
-  if (!id || j.actionsLeft <= 0 || j.askedHere) return false;
-  const crossing = world.crossings[id];
-  return nextToLearn(j, crossing) !== undefined || (crossing.warning !== undefined && crossingOn(j.stop) === id);
+  return askingAbout(j) !== undefined && j.actionsLeft > 0 && !j.askedHere && world.asks[j.stop] !== undefined;
 }
 
 export interface AskResult {
   journey: Journey;
   crossing: CrossingId;
-  /** The way he heard of, if any. */
-  group?: string;
-  /** He also hears the crossing's warning (asking at the stop just before it). */
-  warned: boolean;
+  /** The way through he heard of (its group). */
+  group: string;
 }
 
-/** Ask about the road. Reveals one way through the next crossing. This uses one of the stop's actions. */
+/** Ask about the road. Each stop tells of its own way through the next crossing. This uses one of the stop's actions. */
 export function askAboutRoad(j: Journey, world: World): AskResult {
   if (!canAsk(j, world)) throw new Error('Cannot ask about the road here now');
   const id = askingAbout(j)!;
-  const crossing = world.crossings[id];
-  const group = nextToLearn(j, crossing);
-  const warned = crossing.warning !== undefined && crossingOn(j.stop) === id;
+  const group = world.asks[j.stop]!;
   const journey: Journey = {
     ...j,
     actionsLeft: j.actionsLeft - 1,
     askedHere: true,
-    known: group ? { ...j.known, [id]: [...j.known[id], group] } : j.known,
-    journal: [...j.journal, group ? { day: j.day, kind: 'ask', crossing: id, group } : { day: j.day, kind: 'ask', crossing: id }],
+    known: j.known[id].includes(group) ? j.known : { ...j.known, [id]: [...j.known[id], group] },
+    journal: [...j.journal, { day: j.day, kind: 'ask', crossing: id, group }],
   };
-  return { journey, crossing: id, group, warned };
+  return { journey, crossing: id, group };
 }
 
 /** Would taking this way kill him? */
@@ -432,6 +433,8 @@ export function crossBy(j: Journey, world: World, to: StopId, wayLabel: string, 
     if ('coin' in n) coin -= n.coin;
     else if (n.favour !== 'warrant' || way.deadlyUnless) favours = favours.filter((f) => f !== n.favour);
   }
+  // Spared at the bridge: the favour that saved him is given up with the warrant.
+  if (way.deadlyUnless) favours = favours.filter((f) => f !== way.deadlyUnless);
   const day = j.day + way.price.days;
   const crossed: Journey = {
     ...j,

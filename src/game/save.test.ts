@@ -42,15 +42,15 @@ describe('saving', () => {
       { screen: 'satchel', back: { screen: 'map' } },
       { screen: 'journal', back: { screen: 'satchel', back: { screen: 'here' } } },
       { screen: 'stop' }, { screen: 'map' }, { screen: 'map', preview: 'reims' }, { screen: 'title', back: { screen: 'map' } },
-      { screen: 'asked', crossing: 'marne', group: 'Pay the toll', warned: true },
-      { screen: 'asked', crossing: 'march', warned: false },
-      { screen: 'crossing', to: 'chalons' },
+      { screen: 'asked', crossing: 'marne', group: 'Pay the toll' },
+      { screen: 'asked', crossing: 'march' },
+      { screen: 'crossing', to: 'chalons' }, { screen: 'crossing', to: 'chalons', page: 1 }, { screen: 'stop', page: 1 },
       { screen: 'crossing', to: 'villa', way: 'Submit to the search', letter: 'will' },
-      { screen: 'crossing', to: 'villa', way: 'Demand passage in the name of Rome', confirmed: true, beat: 1 },
+      { screen: 'crossing', to: 'villa', way: 'Present your warrant, in the name of Rome', confirmed: true, beat: 1 },
       { screen: 'epitaph' },
       { screen: 'title', back: { screen: 'epitaph' } }];
     const crossed = crossBy(askAboutRoad(travel(newJourney(3), 'reims', world), world).journey, world, 'chalons', 'Submit to the search', 'mother');
-    const dead = crossBy(travel(newJourney(4), 'reims', world), world, 'villa', 'Demand passage in the name of Rome');
+    const dead = crossBy(travel(newJourney(4), 'reims', world), world, 'villa', 'Present your warrant, in the name of Rome');
     for (const journey of [...everyStateOnTheRoad(), crossed, dead]) {
       for (const view of views) {
         const storage = memoryStorage();

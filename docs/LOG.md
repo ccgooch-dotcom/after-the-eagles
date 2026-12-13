@@ -116,3 +116,27 @@ A short, plain-language record of what was built and what was decided.
 - The crossing comes before the road. Choosing "Back to the map" at a crossing is allowed until you pick a way; after that you are committed.
 - Saves from Milestone 2 carry over with all three letters, nothing asked yet, and the moment they were saved as their last milestone.
 - The brief says asking also tells of "any hazard on the next leg". There are no hazards on the legs yet apart from the crossings, so for now asking is about the crossing alone.
+
+### Script update: Reims, the Marne, Châlons and the Villa
+
+The owner sent the next part of the story script. It is saved as `docs/STORY.md`. The parts for the milestones built so far are now in the game, copied word for word. An automated check makes sure every approved paragraph in the game appears in the script exactly. The memories wait for Milestone 4.
+
+**Changed**
+
+- **Arrival pages.** Reims, Châlons and the Villa are now told in the script's two arrival pages, one screen each, with Next and Back. At the Villa, the second page reads differently if the Will was given up at the bridge. Troyes, Auxerre and Autun keep their draft "Under Rome / Now" text until the script reaches them.
+- **The people** of Reims (Castor, Cotta, Florentius), Châlons (Sabinus, Ursus) and the Villa (Hildegund, Vitalis) are the script's. The draft farmer at the milestone is gone. The draft deserter and the girl at the well now appear only at Troyes and Auxerre.
+- **Asking about the road** now plays each stop's own scene and tells of that stop's way through: the bishop's seal at Reims, papers at Châlons, the hill path at the Villa. Troyes and Auxerre have draft scenes, telling of the vouched traveller and the imperial courier.
+- **Markets** have their line from the script. At the Villa, "There is no market here" shows under the stop's actions.
+- **The Marne picket** is the script's: two pages of scene, then the ways through under the script's names. Giving up a letter adds a passage for that letter. The deadly choice asks "Are you certain?" first, and the epitaph is the script's.
+
+**Decided**
+
+- If the Bishop's Seal saves him at the Marne, both the Seal and the warrant are lost, as the script's notes say. This replaces the earlier reading of the brief, where only the warrant was lost.
+- Reims now offers all three of its people, still with two actions. With only two offered, Reims could not always offer the Bishop's Seal, a Guide and a way to earn coin, as the brief requires. Elsewhere two people are still offered.
+- Encounters can have up to four choices, since Castor has four.
+- The two choices that depend on Paulinus's bearing (asking Cotta about his ferry, taking charge of the culvert repair) stay hidden until bearing exists in Milestone 4.
+- Hildegund's "Ask how they came by the house" will open an extra choice at Autun in Milestone 4. The journal already records that it was asked, so nothing more is needed now. The same goes for "saw who lives on the estate", which follows from having visited the Villa.
+- Asking is now once per stop, and always tells of that stop's own way. If you already knew of it, you hear it again.
+- The asking passage at Châlons is 93 words, a little over the 90-word page guideline. It is approved text, so the limit for these passages is now 100 words.
+- The script gives no journal lines, and no labels for the two buttons under "Are you certain?". Drafts for these are in `docs/REVIEW.md`.
+- Châlons is now called Durocatalaunum, as in the script (it was Catalaunum).

@@ -1,33 +1,26 @@
-# Hildoric and his household
-Status: Draft
-Where: Châlons, the Villa
-Hint: A Frankish family living in an old villa's dining room.
+# Hildegund, who lives in the dining hall
+Status: Approved story text; the Journal lines are a draft
+Where: The Villa
+Hint: A Frankish household, with a pot on the fire.
 
 ## Scene
-They have built their hearth in the middle of the dining room, on the mosaic. The fire has cracked the tiles into a black star, but around it you can still see the old picture: fish, a boat, a man with a trident. Children sleep on the couches where senators lay.
+The hearth is built on the mosaic, a ring of stones over a hunting scene. A stag's head looks out from under the ashes. Hildegund sees you looking and laughs, not unkindly.
 
-The man of the house is called Hildoric. He has a little Latin and a great deal of hospitality. "Sit," he says. "Eat. Then tell me what the city is saying."
+She speaks no Latin. She points at the pot, then at you, then at the bench. Her children stare at the satchel. A guest is a guest.
 
-## Choice: Eat at his hearth
+## Choice: Share their meal
 Gain: 2 bread
-Journal: Ate at a Frankish hearth built on a mosaic. They filled my bag.
+Journal: Ate with the Frankish family in the dining hall at the Villa.
 
-His wife puts bread and pork in front of you, and more bread in your bag when you leave.
+Barley, pork fat, a wild onion. It is good. She wraps what is left in a cloth and pushes it at you until you take it. You have eaten a Frank's bread in a Roman's dining room, and you were grateful for it. You carry that out with the food.
 
-You tell him what you saw at Soissons. He listens carefully, like a man deciding which way to lean. "Come back," he says, "when you have better news."
+## Choice: Ask how they came by the house
+Gain: 1 bread
+Journal: Asked the family at the Villa how they came by the house. It was empty, they said.
 
-## Choice: Spend a day teaching his children their letters
-Cost: 1 day
-Gain: 2 coin
-Journal: Spent a day teaching Hildoric's children their letters. Two coins.
+The eldest boy has some Latin. "Empty," he says. "The old man went to the city with a cart. The king's man said: here, live." He frowns, wanting to be exact. "We put no one out." You believe him. That makes it harder.
 
-You scratch the letters on a roof tile, and the children copy them into the soot. A, for Aurelius. R, for Rome. H, insisted on loudly, for Hildoric.
+## Choice: Keep to the yard
+Journal: Kept to the yard at the Villa.
 
-At dusk he presses two coins on you, embarrassed by how pleased he is.
-
-## Choice: Tell him whose house this was
-Journal: Told a Frank whose house he was living in. He was not moved.
-
-He looks at the black star on the floor, and then at you. "It is ours," he says. "The roof fell in on them, not on us."
-
-He is not unkind about it. He fills your cup again.
+You nod your thanks and stay by the gate. The smoke follows you anyway.

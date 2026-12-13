@@ -54,13 +54,13 @@ describe('the Marne picket: every way gives exactly the result in the brief', ()
   const j = at('reims', rich);
 
   it('under the bishop\'s protection: passes freely, spending the Seal', () => {
-    expect(difference(j, 'chalons', "Under the bishop's protection")).toMatchObject({ days: 0, bread: 0, coin: 0, spent: ['seal'], lettersLost: 0 });
+    expect(difference(j, 'chalons', "Show the bishop's seal")).toMatchObject({ days: 0, bread: 0, coin: 0, spent: ['seal'], lettersLost: 0 });
   });
   it('pay the toll: 4 coin', () => {
     expect(difference(j, 'chalons', 'Pay the toll')).toMatchObject({ days: 0, bread: 0, coin: -4, spent: [], lettersLost: 0 });
   });
-  it('the upstream ford: a Guide, 1 extra day and 1 bread', () => {
-    expect(difference(j, 'villa', 'The upstream ford')).toMatchObject({ days: 1, bread: -1, coin: 0, spent: ['guide'], lettersLost: 0 });
+  it("Cotta's ford: a Guide, 1 extra day and 1 bread", () => {
+    expect(difference(j, 'villa', "Take Cotta's ford")).toMatchObject({ days: 1, bread: -1, coin: 0, spent: ['guide'], lettersLost: 0 });
   });
   it('submit to the search: one letter of his choice', () => {
     const d = difference(j, 'chalons', 'Submit to the search', 'mother');
@@ -68,11 +68,11 @@ describe('the Marne picket: every way gives exactly the result in the brief', ()
     expect(d.after.letters).toEqual({ summons: 'carried', mother: 'marne', will: 'carried' });
   });
   it('or go the long way round: 3 days and 2 bread', () => {
-    expect(difference(j, 'chalons', 'Go the long way round')).toMatchObject({ days: 3, bread: -2, coin: 0, spent: [], lettersLost: 0 });
+    expect(difference(j, 'chalons', 'Turn back and go the long way round')).toMatchObject({ days: 3, bread: -2, coin: 0, spent: [], lettersLost: 0 });
   });
-  it('demand passage in the name of Rome, holding the Seal: the warrant is burned and he crosses', () => {
-    const d = difference(j, 'chalons', 'Demand passage in the name of Rome');
-    expect(d).toMatchObject({ days: 0, bread: 0, coin: 0, spent: ['warrant'], lettersLost: 0 });
+  it('present your warrant, holding the Seal: he crosses, and loses both the warrant and the Seal', () => {
+    const d = difference(j, 'chalons', 'Present your warrant, in the name of Rome');
+    expect(d).toMatchObject({ days: 0, bread: 0, coin: 0, spent: ['warrant', 'seal'], lettersLost: 0 });
     expect(d.after.dead).toBe(false);
     expect(d.after.stop).toBe('chalons');
   });
@@ -81,39 +81,38 @@ describe('the Marne picket: every way gives exactly the result in the brief', ()
 describe('the deadly choice', () => {
   it('kills him without the Bishop\'s Seal, and the warrant goes with him', () => {
     const j = at('reims', { favours: ['warrant', 'guide'] });
-    const after = crossBy(j, world, 'chalons', 'Demand passage in the name of Rome');
+    const after = crossBy(j, world, 'chalons', 'Present your warrant, in the name of Rome');
     expect(after.dead).toBe(true);
     expect(after.favours).not.toContain('warrant');
     expect(after.stop).toBe('reims');
     expect(() => travel(after, 'chalons', world)).toThrow();
   });
 
-  it('is warned about twice: by asking at Reims, and in the crossing\'s own text', () => {
-    expect(marne.warning).toMatch(/warrant/);
-    expect(marne.scene.join(' ')).toMatch(/warrant/);
-    const res = askAboutRoad(at('reims'), world);
-    expect(res.warned).toBe(true);
-    expect(marne.confirm?.length).toBeGreaterThan(0);
+  it('is warned about twice: by asking at Reims, and in the crossing\'s own text, then asked to be sure', () => {
+    expect(content.stops.reims.ask?.text.join(' ')).toMatch(/Hanged one/);
+    expect(world.asks.reims).toBe("Show the bishop's seal");
+    expect(marne.pages.flat().join(' ')).toMatch(/a man is hanging/);
+    expect(marne.confirm?.join(' ')).toMatch(/Are you certain\?/);
   });
 
   it('after a death, returning to the last milestone restores the moment he arrived at Reims', () => {
     const arrived = at('reims');
     let j = askAboutRoad(arrived, world).journey;
     j = { ...j, coin: 0 };
-    const dead = crossBy(j, world, 'villa', 'Demand passage in the name of Rome');
+    const dead = crossBy(j, world, 'villa', 'Present your warrant, in the name of Rome');
     const back = returnToMilestone(dead);
     const { milestone: _m, ...state } = back;
     const { milestone: _a, ...expected } = arrived;
     expect(state).toEqual(expected);
     expect(back.dead).toBe(false);
     // and he can die and return again
-    const again = returnToMilestone(crossBy(back, world, 'chalons', 'Demand passage in the name of Rome'));
+    const again = returnToMilestone(crossBy(back, world, 'chalons', 'Present your warrant, in the name of Rome'));
     expect(again.stop).toBe('reims');
     expect(again.actionsLeft).toBe(arrived.actionsLeft);
   });
 
   it('survives a reload: a dead journey saves and reloads, and can still return', () => {
-    const dead = crossBy(at('reims'), world, 'chalons', 'Demand passage in the name of Rome');
+    const dead = crossBy(at('reims'), world, 'chalons', 'Present your warrant, in the name of Rome');
     const data = deserialise(serialise(dead, { screen: 'epitaph' }))!;
     expect(data.journey).toEqual(dead);
     expect(data.view).toEqual({ screen: 'epitaph' });
@@ -213,7 +212,7 @@ describe('asking about the road', () => {
     const j = at('reims', { favours: ['warrant'], coin: 0 });
     const before = wayOptions(j, marne).map((o) => o.group);
     const res = askAboutRoad(j, world);
-    expect(res.group).toBeDefined();
+    expect(res.group).toBe("Show the bishop's seal");
     expect(before).not.toContain(res.group);
     expect(wayOptions(res.journey, marne).map((o) => o.group)).toContain(res.group);
     expect(res.journey.actionsLeft).toBe(j.actionsLeft - 1);
@@ -226,28 +225,22 @@ describe('asking about the road', () => {
     expect(() => askAboutRoad(res.journey, world)).toThrow();
   });
 
-  it('asks about the next crossing: the Marne from Reims, the march from later stops', () => {
+  it('each stop tells of its own way past the next crossing, as the script says', () => {
+    expect(world.asks).toEqual({
+      reims: "Show the bishop's seal",
+      chalons: 'Papers examined',
+      villa: 'The hill path',
+      troyes: 'A private traveller, vouched for',
+      auxerre: 'Received as an imperial courier',
+    });
     const later = travel(at('reims'), 'chalons', world);
     expect(askAboutRoad(later, world).crossing).toBe('march');
-    expect(askAboutRoad(later, world).warned).toBe(false);
   });
 
   it('a way he already holds the means for is seen without asking', () => {
-    const j = at('reims', { favours: ['warrant', 'seal'], coin: 0 });
-    expect(wayOptions(j, marne).map((o) => o.group)).toContain("Under the bishop's protection");
-  });
-
-  it('asking three times at the march stops tells him of every way through it', () => {
-    let j = at('reims', { favours: ['warrant'], coin: 0 });
-    const groups = new Set<string>();
-    for (const stop of ['chalons', 'troyes', 'auxerre'] as StopId[]) {
-      j = { ...j, stop, actionsLeft: 2, askedHere: false };
-      const res = askAboutRoad(j, world);
-      if (res.group) groups.add(res.group);
-      j = res.journey;
-    }
-    const shown = wayOptions({ ...j, favours: [] }, march).map((o) => o.group);
-    for (const g of groups) expect(shown).toContain(g);
+    const j = at('reims', { favours: ['warrant', 'guide'], coin: 0 });
+    expect(wayOptions(j, marne).map((o) => o.group)).toContain("Take Cotta's ford");
+    expect(wayOptions({ ...j, favours: ['warrant'] }, marne).map((o) => o.group)).not.toContain("Take Cotta's ford");
   });
 });
 
@@ -257,13 +250,21 @@ describe('crossing text', () => {
     expect(fillLetter('{letter} is gone. So is {letter}.', 'the will')).toBe('The will is gone. So is the will.');
   });
 
-  it('every way plays one beat for each thing it needs, then what happens', () => {
+  it('every way has a beat for each thing it needs, or none (all settle at once), then what happens', () => {
     for (const c of Object.values(content.crossings)) {
       for (const w of c.ways) {
-        expect(w.beats).toHaveLength(w.needs.length);
+        expect([0, w.needs.length]).toContain(w.beats.length);
         expect(w.result.length).toBeGreaterThan(0);
       }
     }
+    // The warrant at the bridge is shown first, then the captain's answer.
+    expect(way(marne, 'Present your warrant, in the name of Rome').beats).toHaveLength(1);
+  });
+
+  it('the Marne has a passage for each letter he might give up, and an ending each way for the warrant', () => {
+    expect(Object.keys(marne.ifGiven ?? {}).sort()).toEqual(['mother', 'summons', 'will']);
+    expect(marne.notSpared?.length).toBe(1);
+    expect(marne.spared?.length).toBe(1);
   });
 
   it('favours never exceed four through any crossing', () => {

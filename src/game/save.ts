@@ -11,17 +11,17 @@ export const SAVE_VERSION = 3;
 /** Which screen he was looking at, so reopening the game returns to it. */
 export type GameView =
   | { screen: 'intro'; page: number }
-  | { screen: 'stop' }
+  | { screen: 'stop'; page?: number }
   | { screen: 'here' }
   | { screen: 'map'; preview?: StopId }
   | { screen: 'market' }
   | { screen: 'scene'; encounter: string; choice?: number; pendingFavour?: FavourId }
-  | { screen: 'asked'; crossing: CrossingId; group?: string; warned: boolean }
+  | { screen: 'asked'; crossing: CrossingId; group?: string }
   /**
    * At a crossing on the way to a stop. Once a way is picked: the letter to give up (if it takes one),
    * the question before the deadly way, then each beat in turn. Nothing changes until the last beat is done.
    */
-  | { screen: 'crossing'; to: StopId; way?: string; letter?: LetterId; confirmed?: boolean; beat?: number }
+  | { screen: 'crossing'; to: StopId; page?: number; way?: string; letter?: LetterId; confirmed?: boolean; beat?: number }
   | { screen: 'epitaph' }
   | { screen: 'satchel'; back: GameView }
   | { screen: 'journal'; back: GameView };
@@ -97,15 +97,11 @@ function readGameView(v: any, depth = 0): GameView {
     }
     case 'asked':
       if (!isCrossing(v.crossing)) return { screen: 'here' };
-      return {
-        screen: 'asked',
-        crossing: v.crossing,
-        warned: v.warned === true,
-        ...(isText(v.group) ? { group: v.group } : {}),
-      };
+      return { screen: 'asked', crossing: v.crossing, ...(isText(v.group) ? { group: v.group } : {}) };
     case 'crossing': {
       if (!isStop(v.to)) return { screen: 'map' };
       const c: GameView = { screen: 'crossing', to: v.to };
+      if (isCount(v.page)) c.page = v.page;
       if (isText(v.way)) {
         c.way = v.way;
         if (isLetter(v.letter)) c.letter = v.letter;
@@ -121,6 +117,8 @@ function readGameView(v: any, depth = 0): GameView {
       // Satchel and journal remember the screen they were opened from (never another satchel or journal).
       if (depth > 1) return { screen: 'stop' };
       return { screen: v.screen, back: readGameView(v.back, depth + 1) };
+    case 'stop':
+      return isCount(v.page) && v.page > 0 ? { screen: 'stop', page: v.page } : { screen: 'stop' };
     default:
       return { screen: 'stop' };
   }

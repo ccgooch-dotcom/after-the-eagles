@@ -1,7 +1,7 @@
 # The Burgundian march
 Status: Draft
 
-## Scene
+## Page 1
 The road climbs into the hills, and at the top of the pass a barrier of new timber crosses it. Behind it stands a tollhouse of old stone, and in the tollhouse a Burgundian clerk with a stylus and a register, very proud of both.
 
 "Papers," he says, in better Latin than yours. Beyond him the road goes down into the country of the Burgundians, who keep Rome's forms even now that Rome does not.
@@ -9,7 +9,6 @@ The road climbs into the hills, and at the top of the pass a barrier of new timb
 ## Way: Received as an imperial courier
 Needs: The Old Warrant, The Burgundian Token
 Price: 1 day saved
-Learn: At the Burgundian frontier they still honour an imperial courier, if a great house vouches for him as well.
 Journal: Received at the Burgundian frontier as an imperial courier, with an escort.
 
 You lay your warrant on the clerk's table. He reads it twice, slowly, his lips moving at the titles.
@@ -21,7 +20,6 @@ They give you a horse, for the first time in ten years, and two riders to see yo
 ## Way: Papers examined
 Needs: The Old Warrant
 Price: 2 days
-Learn: The Burgundians still read imperial papers. Show the frontier clerk a warrant and he will examine it, in his own good time.
 Journal: Waited two days while the frontier clerk examined my warrant.
 
 You lay your warrant on the table. The clerk reads it, copies it into his register, reads it again, and sends down to the valley for instructions.
@@ -32,7 +30,6 @@ Two days later the answer comes back: admitted. He returns your warrant with a s
 Group: A private traveller, vouched for
 Needs: The Burgundian Token
 Price: 2 coin
-Learn: A private traveller may cross the march if someone of standing vouches for him, and he pays the duty: two coins.
 Journal: Crossed the Burgundian march on a steward's ring. Two coins duty.
 
 You show the steward's ring. The clerk knows the house, and his manner warms by a careful degree.
@@ -43,7 +40,6 @@ You show the steward's ring. The clerk knows the house, and his manner warms by 
 Group: A private traveller, vouched for
 Needs: A Debt Owed
 Price: 2 coin
-Learn: A private traveller may cross the march if someone of standing vouches for him, and he pays the duty: two coins.
 Journal: Crossed the Burgundian march on Faustus's name. Two coins duty.
 
 You give Faustus's name. The clerk's eyebrows rise. Half the wine in his tollhouse came up this road on Faustus's wagons.
@@ -54,7 +50,6 @@ You give Faustus's name. The clerk's eyebrows rise. Half the wine in his tollhou
 Group: A private traveller, vouched for
 Needs: A Soldier's Word
 Price: 2 coin
-Learn: A private traveller may cross the march if someone of standing vouches for him, and he pays the duty: two coins.
 Journal: Crossed the Burgundian march on Marcellinus's word. Two coins duty.
 
 You give Marcellinus's name. The officer of the post, an old soldier himself, comes out to look at you. "Marcellinus of Troyes? Then you'll do."
@@ -64,7 +59,6 @@ You give Marcellinus's name. The officer of the post, an old soldier himself, co
 ## Way: The hill path
 Needs: A Guide
 Price: 2 days, 2 bread
-Learn: There are shepherds' paths over the hills that the clerk does not watch, for a man who knows them. They are long, and steep.
 Journal: Went round the frontier by the shepherds' paths. Two days, and hungry work.
 
 You leave the road below the pass and climb, following what you were taught: the split rock, the stream that runs the wrong way.

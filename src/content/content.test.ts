@@ -10,9 +10,12 @@ describe('the story files', () => {
       expect(s.latin).toBeTruthy();
       expect(s.modern).toBeTruthy();
       if (id === 'soissons') continue; // told by the introduction
-      expect(s.underRome.length).toBeGreaterThan(0);
-      expect(s.now.length).toBeGreaterThan(0);
+      expect(s.pages.length > 0 || (s.underRome.length > 0 && s.now.length > 0)).toBe(true);
+      if (id !== 'autun') expect(s.ask?.text.length, id).toBeGreaterThan(0);
     }
+    // Reims, Châlons and the Villa are told in pages, from the owner's script.
+    for (const id of ['reims', 'chalons', 'villa'] as const) expect(content.stops[id].pages).toHaveLength(2);
+    expect(content.stops.villa.pages[1].ifLost?.letter).toBe('will');
     for (const leg of LEGS) expect(content.rumours.get(leg)).toBeTruthy();
     expect(content.messages.hungry.length).toBeGreaterThan(0);
   });
@@ -51,8 +54,34 @@ describe('the introduction', () => {
     // The introduction runs from its first page to the next "## " section of the script (or the end).
     const rest = story.slice(story.indexOf('### Page 1'));
     const end = rest.search(/^## /m);
-    const fromStory = (end === -1 ? rest : rest.slice(0, end)).replace(/^### /gm, '## ').trim();
+    const fromStory = (end === -1 ? rest : rest.slice(0, end)).replace(/^### /gm, '## ').trim().replace(/\n+---$/, '');
     const fromGame = intro.slice(intro.indexOf('## Page 1')).trim();
     expect(fromGame).toBe(fromStory);
+  });
+});
+
+describe('approved text', () => {
+  it('every paragraph of an approved file appears word for word in docs/STORY.md', async () => {
+    const { readFileSync, readdirSync } = await import('node:fs');
+    const story = readFileSync(new URL('../../docs/STORY.md', import.meta.url), 'utf8');
+    const dir = new URL('../../content/', import.meta.url);
+    const files = ['stops', 'encounters', 'crossings'].flatMap((d) =>
+      readdirSync(new URL(`${d}/`, dir)).map((f) => `${d}/${f}`),
+    );
+    let checked = 0;
+    for (const f of files) {
+      const text = readFileSync(new URL(f, dir), 'utf8');
+      if (!/^Status: Approved/m.test(text)) continue;
+      const doc = parseDoc(f, text, ['Cost', 'Gain', 'Requires', 'Requires bearing', 'Journal', 'Reveals', 'Needs', 'Price', 'Group', 'Deadly']);
+      for (const [name, paras] of Object.entries(doc.sections)) {
+        for (const p of paras) {
+          expect(story.includes(p), `${f}, "## ${name}": "${p.slice(0, 60)}…"`).toBe(true);
+          checked++;
+        }
+      }
+      // the person's hint, as shown in the list
+      if (doc.fields['Hint']) expect(story).toContain(`Hint shown in the list: ${doc.fields['Hint']}`);
+    }
+    expect(checked).toBeGreaterThan(80);
   });
 });

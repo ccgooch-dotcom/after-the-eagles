@@ -1,6 +1,6 @@
 # A girl at the well
 Status: Draft
-Where: Châlons, the Villa, Troyes, Auxerre
+Where: Troyes, Auxerre
 Hint: She wants to know what an emperor was.
 
 ## Scene

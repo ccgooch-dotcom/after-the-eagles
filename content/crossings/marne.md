@@ -1,76 +1,77 @@
 # The Marne picket
-Status: Draft
-Warning: Whatever else you do at the bridge, keep your warrant out of sight. The captain there has hanged a courier already, for saying the emperor's name.
+Status: Approved story text; the Journal lines are a draft
 
-## Scene
-Outside Reims the road comes down to the Marne, and the bridge is held. A dozen Frankish horsemen sit their saddles at the near end, and a captain in a red cloak looks at every cart and every face. They are hunting the commander's men.
+## Page 1
+A day south of Reims the road comes down through vineyards to the Marne.
 
-A crossbeam has been raised beside the bridge. From it hangs a man in what is left of an imperial tunic. Someone has tied his warrant around his neck.
+The bridge is Roman: six stone piers, a timber deck, a shrine to the river at the near end with its face chiselled off. The Franks have dragged a wagon across the middle. A dozen men sit round a fire on the deck itself, burning what looks like a door.
 
-## Way: Under the bishop's protection
+Travellers wait in a line. One by one they are searched.
+
+## Page 2
+From the line you watch the captain. He is young, with a Roman officer's belt over a Frankish tunic, and he turns out every bag himself.
+
+On the last pier, where the toll-board used to hang, a man is hanging instead. His papers are tied round his neck. You can see the red of a seal from here.
+
+Your warrant carries the same seal. You have a little time to decide how you mean to cross.
+
+## Way: Show the bishop's seal
 Needs: The Bishop's Seal
-Learn: The almoner's people cross the Marne bridge every week. The Franks do not touch a man under the bishop's protection.
 Journal: Crossed the Marne under the bishop's seal.
 
-You hold up the little lead seal on its cord. The captain looks at it, and then at you, and something in his face changes: a calculation, made quickly.
-
-He waves you through without a word. His men part to let you pass. Behind you, he is already looking at the next face.
+The captain holds the lead seal to the firelight and his manner changes, as a man's does when he remembers he is watched from above. He does not open the satchel. "Tell the bishop the bridge is kept." The wagon is rolled back a cart's width, for you alone.
 
 ## Way: Pay the toll
 Needs: 4 coin
-Learn: The Franks at the bridge take a toll from anyone who can pay. Four coins, they say, and no questions asked.
-Journal: Paid four coins to cross the Marne.
+Journal: Paid four coins to cross the Marne. No receipt.
 
-You count four coins into the captain's glove, one at a time. He bites the last.
+"Four," the captain says, and waits to see if you argue. You do not. The coins go into a helmet with the rest. Nobody writes anything down. For three hundred years a toll on this bridge meant a receipt. You find you miss the receipt more than the coins.
 
-"Go," he says. Nobody opens your satchel.
-
-## Way: The upstream ford
+## Way: Take Cotta's ford
 Needs: A Guide
 Price: 1 day, 1 bread
-Learn: There is a ford upstream of the bridge, if you know where the stones lie. Someone who knows the country could show you.
-Journal: Crossed the Marne by the upstream ford. A day lost.
+Journal: Crossed the Marne by Cotta's ford. A day lost.
 
-You leave the road short of the bridge and follow the river up, remembering what you were told: the leaning willow, the white stones under the water.
-
-The water is to your waist and colder than the north wind. By evening you are across, soaked and a day behind, and no Frank has seen your face.
+Cotta leads you upstream through alder and nettles until the bridge is only smoke behind you. The ford is a gravel bar no wider than a cart. He goes first, reading the water with a pole. On the far bank he looks back at his river for a long moment. Then he goes home the way you came.
 
 ## Way: Submit to the search
 Price: a letter
 Journal: Gave up {letter} to the Franks at the Marne.
 
-They turn out your satchel on the bridge. The captain holds each letter up to the light, though he cannot read, and means to keep one, to show that he can.
+The captain cannot read. He does not need to. He lays the letters on the wagon bed and looks at you, and you understand that one of them is the toll. You have carried other men's words for thirty-four years and never once decided which of them mattered.
 
-You do not let him choose. You hand him {letter} yourself, and walk on before he changes his mind.
+## If he gives up the Summons
+He knows a military seal. He breaks it, looks at lines he cannot read, and drops it in the fire. An order from a beaten commander to a garrison that will never hear it. Perhaps nothing is lost. You are not sure that was yours to judge.
 
-## Way: Go the long way round
+## If he gives up the Mother's Letter
+It is the smallest, so he takes it for the least. Somewhere in Auxerre a young man will go on waiting for his mother's hand. You do not look at the fire as you pass.
+
+## If he gives up the Will
+The heavy seal pleases him. He keeps it for the wax. An old man's last wishes, worn on a Frank's belt as an ornament. You walk on lighter, and it does not feel like lightness.
+
+## Way: Turn back and go the long way round
 Price: 3 days, 2 bread
 Journal: Went the long way round the Marne picket. Three days lost.
 
-You turn back before they see you, and walk west along the river until you find a ferryman who asks no questions. Then you walk all the way back again.
+You step out of the line. Nobody stops a man walking away. It is three days by cart tracks to a rope ferry kept by a family who ask no questions. You eat as you walk. The letters are all still there. You count them twice.
 
-Three days, and two loaves, to cross a river you could have thrown a stone over.
-
-## Way: Demand passage in the name of Rome
+## Way: Present your warrant, in the name of Rome
 Needs: The Old Warrant
 Deadly: unless The Bishop's Seal
-Journal: Showed my warrant at the Marne. The captain burned it.
+Journal: Showed my warrant at the Marne. The captain burned it, and let me pass for the bishop's sake.
 
-You unfold your warrant and hold it up, as you have at a thousand stations. "In the name of the emperor," you say, "I require passage." The words sound strange in the open air.
+You unroll the warrant and hold it up, as you have at a thousand stations. "Aurelius Paulinus, of the public post. In the name of Rome, let me pass."
 
-The captain cannot read, but he knows the purple ink. He does not even dismount. That evening there are two men on the crossbeam by the Marne bridge.
+Nobody laughs. That is the worst of it. The captain reads the seal, not the words.
 
 ## Before the deadly choice
-The captain cannot read, but he knows the purple ink of an imperial warrant. You have seen what hangs from the crossbeam by the bridge.
+The man on the pier carried papers like yours. Are you certain?
 
-Show it all the same?
-
-## If spared
-The captain reaches for a rope. Then he sees the bishop's seal on its cord at your neck, and stops.
-
-He holds out his hand for the warrant instead. You give it to him, and he feeds it to the brazier by the bridge. "Go to your bishop, old man," he says. "Your emperor is ash."
+## If not spared
+He nods to two of his men, almost gently. There is room on the pier beside the other one.
 
 ## Epitaph
-Aurelius Paulinus, called Viator, courier of the imperial post. Born at a posting station on the Reims road. Hanged at the Marne bridge in the year 486, for asking passage in the name of Rome.
+*Here the journal ends. Aurelius Paulinus, called Viator, courier of the public post, died at the Marne bridge with his warrant in his hand. The letters did not arrive.*
 
-He carried letters for thirty-four years. The last three were never delivered.
+## If spared
+He reaches for the rope himself. Then he sees the lead seal at your neck, and stops. He will not hang the bishop's man. He holds the warrant in the fire until the eagle curls. "Now you are nobody. Nobodies may cross." You cross. Thirty-four years, and it burned like any other paper.

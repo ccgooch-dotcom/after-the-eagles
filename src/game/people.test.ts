@@ -17,8 +17,7 @@ import {
   takeChoice,
   travel,
   whyNot,
-  type Journey,
-} from './rules';
+  type Journey, offersAt } from './rules';
 
 const enc = (id: string) => content.encounters.find((e) => e.id === id)!;
 
@@ -70,14 +69,14 @@ function playRandomJourney(seed: number, check: (j: Journey, what: string) => vo
 const SEEDS = Array.from({ length: 400 }, (_, i) => i * 7919 + 13);
 
 describe('people on the road', () => {
-  it('every stop with actions offers exactly two people, on every road, for every journey', () => {
+  it('every stop with actions offers its people (three at Reims, two elsewhere), on every road, for every journey', () => {
     for (const seed of SEEDS) {
       for (const firstBranch of ['chalons', 'villa'] as StopId[]) {
         let j = travel(newJourney(seed), 'reims', world);
-        expect(j.offers).toHaveLength(2);
+        expect(j.offers).toHaveLength(3);
         j = travel(j, firstBranch, world);
         while (!j.finished) {
-          if (hasActions(j.stop)) expect(j.offers, `${j.stop}, seed ${seed}`).toHaveLength(2);
+          if (hasActions(j.stop)) expect(j.offers, `${j.stop}, seed ${seed}`).toHaveLength(offersAt(j.stop));
           j = travel(j, legsFrom(j.stop)[0].to, world);
         }
       }
@@ -158,7 +157,7 @@ describe('choices and their costs', () => {
       const j: Journey = { ...poor, stop: e.where[0], offers: [e.id], called: [], actionsLeft: 2 };
       e.choices.forEach((c, i) => {
         const blocked = !isVisible(j, c) || whyNot(j, c) !== null;
-        const needsSomething = c.cost.bread > 0 || c.cost.coin > 0 || c.requires.length > 0 || !!c.costFavour;
+        const needsSomething = c.cost.bread > 0 || c.cost.coin > 0 || c.requires.length > 0 || !!c.costFavour || !!c.requiresBearing;
         expect(blocked).toBe(needsSomething);
         if (blocked) expect(() => takeChoice(j, e, i)).toThrow();
       });
@@ -179,6 +178,7 @@ describe('choices and their costs', () => {
   it('a choice gives exactly what its story file says, every time', () => {
     for (const e of content.encounters) {
       e.choices.forEach((c, i) => {
+        if (c.requiresBearing) return; // these wait for the memories (Milestone 4)
         const base: Journey = { ...newJourney(1), stop: e.where[0], offers: [e.id], actionsLeft: 2, provisions: 4, coin: 5 };
         const once = takeChoice(base, e, i).journey;
         const again = takeChoice(base, e, i).journey;
@@ -277,8 +277,24 @@ describe('the journal', () => {
 });
 
 describe('the encounters themselves', () => {
-  it('there are eight, each with two or three choices', () => {
-    expect(content.encounters).toHaveLength(8);
-    for (const e of content.encounters as Encounter[]) expect(e.choices.length).toBeGreaterThanOrEqual(2);
+  it('there are eleven, each with two to four choices', () => {
+    expect(content.encounters).toHaveLength(11);
+    for (const e of content.encounters as Encounter[]) {
+      expect(e.choices.length).toBeGreaterThanOrEqual(2);
+      expect(e.choices.length).toBeLessThanOrEqual(4);
+    }
+  });
+
+  it('the people of Reims, Châlons and the Villa are the ones in the owner’s script', () => {
+    const at = (stop: StopId) => content.encounters.filter((e) => e.where.includes(stop)).map((e) => e.name.split(',')[0]).sort();
+    expect(at('reims')).toEqual(['Castor', 'Cotta', 'Florentius']);
+    expect(at('chalons')).toEqual(['Sabinus', 'Ursus']);
+    expect(at('villa')).toEqual(['Hildegund', 'Vitalis']);
+  });
+
+  it('choices that depend on his bearing stay hidden until bearing exists (Milestone 4)', () => {
+    const withBearing = content.encounters.flatMap((e) => e.choices.filter((c) => c.requiresBearing));
+    expect(withBearing.length).toBe(2);
+    for (const c of withBearing) expect(isVisible(newJourney(1), c)).toBe(false);
   });
 });
