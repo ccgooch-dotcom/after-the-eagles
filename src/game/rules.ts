@@ -79,6 +79,20 @@ export interface Journey {
   guide?: string;
   /** The journey as it was when he arrived at the current stop: where he returns to after a death. */
   milestone?: Journey;
+  /** The people offered on the journey before this one: others are offered first, so journeys differ. */
+  lastOffered?: string[];
+}
+
+/** What the journey before this one was like, so the next can differ from it. */
+export interface PreviousJourney {
+  fates: Record<LetterId, 0 | 1>;
+  /** Everyone offered on it. */
+  offered: string[];
+}
+
+/** What to remember of a journey for the next one. */
+export function rememberJourney(j: Journey): PreviousJourney {
+  return { fates: { ...j.fates }, offered: [...j.drawn] };
 }
 
 /** The parts of the game the rules need that come from the story files. */
@@ -95,7 +109,7 @@ export interface World {
   ownLetterChoices: { label: string; requiresKnowledge?: string }[];
 }
 
-export function newJourney(seed: number = Math.floor(Math.random() * 2 ** 31)): Journey {
+export function newJourney(seed: number = Math.floor(Math.random() * 2 ** 31), previous?: PreviousJourney): Journey {
   return {
     stop: START,
     day: 1,
@@ -115,18 +129,27 @@ export function newJourney(seed: number = Math.floor(Math.random() * 2 ** 31)): 
     known: { marne: [], march: [] },
     askedHere: false,
     dead: false,
-    fates: chooseFates(seed),
+    fates: chooseFates(seed, previous?.fates),
     memories: [],
     knowledge: [],
     outcomes: {},
     journal: [{ day: 1, kind: 'start' }],
+    ...(previous ? { lastOffered: [...previous.offered] } : {}),
   };
 }
 
-/** Each letter's fate, from the journey's seed: the same letter can be a different problem next time. */
-export function chooseFates(seed: number): Record<LetterId, 0 | 1> {
+/**
+ * Each letter's fate, from the journey's seed: the same letter can be a different problem next time.
+ * Given the fates of the journey before, at least one letter is sure to differ from them.
+ */
+export function chooseFates(seed: number, before?: Record<LetterId, 0 | 1>): Record<LetterId, 0 | 1> {
   const rnd = random(seed ^ 0x5bd1e995);
-  return Object.fromEntries(LETTER_IDS.map((l) => [l, rnd() < 0.5 ? 0 : 1])) as Record<LetterId, 0 | 1>;
+  const fates = Object.fromEntries(LETTER_IDS.map((l) => [l, rnd() < 0.5 ? 0 : 1])) as Record<LetterId, 0 | 1>;
+  if (before && LETTER_IDS.every((l) => fates[l] === before[l])) {
+    const flip = LETTER_IDS[Math.floor(rnd() * LETTER_IDS.length)];
+    fates[flip] = fates[flip] === 0 ? 1 : 0;
+  }
+  return fates;
 }
 
 /** Who guides him, by the person who offered A Guide. */
@@ -259,13 +282,19 @@ function canFill(path: StopId[], pool: Encounter[]): boolean {
 
 /**
  * Choose the people offered at the current stop: never anyone offered before on this journey,
- * and always leaving enough people for every stop still ahead, whichever road he takes.
+ * people not offered on the journey before first, and always leaving enough people for every
+ * stop still ahead, whichever road he takes.
  */
 export function drawOffers(j: Journey, encounters: Encounter[]): string[] {
   const pool = encounters.filter((e) => !j.drawn.includes(e.id));
   const here = pool.filter((e) => e.where.includes(j.stop));
   const rnd = random(j.seed ^ (j.route.length * 2654435761));
-  const order = here.map((e) => ({ e, r: rnd() })).sort((x, y) => x.r - y.r).map((x) => x.e);
+  // People not offered on the journey before come first, so two journeys in a row differ.
+  const fresh = (e: Encounter) => (j.lastOffered?.includes(e.id) ? 1 : 0);
+  const order = here
+    .map((e) => ({ e, r: rnd() }))
+    .sort((x, y) => fresh(x.e) - fresh(y.e) || x.r - y.r)
+    .map((x) => x.e);
   const k = offersAt(j.stop);
   const ahead = futurePaths(j.stop);
   for (const picked of choose(order, k)) {

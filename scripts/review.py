@@ -91,7 +91,8 @@ out += ['### Button labels the script does not give', '',
         '- [Next], [Back], [Go on], [Continue] and "Read the page before again": for turning pages',
         '- [Step back]: under a way through a crossing, to choose again',
         '- [I am certain] and [Think again]: under the deadly question at the Marne',
-        '- [Begin a new journey] and [Title]: under the last page', '']
+        '- [Begin a new journey] and [Title]: under the last page',
+        '- [Settings] on the title page, and on the Settings page "Text size" with [Smaller], [Usual], [Larger] and [Largest]. The sample under them is a line from your Reims arrival.', '']
 
 open(os.path.join(root, 'docs', 'REVIEW.md'), 'w', encoding='utf8').write('\n'.join(out).rstrip() + '\n')
 print('docs/REVIEW.md written')

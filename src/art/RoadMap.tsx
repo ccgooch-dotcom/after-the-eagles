@@ -1,4 +1,5 @@
 // The map of the road, drawn as wobbly ink over watercolour washes. No image files.
+import { useLayoutEffect, useRef } from 'preact/hooks';
 import { CROSSINGS, LEGS, STOPS, STOP_ORDER, type Leg, type StopId } from '../game/road';
 import type { StopText } from '../content/content';
 
@@ -38,6 +39,11 @@ interface Props {
 }
 
 export function RoadMap({ here, route, reachable, selected, walking, names, onPick }: Props) {
+  // The map stays on screen between legs, so the courier's walk is started afresh for each one.
+  const walk = useRef<SVGAnimateMotionElement>(null);
+  useLayoutEffect(() => {
+    if (walking) walk.current?.beginElement?.();
+  }, [walking]);
   const walked = new Set<string>();
   for (let i = 1; i < route.length; i++) walked.add(`${route[i - 1]}-${route[i]}`);
   if (walking) walked.delete(`${walking.from}-${walking.to}`);
@@ -109,7 +115,7 @@ export function RoadMap({ here, route, reachable, selected, walking, names, onPi
             />
           );
         })}
-        {walking && <path d={legPath(walking)} pathLength={1} class="road walked drawing" />}
+        {walking && <path id="walking-road" d={legPath(walking)} pathLength={1} class="road walked drawing" />}
       </g>
 
       {/* Crossings (they come into play in a later stage) */}
@@ -157,6 +163,26 @@ export function RoadMap({ here, route, reachable, selected, walking, names, onPi
           </g>
         );
       })}
+      {/* The courier, walking the road as it is drawn */}
+      {walking && (
+        <g class="traveller" aria-hidden="true">
+          <circle r="9" class="here-ring" />
+          <circle r="5.5" class="here-dot" />
+          <animateMotion
+            ref={walk}
+            begin="indefinite"
+            dur="1.2s"
+            fill="freeze"
+            calcMode="spline"
+            keyPoints="0;1"
+            keyTimes="0;1"
+            keySplines="0.42 0 0.58 1"
+          >
+            <mpath href="#walking-road" />
+          </animateMotion>
+        </g>
+      )}
+
     </svg>
   );
 }

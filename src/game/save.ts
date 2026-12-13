@@ -4,7 +4,7 @@ import { LETTER_IDS, type LetterId } from './crossings';
 import { FAVOUR_IDS, MAX_FAVOURS, type FavourId } from './favours';
 import { CROSSINGS, STOP_ORDER, type CrossingId, type StopId } from './road';
 import { BEARINGS, type Bearing } from './encounters';
-import { chooseFates, type JournalEntry, type Journey, type LetterState } from './rules';
+import { chooseFates, type JournalEntry, type Journey, type LetterState, type PreviousJourney } from './rules';
 
 export const SAVE_KEY = 'after-the-eagles/save';
 export const SAVE_VERSION = 4;
@@ -292,6 +292,10 @@ function readJourney(j: any, version: number, depth = 0): Journey | null {
       if (!isText(j.guide)) return null;
       journey.guide = j.guide;
     }
+    if (j.lastOffered !== undefined) {
+      if (!isTextList(j.lastOffered)) return null;
+      journey.lastOffered = [...j.lastOffered];
+    }
   }
   // The milestone is a journey too (one level deep). A broken one is dropped rather than losing the save.
   if (j.milestone !== undefined && depth === 0) {
@@ -339,5 +343,26 @@ export function clear(storage: Storage): void {
     storage.removeItem(SAVE_KEY);
   } catch {
     /* nothing to do */
+  }
+}
+
+/** What the last journey was like, kept apart from the save so it outlasts starting a new one. */
+export const PREVIOUS_KEY = 'after-the-eagles/previous';
+
+export function savePrevious(storage: Storage, previous: PreviousJourney): void {
+  try {
+    storage.setItem(PREVIOUS_KEY, JSON.stringify(previous));
+  } catch {
+    // Not kept: the next journey is simply drawn at random.
+  }
+}
+
+export function loadPrevious(storage: Storage): PreviousJourney | undefined {
+  try {
+    const p = JSON.parse(storage.getItem(PREVIOUS_KEY) ?? 'null');
+    if (!p || !isTextList(p.offered) || !p.fates || !LETTER_IDS.every((l) => p.fates[l] === 0 || p.fates[l] === 1)) return undefined;
+    return { fates: Object.fromEntries(LETTER_IDS.map((l) => [l, p.fates[l]])) as PreviousJourney['fates'], offered: [...p.offered] };
+  } catch {
+    return undefined;
   }
 }

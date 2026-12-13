@@ -17,13 +17,14 @@ import {
   nextAtEnd,
   pendingMemory,
   newJourney,
+  rememberJourney,
   returnToMilestone,
   settleFavour,
   takeChoice,
   travel,
   type Journey,
 } from './game/rules';
-import { clear, load, save, type GameView, type View } from './game/save';
+import { clear, load, loadPrevious, save, savePrevious, type GameView, type View } from './game/save';
 import { Asked } from './screens/Asked';
 import { ConfirmNew } from './screens/ConfirmNew';
 import { Crossing } from './screens/Crossing';
@@ -39,7 +40,9 @@ import { Memory } from './screens/Memory';
 import { Satchel } from './screens/Satchel';
 import { Scene } from './screens/Scene';
 import { Stop } from './screens/Stop';
+import { Settings } from './screens/Settings';
 import { Title } from './screens/Title';
+import { loadSettings, saveSettings, textSizePx, type TextSize } from './game/settings';
 import { Unsent } from './screens/Unsent';
 
 const storage = window.localStorage;
@@ -54,30 +57,40 @@ export function App() {
   // Reopening the game returns to exactly the screen and numbers it was closed on.
   const [initial] = useState(() => load(storage));
   const [journey, setJourney] = useState<Journey | null>(initial?.journey ?? null);
-  const [view, setView] = useState<View | { screen: 'confirmNew' }>(initial?.view ?? { screen: 'title', back: { screen: 'stop' } });
+  const [textSize, setTextSize] = useState<TextSize>(() => loadSettings(storage).textSize);
+  const [view, setView] = useState<View | { screen: 'confirmNew' } | { screen: 'settings'; back: View }>(initial?.view ?? { screen: 'title', back: { screen: 'stop' } });
   const [walking, setWalking] = useState<Walking | null>(null);
 
   // Save after every change, straight away, so closing the game at any moment loses nothing.
   useLayoutEffect(() => {
-    if (journey && view.screen !== 'confirmNew') save(storage, journey, view);
+    if (journey && view.screen !== 'confirmNew' && view.screen !== 'settings') save(storage, journey, view);
   }, [journey, view]);
 
   const go = (v: GameView) => setView(v);
 
+  const chooseTextSize = (size: TextSize) => {
+    setTextSize(size);
+    saveSettings(storage, { textSize: size });
+    document.documentElement.style.fontSize = `${textSizePx(size)}px`;
+  };
+
   const startJourney = () => {
+    // Remember the journey just left behind, so the new one can differ from it.
+    const previous = journey ? rememberJourney(journey) : loadPrevious(storage);
+    if (journey) savePrevious(storage, rememberJourney(journey));
     clear(storage);
     setWalking(null);
-    setJourney(newJourney());
+    setJourney(newJourney(undefined, previous));
     setView({ screen: 'intro', page: 0 });
   };
 
   const toTitle = () => {
-    if (view.screen !== 'title' && view.screen !== 'confirmNew') setView({ screen: 'title', back: view });
+    if (view.screen !== 'title' && view.screen !== 'confirmNew' && view.screen !== 'settings') setView({ screen: 'title', back: view });
     else setView({ screen: 'title', back: { screen: 'stop' } });
   };
 
   const openSatchel = () => {
-    if (view.screen !== 'title' && view.screen !== 'confirmNew' && view.screen !== 'satchel' && view.screen !== 'journal') {
+    if (view.screen !== 'title' && view.screen !== 'confirmNew' && view.screen !== 'settings' && view.screen !== 'satchel' && view.screen !== 'journal') {
       go({ screen: 'satchel', back: view });
     }
   };
@@ -130,6 +143,8 @@ export function App() {
         onTitle={() => {}}
       />
     );
+  } else if (view.screen === 'settings') {
+    screen = <Settings textSize={textSize} onTextSize={chooseTextSize} onBack={() => setView(view.back)} />;
   } else if (view.screen === 'confirmNew') {
     screen = <ConfirmNew onConfirm={startJourney} onCancel={() => setView({ screen: 'title', back: { screen: 'stop' } })} />;
   } else if (view.screen === 'title' || !journey) {
@@ -140,6 +155,7 @@ export function App() {
         canContinue={!!journey}
         onContinue={() => go(back)}
         onNewJourney={() => (journey && !journey.finished ? setView({ screen: 'confirmNew' }) : startJourney())}
+        onSettings={() => setView({ screen: 'settings', back: { screen: 'title', back } })}
       />
     );
   } else if (journey.dead) {
