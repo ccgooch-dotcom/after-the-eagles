@@ -59,8 +59,8 @@ A short, plain-language record of what was built and what was decided.
 **Decided**
 
 - This is the prologue from Milestone 4, brought forward because the owner supplied the approved text. It replaces the placeholder Soissons page from Milestone 1, which has been removed.
-- When pasted, the script lost its italics. "You carry letters for a dead man." on page 3 was set in italics, as the only remembered speech. This needs confirming with the owner.
-- Pages without a [button] in the script use "Next".
+- When pasted, the script lost its italics. "You carry letters for a dead man." on page 3 is set in italics, as the only remembered speech. Confirmed by the owner.
+- Pages without a [button] in the script use "Next". Confirmed by the owner.
 - From the map at Soissons, the button under the roads reads "Back to the introduction" and returns to its last page.
 
 ### Change after review
