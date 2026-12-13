@@ -7,3 +7,15 @@ You arrive with an empty bag. Two days go in working for bread: splitting wood, 
 You have walked from Augusta Suessionum to Augustodunum in {days} days. The letters are still in your satchel.
 
 The road goes on south. In the next stages of building, this is where your letters will be delivered and your journey written up.
+
+## Journal: arriving
+Reached {place}.
+
+## Journal: arriving hungry
+Reached {place} with an empty bag. Two days lost working for bread.
+
+## Journal: buying bread
+Bought {bread} bread at the market for {coin} coin.
+
+## Journal: letting a favour go
+Let {favour} go.

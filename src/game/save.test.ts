@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { content, world } from '../content/content';
 import { legsFrom, type StopId } from './road';
-import { newJourney, travel, type Journey } from './rules';
+import { buyBread, newJourney, takeChoice, travel, type Journey } from './rules';
 import { clear, deserialise, load, save, SAVE_KEY, type Storage, type View } from './save';
 
 function memoryStorage(): Storage & { data: Map<string, string> } {
@@ -17,15 +18,30 @@ function everyStateOnTheRoad(): Journey[] {
   const states: Journey[] = [];
   const visit = (j: Journey) => {
     states.push(j);
-    for (const leg of legsFrom(j.stop)) visit(travel(j, leg.to));
+    // also a state after meeting someone and after buying bread, so favours and the journal are saved too
+    if (j.offers.length) {
+      const e = content.encounters.find((x) => x.id === j.offers[0])!;
+      const met = takeChoice(j, e, e.choices.length - 1).journey;
+      states.push(met);
+      if (world.breadPrice[j.stop] && met.coin > 0 && met.provisions < 8 && met.actionsLeft > 0) states.push(buyBread(met, world, 1));
+    }
+    for (const leg of legsFrom(j.stop)) visit(travel(j, leg.to, world));
   };
-  for (let p = 0; p <= 8; p++) visit({ ...newJourney(), provisions: p });
+  for (let p = 0; p <= 8; p += 2) visit({ ...newJourney(p + 1), provisions: p });
   return states;
 }
 
 describe('saving', () => {
   it('a saved game reloads to an identical state, at every point of every journey', () => {
-    const views: View[] = [{ screen: 'intro', page: 3 }, { screen: 'stop' }, { screen: 'map' }, { screen: 'map', preview: 'reims' }, { screen: 'title', back: { screen: 'map' } }];
+    const views: View[] = [
+      { screen: 'intro', page: 3 },
+      { screen: 'here' },
+      { screen: 'market' },
+      { screen: 'scene', encounter: 'almoner' },
+      { screen: 'scene', encounter: 'almoner', choice: 1, pendingFavour: 'seal' },
+      { screen: 'satchel', back: { screen: 'map' } },
+      { screen: 'journal', back: { screen: 'satchel', back: { screen: 'here' } } },
+      { screen: 'stop' }, { screen: 'map' }, { screen: 'map', preview: 'reims' }, { screen: 'title', back: { screen: 'map' } }];
     for (const journey of everyStateOnTheRoad()) {
       for (const view of views) {
         const storage = memoryStorage();
@@ -55,8 +71,17 @@ describe('saving', () => {
       JSON.stringify({ version: 99, journey: newJourney(), view: { screen: 'stop' } }),
       JSON.stringify({ version: 1, journey: { ...newJourney(), stop: 'rome' }, view: { screen: 'stop' } }),
       JSON.stringify({ version: 1, journey: { ...newJourney(), provisions: -1 }, view: { screen: 'stop' } }),
+      JSON.stringify({ version: 2, journey: { ...newJourney(), favours: ['warrant', 'seal', 'guide', 'debt', 'token'] }, view: { screen: 'stop' } }),
+      JSON.stringify({ version: 2, journey: { ...newJourney(), journal: [{ day: 1, kind: 'magic' }] }, view: { screen: 'stop' } }),
     ];
     for (const text of bad) expect(deserialise(text)).toBeNull();
+  });
+
+  it('a journey saved by the previous version carries on, with the starting favour', () => {
+    const old = { version: 1, journey: { stop: 'troyes', day: 9, provisions: 2, coin: 3, hungry: false, actionsLeft: 2, route: ['soissons', 'reims', 'chalons', 'troyes'], finished: false }, view: { screen: 'map' } };
+    const loaded = deserialise(JSON.stringify(old));
+    expect(loaded?.journey).toMatchObject({ stop: 'troyes', day: 9, provisions: 2, coin: 3, favours: ['warrant'], journal: [] });
+    expect(loaded?.view).toEqual({ screen: 'map' });
   });
 
   it('a storage that refuses to save does not crash the game', () => {

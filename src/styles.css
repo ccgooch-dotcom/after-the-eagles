@@ -710,3 +710,248 @@ h2 {
   flex: 0 1 10vh;
   margin-top: auto;
 }
+
+/* ---------- Milestone 2: people, market, satchel, journal ---------- */
+.status-buttons {
+  margin-left: auto;
+  display: inline-flex;
+  gap: 8px;
+}
+
+.status-buttons .to-title {
+  margin-left: 0;
+}
+
+.to-satchel {
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid rgba(46, 42, 37, 0.5);
+  border-radius: 50%;
+  color: var(--ink);
+  background: rgba(255, 250, 235, 0.4);
+  cursor: pointer;
+}
+
+.to-satchel .icon {
+  width: 24px;
+  height: 24px;
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.btn.primary:disabled {
+  filter: grayscale(0.5);
+}
+
+.center {
+  text-align: center;
+}
+
+.reading.here {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.time-left {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 0.4rem 0 0.6rem;
+  text-align: center;
+}
+
+.pips {
+  display: inline-flex;
+  gap: 8px;
+}
+
+.pips span {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1.5px solid var(--terracotta);
+}
+
+.pips span.on {
+  background: radial-gradient(circle at 38% 32%, #c26a4b, #a8553a 60%, #7a3824);
+}
+
+.link {
+  min-height: 44px;
+  border: 0;
+  background: none;
+  font-family: var(--serif);
+  font-size: 0.95rem;
+  font-style: italic;
+  color: var(--slate);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.btn.choice {
+  min-height: 60px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+
+.choice-name small.reason {
+  color: var(--terracotta);
+  font-style: normal;
+}
+
+.scene-title {
+  text-align: center;
+  font-size: 1.4rem;
+  margin-bottom: 0.8rem;
+}
+
+.reading.scene p {
+  margin: 0 0 0.75rem;
+  line-height: 1.5;
+}
+
+.changes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 14px;
+  margin-top: 0.4rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid rgba(46, 42, 37, 0.2);
+  font-size: 0.95rem;
+  color: var(--terracotta);
+}
+
+.reading.market {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin: 1rem 0 0.6rem;
+}
+
+.btn.step {
+  width: 64px;
+  min-height: 64px;
+  padding: 0;
+  font-size: 1.8rem;
+  line-height: 1;
+}
+
+.count {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 70px;
+  justify-content: center;
+  font-size: 2rem;
+}
+
+.count .icon {
+  width: 30px;
+  height: 30px;
+}
+
+.btn.primary .icon {
+  vertical-align: -0.2em;
+  margin-left: 0.25em;
+}
+
+.satchel-stats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 16px;
+  margin: 0 0 0.6rem;
+}
+
+.satchel-stats span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.satchel h3 {
+  margin: 1rem 0 0.4rem;
+  font-weight: 400;
+  font-size: 0.8rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--terracotta);
+}
+
+.satchel h3 small {
+  letter-spacing: 0.05em;
+  color: var(--ink-soft);
+}
+
+.items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.items li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 0.45rem 0;
+  border-bottom: 1px solid rgba(46, 42, 37, 0.12);
+}
+
+.items li .icon {
+  margin-top: 2px;
+  color: var(--terracotta);
+}
+
+.items b {
+  display: block;
+  font-weight: 600;
+}
+
+.items small {
+  display: block;
+  font-size: 0.9rem;
+  line-height: 1.35;
+  color: var(--ink-soft);
+}
+
+.entries {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.entries li {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid rgba(46, 42, 37, 0.12);
+  line-height: 1.4;
+}
+
+.entry-day {
+  display: block;
+  font-size: 0.75rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--terracotta);
+}
+
+.entry-text {
+  font-style: italic;
+}

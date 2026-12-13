@@ -1,8 +1,15 @@
-import { BreadIcon, CoinIcon, DayIcon } from '../art/Icons';
+import { BreadIcon, CoinIcon, DayIcon, SatchelIcon } from '../art/Icons';
 import type { Journey } from '../game/rules';
 import { MAX_PROVISIONS } from '../game/rules';
 
-export function Status({ journey, onTitle }: { journey: Journey; onTitle: () => void }) {
+interface Props {
+  journey: Journey;
+  onTitle: () => void;
+  /** Leave out where the satchel cannot be opened (for example while walking). */
+  onSatchel?: () => void;
+}
+
+export function Status({ journey, onTitle, onSatchel }: Props) {
   return (
     <div class="status">
       <span class="stat" aria-label={`Day ${journey.day}`}>
@@ -20,9 +27,16 @@ export function Status({ journey, onTitle }: { journey: Journey; onTitle: () => 
         <CoinIcon />
         {journey.coin}
       </span>
-      <button class="to-title" onClick={onTitle} aria-label="Back to the title page">
-        Æ
-      </button>
+      <span class="status-buttons">
+        {onSatchel && (
+          <button class="to-satchel" onClick={onSatchel} aria-label="Open the satchel">
+            <SatchelIcon />
+          </button>
+        )}
+        <button class="to-title" onClick={onTitle} aria-label="Back to the title page">
+          Æ
+        </button>
+      </span>
     </div>
   );
 }

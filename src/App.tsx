@@ -1,11 +1,16 @@
 import { useLayoutEffect, useState } from 'preact/hooks';
+import { content, encounterById, world } from './content/content';
 import { START, findLeg, type Leg, type StopId } from './game/road';
-import { content } from './content/content';
-import { newJourney, travel, type Journey } from './game/rules';
+import { buyBread, canCallOn, newJourney, settleFavour, takeChoice, travel, type Journey } from './game/rules';
 import { clear, load, save, type GameView, type View } from './game/save';
 import { ConfirmNew } from './screens/ConfirmNew';
+import { Here } from './screens/Here';
 import { Intro } from './screens/Intro';
+import { Journal } from './screens/Journal';
 import { MapScreen } from './screens/MapScreen';
+import { Market } from './screens/Market';
+import { Satchel } from './screens/Satchel';
+import { Scene } from './screens/Scene';
 import { Stop } from './screens/Stop';
 import { Title } from './screens/Title';
 
@@ -39,15 +44,21 @@ export function App() {
   };
 
   const toTitle = () => {
-    if (view.screen === 'stop' || view.screen === 'map' || view.screen === 'intro') setView({ screen: 'title', back: view });
+    if (view.screen !== 'title' && view.screen !== 'confirmNew') setView({ screen: 'title', back: view });
     else setView({ screen: 'title', back: { screen: 'stop' } });
+  };
+
+  const openSatchel = () => {
+    if (view.screen !== 'title' && view.screen !== 'confirmNew' && view.screen !== 'satchel' && view.screen !== 'journal') {
+      go({ screen: 'satchel', back: view });
+    }
   };
 
   const setOut = (to: StopId) => {
     if (!journey) return;
     const leg = findLeg(journey.stop, to)!;
     setWalking({ leg, before: journey });
-    setJourney(travel(journey, to));
+    setJourney(travel(journey, to, world));
     setView({ screen: 'stop' });
   };
 
@@ -75,6 +86,10 @@ export function App() {
         onNewJourney={() => (journey && !journey.finished ? setView({ screen: 'confirmNew' }) : startJourney())}
       />
     );
+  } else if (view.screen === 'satchel') {
+    screen = <Satchel journey={journey} onBack={() => go(view.back)} onJournal={() => go({ screen: 'journal', back: view })} />;
+  } else if (view.screen === 'journal') {
+    screen = <Journal journey={journey} onBack={() => go(view.back)} />;
   } else if (view.screen === 'map') {
     screen = (
       <MapScreen
@@ -83,16 +98,76 @@ export function App() {
         onPreview={(s) => go(s ? { screen: 'map', preview: s } : { screen: 'map' })}
         onSetOut={setOut}
         onArrived={() => {}}
-        onBackToStop={() => go(journey.stop === START ? { screen: 'intro', page: content.intro.length - 1 } : { screen: 'stop' })}
+        onBackToStop={() => go(journey.stop === START ? { screen: 'intro', page: content.intro.length - 1 } : { screen: 'here' })}
         onTitle={toTitle}
+        onSatchel={openSatchel}
       />
     );
   } else if (view.screen === 'intro' || journey.stop === START) {
     // Soissons is told by the introduction (an older save may still point at its stop page).
     const page = view.screen === 'intro' ? view.page : content.intro.length - 1;
     screen = <Intro page={page} onPage={(n) => go({ screen: 'intro', page: n })} onDone={() => go({ screen: 'map' })} />;
+  } else if (view.screen === 'here') {
+    screen = (
+      <Here
+        journey={journey}
+        onCall={(id) => go({ screen: 'scene', encounter: id })}
+        onMarket={() => go({ screen: 'market' })}
+        onReread={() => go({ screen: 'stop' })}
+        onMap={() => go({ screen: 'map' })}
+        onTitle={toTitle}
+        onSatchel={openSatchel}
+      />
+    );
+  } else if (view.screen === 'market') {
+    screen = (
+      <Market
+        journey={journey}
+        onBuy={(n) => {
+          setJourney(buyBread(journey, world, n));
+          go({ screen: 'here' });
+        }}
+        onLeave={() => go({ screen: 'here' })}
+        onTitle={toTitle}
+      />
+    );
+  } else if (
+    view.screen === 'scene' &&
+    encounterById(view.encounter) &&
+    (view.choice !== undefined || canCallOn(journey, view.encounter))
+  ) {
+    const encounter = encounterById(view.encounter)!;
+    screen = (
+      <Scene
+        journey={journey}
+        encounter={encounter}
+        chosen={view.choice}
+        pendingFavour={view.pendingFavour}
+        onChoose={(i) => {
+          const res = takeChoice(journey, encounter, i);
+          setJourney(res.journey);
+          go({ screen: 'scene', encounter: encounter.id, choice: i, ...(res.pendingFavour ? { pendingFavour: res.pendingFavour } : {}) });
+        }}
+        onLetGo={(f) => {
+          if (view.screen !== 'scene' || !view.pendingFavour) return;
+          setJourney(settleFavour(journey, view.pendingFavour, f));
+          go({ screen: 'scene', encounter: encounter.id, choice: view.choice });
+        }}
+        onDone={() => go({ screen: 'here' })}
+        onTitle={toTitle}
+      />
+    );
   } else {
-    screen = <Stop journey={journey} onMap={() => go({ screen: 'map' })} onTitle={toTitle} onNewJourney={startJourney} />;
+    screen = (
+      <Stop
+        journey={journey}
+        onLookAround={() => go({ screen: 'here' })}
+        onMap={() => go({ screen: 'map' })}
+        onTitle={toTitle}
+        onSatchel={openSatchel}
+        onNewJourney={startJourney}
+      />
+    );
   }
 
   const key =
@@ -100,7 +175,9 @@ export function App() {
       ? 'map'
       : view.screen === 'intro'
         ? `intro-${view.page}`
-        : `${view.screen}-${journey?.stop}`;
+        : view.screen === 'scene'
+          ? `scene-${view.encounter}-${view.choice ?? ''}-${view.pendingFavour ?? ''}`
+          : `${view.screen}-${journey?.stop}`;
   return (
     <main class="page" key={key}>
       {screen}
