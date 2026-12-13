@@ -1,5 +1,7 @@
 import { BreadIcon, CoinIcon, DayIcon, FavourIcon, LetterIcon } from '../art/Icons';
 import { content } from '../content/content';
+import { LETTER_IDS } from '../game/crossings';
+import { crossingInSentence } from './journalText';
 import { FAVOURS, MAX_FAVOURS } from '../game/favours';
 import { MAX_PROVISIONS, type Journey } from '../game/rules';
 
@@ -45,15 +47,21 @@ export function Satchel({ journey, onJournal, onBack }: Props) {
 
         <h3>Letters</h3>
         <ul class="items">
-          {content.letters.map((l) => (
-            <li>
-              <LetterIcon />
-              <span>
-                <b>{l.title}</b>
-                <small>{l.text}</small>
-              </span>
-            </li>
-          ))}
+          {content.letters.map((l, i) => {
+            const state = i < LETTER_IDS.length ? journey.letters[LETTER_IDS[i]] : 'carried';
+            return (
+              <li class={state === 'carried' ? '' : 'gone'}>
+                <LetterIcon />
+                <span>
+                  <b>{l.title}</b>
+                  <small>{l.text}</small>
+                  {state !== 'carried' && (
+                    <small class="fate">{content.messages.letterGivenUp.replace('{crossing}', crossingInSentence(state))}</small>
+                  )}
+                </span>
+              </li>
+            );
+          })}
         </ul>
       </article>
       <nav class="actions pair">

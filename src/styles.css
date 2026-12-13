@@ -955,3 +955,165 @@ h2 {
 .entry-text {
   font-style: italic;
 }
+
+/* ---------- Milestone 3: asking about the road, crossings, the epitaph ---------- */
+.ways-heading {
+  margin: 0.4rem 0 0.6rem;
+  font-style: italic;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+.ways {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 8px;
+}
+
+.with-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.learned {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0.6rem 0;
+  padding: 0.6rem 0.8rem;
+  border: 1.5px dashed rgba(46, 42, 37, 0.45);
+  border-radius: 6px;
+}
+
+.danger-note {
+  border-left-color: var(--terracotta);
+  background: rgba(168, 85, 58, 0.12);
+}
+
+.crossing-ahead {
+  margin: 0.4rem 0 0;
+  font-size: 0.95rem;
+  font-style: italic;
+  color: var(--terracotta);
+}
+
+.btn.danger {
+  border-color: var(--terracotta);
+  color: var(--terracotta);
+}
+
+/* The resolution: each thing he brought settles into its place, one at a time. */
+.slots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 0 0 1rem;
+}
+
+.slot {
+  min-width: 120px;
+  min-height: 46px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px dashed rgba(46, 42, 37, 0.4);
+  border-radius: 23px;
+}
+
+.slot.filled {
+  border-style: solid;
+  border-color: rgba(168, 85, 58, 0.55);
+  background: rgba(196, 154, 60, 0.14);
+}
+
+.token {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  font-size: 0.95rem;
+  animation: settle 700ms cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
+}
+
+.token .icon {
+  width: 22px;
+  height: 22px;
+  color: var(--terracotta);
+}
+
+@keyframes settle {
+  0% {
+    opacity: 0;
+    transform: translateY(-26px) rotate(-8deg) scale(1.15);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(2px) rotate(1deg) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.beat {
+  animation: fade-in 700ms ease-out both;
+}
+
+.resolution .beat:last-of-type {
+  animation-delay: 250ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .token,
+  .beat {
+    animation: none;
+  }
+}
+
+/* The epitaph, cut like an inscription. */
+.reading.epitaph {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+  padding: 0 10px;
+}
+
+.epitaph .dm {
+  margin: 0 0 1.2rem;
+  font-size: 1.3rem;
+  letter-spacing: 0.4em;
+  color: var(--terracotta);
+}
+
+.epitaph p {
+  margin: 0 0 1rem;
+  line-height: 1.55;
+  font-variant: small-caps;
+  letter-spacing: 0.04em;
+}
+
+.epitaph p:last-child {
+  font-variant: normal;
+  font-style: italic;
+  letter-spacing: 0;
+}
+
+.items li.gone {
+  opacity: 0.6;
+}
+
+.items li.gone b {
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+.items .fate {
+  color: var(--terracotta);
+  font-style: italic;
+}

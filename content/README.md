@@ -38,3 +38,28 @@ What happens. 90 words or fewer.
 ```
 
 Each encounter has two or three choices. Cost, Gain and Requires are optional; Journal is not. The game checks that favours are only won where the brief allows. A Guide, for example, can only be won at Reims, the Villa or Auxerre.
+
+## How a crossing file is laid out
+
+```
+# The crossing's name
+Status: Draft
+Warning: Heard when asking about the road at the stop just before it (optional).
+
+## Scene
+What he sees as he comes to it. 90 words or fewer.
+
+## Way: The button label
+Needs: A Guide, 4 coin            (what he must hold; each thing is shown and spent in turn)
+Price: 1 day, 1 bread             (shown on the button; also "2 coin", "1 day saved", "a letter")
+Learn: What asking about the road tells him about this way.
+Group: A shared label             (optional: ways that are one way with different things that will do)
+Deadly: unless The Bishop's Seal  (only for the deadly way)
+Journal: The line added to the journal. {letter} names a letter he gave up.
+
+One paragraph for each thing in Needs, in the same order, played one tap at a time.
+
+Then what happens.
+```
+
+A way that needs nothing has no Learn line: it is always shown. At least one way must need nothing, so a man with nothing can always get through. A crossing with a deadly way also has `## Before the deadly choice` (the question asked before it is taken), `## If spared` (what happens instead when he holds the favour that saves him) and `## Epitaph`.

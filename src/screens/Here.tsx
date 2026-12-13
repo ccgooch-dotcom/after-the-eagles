@@ -1,12 +1,14 @@
 // What he can do at a stop: call on one of two people, or visit the market. Two actions, then no more.
 import { BreadIcon, CoinIcon } from '../art/Icons';
 import { content, encounterById, world } from '../content/content';
-import { breadPrice, canCallOn, maxPurchase, type Journey } from '../game/rules';
+import { askingAbout, breadPrice, canAsk, canCallOn, maxPurchase, type Journey } from '../game/rules';
+import { crossingInSentence } from './journalText';
 import { Status } from './Status';
 
 interface Props {
   journey: Journey;
   onCall: (encounter: string) => void;
+  onAsk: () => void;
   onMarket: () => void;
   onReread: () => void;
   onMap: () => void;
@@ -16,10 +18,11 @@ interface Props {
 
 const COUNT = ['nothing more', 'one more thing', 'two things'];
 
-export function Here({ journey, onCall, onMarket, onReread, onMap, onTitle, onSatchel }: Props) {
+export function Here({ journey, onCall, onAsk, onMarket, onReread, onMap, onTitle, onSatchel }: Props) {
   const text = content.stops[journey.stop];
   const price = breadPrice(world, journey.stop);
   const left = journey.actionsLeft;
+  const asking = askingAbout(journey);
 
   return (
     <div class="screen">
@@ -75,6 +78,18 @@ export function Here({ journey, onCall, onMarket, onReread, onMap, onTitle, onSa
           <p class="small center">
             {journey.coin < price ? 'You cannot afford bread here.' : 'Your bag is full.'}
           </p>
+        )}
+        {asking && (
+          <button class="btn choice" disabled={!canAsk(journey, world)} onClick={onAsk}>
+            <span class="choice-name">
+              {journey.askedHere ? 'Asked about the road' : 'Ask about the road'}
+              <small>
+                {!journey.askedHere && !canAsk(journey, world) && left > 0
+                  ? `You know every way past ${crossingInSentence(asking)}`
+                  : `Ways past ${crossingInSentence(asking)}`}
+              </small>
+            </span>
+          </button>
         )}
         <button class="btn primary" onClick={onMap}>
           Take to the road

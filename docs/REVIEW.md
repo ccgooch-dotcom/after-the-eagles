@@ -6,7 +6,172 @@ Read it here or in the game. To change something, tell Claude Code what you want
 
 **How to read it:** "Costs" is shown on the button before the choice is taken. "Gains" is not shown, so it comes as a surprise. "Journal" is the line added to the journal.
 
-## Part 1: People on the road (Milestone 2)
+## Part 1: The crossings (Milestone 3)
+
+Each way through is a button. "Needs" is what he must hold; each thing needed gets its own short paragraph, played one tap at a time, then the last paragraph says what happens. "Price" is shown on the button. "Heard by asking" is what he learns when he asks about the road; ways without it are always shown.
+
+### 1. The Marne picket
+
+*Warning, heard when asking about the road at Reims:* "Whatever else you do at the bridge, keep your warrant out of sight. The captain there has hanged a courier already, for saying the emperor's name."
+
+**Scene.**
+
+Outside Reims the road comes down to the Marne, and the bridge is held. A dozen Frankish horsemen sit their saddles at the near end, and a captain in a red cloak looks at every cart and every face. They are hunting the commander's men.
+
+A crossbeam has been raised beside the bridge. From it hangs a man in what is left of an imperial tunic. Someone has tied his warrant around his neck.
+
+**[Under the bishop's protection]**  
+*Needs: The Bishop's Seal*  
+*Heard by asking:* "The almoner's people cross the Marne bridge every week. The Franks do not touch a man under the bishop's protection."  
+*Journal:* "Crossed the Marne under the bishop's seal."
+
+> You hold up the little lead seal on its cord. The captain looks at it, and then at you, and something in his face changes: a calculation, made quickly.
+>
+> He waves you through without a word. His men part to let you pass. Behind you, he is already looking at the next face.
+
+**[Pay the toll]**  
+*Needs: 4 coin*  
+*Heard by asking:* "The Franks at the bridge take a toll from anyone who can pay. Four coins, they say, and no questions asked."  
+*Journal:* "Paid four coins to cross the Marne."
+
+> You count four coins into the captain's glove, one at a time. He bites the last.
+>
+> "Go," he says. Nobody opens your satchel.
+
+**[The upstream ford]**  
+*Needs: A Guide · Price: 1 day, 1 bread*  
+*Heard by asking:* "There is a ford upstream of the bridge, if you know where the stones lie. Someone who knows the country could show you."  
+*Journal:* "Crossed the Marne by the upstream ford. A day lost."
+
+> You leave the road short of the bridge and follow the river up, remembering what you were told: the leaning willow, the white stones under the water.
+>
+> The water is to your waist and colder than the north wind. By evening you are across, soaked and a day behind, and no Frank has seen your face.
+
+**[Submit to the search]**  
+*Price: a letter*  
+*Journal:* "Gave up {letter} to the Franks at the Marne."
+
+> They turn out your satchel on the bridge. The captain holds each letter up to the light, though he cannot read, and means to keep one, to show that he can.
+>
+> You do not let him choose. You hand him {letter} yourself, and walk on before he changes his mind.
+
+**[Go the long way round]**  
+*Price: 3 days, 2 bread*  
+*Journal:* "Went the long way round the Marne picket. Three days lost."
+
+> You turn back before they see you, and walk west along the river until you find a ferryman who asks no questions. Then you walk all the way back again.
+>
+> Three days, and two loaves, to cross a river you could have thrown a stone over.
+
+**[Demand passage in the name of Rome]**  
+*Needs: The Old Warrant · Deadly unless The Bishop's Seal*  
+*Journal:* "Showed my warrant at the Marne. The captain burned it."
+
+> You unfold your warrant and hold it up, as you have at a thousand stations. "In the name of the emperor," you say, "I require passage." The words sound strange in the open air.
+>
+> The captain cannot read, but he knows the purple ink. He does not even dismount. That evening there are two men on the crossbeam by the Marne bridge.
+
+**Before the deadly choice.**
+
+The captain cannot read, but he knows the purple ink of an imperial warrant. You have seen what hangs from the crossbeam by the bridge.
+
+Show it all the same?
+
+**If spared.**
+
+The captain reaches for a rope. Then he sees the bishop's seal on its cord at your neck, and stops.
+
+He holds out his hand for the warrant instead. You give it to him, and he feeds it to the brazier by the bridge. "Go to your bishop, old man," he says. "Your emperor is ash."
+
+**Epitaph.**
+
+Aurelius Paulinus, called Viator, courier of the imperial post. Born at a posting station on the Reims road. Hanged at the Marne bridge in the year 486, for asking passage in the name of Rome.
+
+He carried letters for thirty-four years. The last three were never delivered.
+
+### 2. The Burgundian march
+
+**Scene.**
+
+The road climbs into the hills, and at the top of the pass a barrier of new timber crosses it. Behind it stands a tollhouse of old stone, and in the tollhouse a Burgundian clerk with a stylus and a register, very proud of both.
+
+"Papers," he says, in better Latin than yours. Beyond him the road goes down into the country of the Burgundians, who keep Rome's forms even now that Rome does not.
+
+**[Received as an imperial courier]**  
+*Needs: The Old Warrant, The Burgundian Token · Price: 1 day saved*  
+*Heard by asking:* "At the Burgundian frontier they still honour an imperial courier, if a great house vouches for him as well."  
+*Journal:* "Received at the Burgundian frontier as an imperial courier, with an escort."
+
+> You lay your warrant on the clerk's table. He reads it twice, slowly, his lips moving at the titles.
+>
+> Then you set the steward's ring beside it. The clerk looks up. He stands, and calls for his officer.
+>
+> They give you a horse, for the first time in ten years, and two riders to see you down the mountain. You reach the valley a day sooner than you could have walked it.
+
+**[Papers examined]**  
+*Needs: The Old Warrant · Price: 2 days*  
+*Heard by asking:* "The Burgundians still read imperial papers. Show the frontier clerk a warrant and he will examine it, in his own good time."  
+*Journal:* "Waited two days while the frontier clerk examined my warrant."
+
+> You lay your warrant on the table. The clerk reads it, copies it into his register, reads it again, and sends down to the valley for instructions.
+>
+> Two days later the answer comes back: admitted. He returns your warrant with a small bow, as if handing back a relic.
+
+**[A private traveller, vouched for by a steward's ring]**  
+*Needs: The Burgundian Token · Price: 2 coin*  
+*Heard by asking:* "A private traveller may cross the march if someone of standing vouches for him, and he pays the duty: two coins."  
+*Journal:* "Crossed the Burgundian march on a steward's ring. Two coins duty."
+
+> You show the steward's ring. The clerk knows the house, and his manner warms by a careful degree.
+>
+> "A private traveller, vouched for," he writes, and takes two coins duty. The barrier lifts.
+
+**[A private traveller, vouched for by Faustus's debt]**  
+*Needs: A Debt Owed · Price: 2 coin*  
+*Heard by asking:* "A private traveller may cross the march if someone of standing vouches for him, and he pays the duty: two coins."  
+*Journal:* "Crossed the Burgundian march on Faustus's name. Two coins duty."
+
+> You give Faustus's name. The clerk's eyebrows rise. Half the wine in his tollhouse came up this road on Faustus's wagons.
+>
+> "A private traveller, vouched for," he writes, and takes two coins duty. The barrier lifts.
+
+**[A private traveller, vouched for by a soldier's word]**  
+*Needs: A Soldier's Word · Price: 2 coin*  
+*Heard by asking:* "A private traveller may cross the march if someone of standing vouches for him, and he pays the duty: two coins."  
+*Journal:* "Crossed the Burgundian march on Marcellinus's word. Two coins duty."
+
+> You give Marcellinus's name. The officer of the post, an old soldier himself, comes out to look at you. "Marcellinus of Troyes? Then you'll do."
+>
+> "A private traveller, vouched for," the clerk writes, and takes two coins duty. The barrier lifts.
+
+**[The hill path]**  
+*Needs: A Guide · Price: 2 days, 2 bread*  
+*Heard by asking:* "There are shepherds' paths over the hills that the clerk does not watch, for a man who knows them. They are long, and steep."  
+*Journal:* "Went round the frontier by the shepherds' paths. Two days, and hungry work."
+
+> You leave the road below the pass and climb, following what you were taught: the split rock, the stream that runs the wrong way.
+>
+> Two days of goat tracks and cold nights, and then the valley opens below you, and nobody has written your name in anything.
+
+**[Wait at the barrier]**  
+*Price: 4 days, 3 coin*  
+*Journal:* "Waited four days at the Burgundian barrier. It cost me three coins."
+
+> Without papers or friends there is nothing to do but wait, and the clerk is in no hurry. Every day costs something: a bed in the loft, a bowl of beans, a coin for the clerk's goodwill.
+>
+> On the fourth day he lifts the barrier, mostly to be rid of you.
+
+**[Leave a letter as bond]**  
+*Price: a letter*  
+*Journal:* "Left {letter} as bond at the Burgundian frontier."
+
+> The clerk will take a letter as surety, sealed and unread, to be redeemed when you come back this way.
+>
+> You hand him {letter}. He enters it in his register with great care. You both know you will not be coming back.
+
+*{letter} is filled in by the game with the letter he chose, for example "the will".*
+
+## Part 2: People on the road (Milestone 2)
 
 ### 1. Lupicinus, the bishop's almoner
 
@@ -250,7 +415,7 @@ The steward has taken the best room at the inn and filled it with papers. He wea
 
 > "A courier who will not carry news," he says, amused. "Rome really is finished."
 
-## Part 2: Favours (shown in the satchel)
+## Part 3: Favours (shown in the satchel)
 
 **The Old Warrant.** Your imperial courier's warrant. It once put a fresh horse under you at every station from here to the Alps. It still means everything to some people, and nothing, or worse, to others.
 
@@ -264,17 +429,17 @@ The steward has taken the best room at the inn and filled it with papers. He wea
 
 **The Burgundian Token.** A steward's ring, promising safe conduct from his master's house.
 
-## Part 3: Letters (shown in the satchel)
+## Part 4: Letters (shown in the satchel)
 
-**I. The Commander's Summons.** To Decentius, tribune of the garrison at Troyes. Under the commander's seal. It orders him to bring his men north.
+**I. The Commander's Summons** (called "the commander's summons" in a sentence). To Decentius, tribune of the garrison at Troyes. Under the commander's seal. It orders him to bring his men north.
 
-**II. A Mother's Letter.** From a widow of Soissons to her son, who is studying with the clergy at Auxerre.
+**II. A Mother's Letter** (called "the mother's letter" in a sentence). From a widow of Soissons to her son, who is studying with the clergy at Auxerre.
 
-**III. The Will.** From the old master of the Villa of the Aurelii to his nephew at Autun. It leaves him the estate.
+**III. The Will** (called "the will" in a sentence). From the old master of the Villa of the Aurelii to his nephew at Autun. It leaves him the estate.
 
-**Your own letter.** To Severus, your son. Written, folded, and never sent.
+**Your own letter** (called "your letter to Severus" in a sentence). To Severus, your son. Written, folded, and never sent.
 
-## Part 4: Stops (from Milestone 1)
+## Part 5: Stops (from Milestone 1)
 
 ### Durocortorum (Reims)
 
@@ -336,7 +501,7 @@ South of the town the hills begin. Beyond the hills are the Burgundians, who sti
 
 For the first time in many days, someone asks your name and writes it down correctly.
 
-## Part 5: Rumours of the road (shown with each leg)
+## Part 6: Rumours of the road (shown with each leg)
 
 **Soissons to Reims.** A carter says the road is sound as far as Reims, and that the Franks use it more than anyone.
 
@@ -352,7 +517,7 @@ For the first time in many days, someone asks your name and writes it down corre
 
 **Auxerre to Autun.** Up into the hills toward the Burgundian frontier. Steep and cold, and far from any bread.
 
-## Part 6: Other passages
+## Part 7: Other passages
 
 Words in {curly brackets} are filled in by the game.
 
@@ -367,3 +532,13 @@ Words in {curly brackets} are filled in by the game.
 **Journal: buying bread.** Bought {bread} bread at the market for {coin} coin.
 
 **Journal: letting a favour go.** Let {favour} go.
+
+**Journal: asking about the road.** Asked about the road ahead, and heard of a way past {crossing}: {way}.
+
+**Journal: asking, nothing new.** Asked about the road to {crossing}, and heard nothing new.
+
+**Asking, nothing new.** Nobody here can tell you anything about {crossing} that you do not know already.
+
+**Map: a crossing ahead.** Before this road goes far, it comes to {crossing}. You will have to find a way through.
+
+**Satchel: a letter given up.** Given up at {crossing}.

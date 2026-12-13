@@ -1,7 +1,8 @@
 // The rules of the journey. Plain functions with no screen code, so they can be tested directly.
+import { LETTER_IDS, type Crossing, type LetterId, type Way } from './crossings';
 import type { Choice, Encounter } from './encounters';
-import { FAVOURS, MAX_FAVOURS, type FavourId } from './favours';
-import { END, START, STOPS, findLeg, legsFrom, type StopId } from './road';
+import { MAX_FAVOURS, favourInSentence, type FavourId } from './favours';
+import { END, START, STOPS, crossingOn, findLeg, legsFrom, nextCrossing, type CrossingId, type StopId } from './road';
 
 export const MAX_PROVISIONS = 8;
 export const HUNGER_EXTRA_DAYS = 2;
@@ -14,7 +15,12 @@ export type JournalEntry =
   | { day: number; kind: 'arrive'; stop: StopId; hungry: boolean }
   | { day: number; kind: 'buy'; stop: StopId; bread: number; coin: number }
   | { day: number; kind: 'choice'; encounter: string; choice: number }
-  | { day: number; kind: 'drop'; favour: FavourId };
+  | { day: number; kind: 'drop'; favour: FavourId }
+  | { day: number; kind: 'ask'; crossing: CrossingId; group?: string }
+  | { day: number; kind: 'cross'; crossing: CrossingId; way: string; letter?: LetterId };
+
+/** Where a letter is: still in the satchel, or given up at a crossing. */
+export type LetterState = 'carried' | CrossingId;
 
 export interface Journey {
   stop: StopId;
@@ -41,6 +47,16 @@ export interface Journey {
   /** Whether he has used the market at the current stop. */
   marketUsed: boolean;
   journal: JournalEntry[];
+  /** The three letters he carries for others. */
+  letters: Record<LetterId, LetterState>;
+  /** The ways through each crossing he has heard of by asking (by their group name). */
+  known: Record<CrossingId, string[]>;
+  /** Whether he has asked about the road at the current stop. */
+  askedHere: boolean;
+  /** He was hanged at a crossing. The journey can only go back to the last milestone. */
+  dead: boolean;
+  /** The journey as it was when he arrived at the current stop: where he returns to after a death. */
+  milestone?: Journey;
 }
 
 /** The parts of the game the rules need that come from the story files. */
@@ -48,6 +64,7 @@ export interface World {
   encounters: Encounter[];
   /** Price of a loaf at each stop with a market. */
   breadPrice: Partial<Record<StopId, number>>;
+  crossings: Record<CrossingId, Crossing>;
 }
 
 export function newJourney(seed: number = Math.floor(Math.random() * 2 ** 31)): Journey {
@@ -67,6 +84,10 @@ export function newJourney(seed: number = Math.floor(Math.random() * 2 ** 31)): 
     called: [],
     marketUsed: false,
     journal: [],
+    letters: { summons: 'carried', mother: 'carried', will: 'carried' },
+    known: { marne: [], march: [] },
+    askedHere: false,
+    dead: false,
   };
 }
 
@@ -93,7 +114,7 @@ export function hasActions(stop: StopId): boolean {
  * With a world given, the people at the new stop are drawn too.
  */
 export function travel(j: Journey, to: StopId, world?: World): Journey {
-  if (j.finished) throw new Error('The journey is over');
+  if (j.finished || j.dead) throw new Error('The journey is over');
   const leg = findLeg(j.stop, to);
   if (!leg) throw new Error(`No road from ${j.stop} to ${to}`);
   const hungry = leg.provisions > j.provisions;
@@ -110,11 +131,20 @@ export function travel(j: Journey, to: StopId, world?: World): Journey {
     offers: [],
     called: [],
     marketUsed: false,
+    askedHere: false,
     journal: [...j.journal, { day, kind: 'arrive', stop: to, hungry }],
+    milestone: undefined,
   };
-  if (!world || !hasActions(to)) return arrived;
-  const offers = drawOffers(arrived, world.encounters);
-  return { ...arrived, offers, drawn: [...arrived.drawn, ...offers] };
+  const drawn = world && hasActions(to) ? drawOffers(arrived, world.encounters) : [];
+  const final: Journey = drawn.length ? { ...arrived, offers: drawn, drawn: [...arrived.drawn, ...drawn] } : arrived;
+  // Remember this moment: after a death he comes back to exactly here.
+  return { ...final, milestone: { ...final } };
+}
+
+/** After a death: back to the moment he arrived at the last stop. Nothing earlier is lost. */
+export function returnToMilestone(j: Journey): Journey {
+  if (!j.milestone) throw new Error('There is no milestone to return to');
+  return { ...j.milestone, milestone: { ...j.milestone } };
 }
 
 // ---------- Drawing the people at a stop ----------
@@ -184,7 +214,7 @@ export function whyNot(j: Journey, choice: Choice): string | null {
   if (!isVisible(j, choice)) return 'Not open to you';
   if (choice.cost.bread > j.provisions) return `Needs ${choice.cost.bread} bread`;
   if (choice.cost.coin > j.coin) return `Needs ${choice.cost.coin} coin`;
-  if (choice.costFavour && !j.favours.includes(choice.costFavour)) return `Needs ${FAVOURS[choice.costFavour].name}`;
+  if (choice.costFavour && !j.favours.includes(choice.costFavour)) return `Needs ${favourInSentence(choice.costFavour)}`;
   return null;
 }
 
@@ -265,4 +295,152 @@ export function buyBread(j: Journey, world: World, loaves: number): Journey {
     marketUsed: true,
     journal: [...j.journal, { day: j.day, kind: 'buy', stop: j.stop, bread: loaves, coin }],
   };
+}
+
+// ---------- Asking about the road, and the crossings ----------
+
+/** Does he hold everything this way needs? (Coin counts as held when he has enough.) */
+export function holdsNeeds(j: Journey, way: Way): boolean {
+  return way.needs.every((n) => ('favour' in n ? j.favours.includes(n.favour) : j.coin >= n.coin));
+}
+
+export function carriedLetters(j: Journey): LetterId[] {
+  return LETTER_IDS.filter((l) => j.letters[l] === 'carried');
+}
+
+/**
+ * Does he see this way at the crossing? Ways for a man with nothing, and the deadly way, are always seen.
+ * Others are seen once he has heard of them by asking, or while he already holds what they need.
+ */
+export function isWayKnown(j: Journey, crossing: Crossing, way: Way): boolean {
+  if (!way.learn) return true;
+  return j.known[crossing.id].includes(way.group) || holdsNeeds(j, way);
+}
+
+/** Why he cannot take this way now, or null if he can. */
+export function wayBlocked(j: Journey, way: Way): string | null {
+  for (const n of way.needs) {
+    if ('favour' in n && !j.favours.includes(n.favour)) return `Needs ${favourInSentence(n.favour)}`;
+    if ('coin' in n && j.coin < n.coin) return `Needs ${n.coin} coin`;
+  }
+  if (way.price.letter && carriedLetters(j).length === 0) return 'You have no letters left to give';
+  return null;
+}
+
+/** One line at the crossing: a way, or a group of ways that are one way in the brief (the vouched traveller). */
+export interface WayOption {
+  group: string;
+  /** Every way in the group, in the order written. */
+  ways: Way[];
+  /** The way that will be used if he picks this line: the first he can take, if any. */
+  use?: Way;
+  /** Why none of them can be taken. */
+  blocked: string | null;
+}
+
+/** The ways through a crossing that he can see, with whether he can take each. */
+export function wayOptions(j: Journey, crossing: Crossing): WayOption[] {
+  const groups = [...new Set(crossing.ways.map((w) => w.group))];
+  const options: WayOption[] = [];
+  for (const group of groups) {
+    const ways = crossing.ways.filter((w) => w.group === group);
+    if (!ways.some((w) => isWayKnown(j, crossing, w))) continue;
+    const use = ways.find((w) => wayBlocked(j, w) === null);
+    const blocked = use
+      ? null
+      : ways.length > 1
+        ? `Needs ${ways.map((w) => w.needs.map((n) => ('favour' in n ? favourInSentence(n.favour) : `${n.coin} coin`)).join(' and ')).join(', or ')}`
+        : wayBlocked(j, ways[0]);
+    options.push({ group, ways, use, blocked });
+  }
+  return options;
+}
+
+/** The crossing he would ask about here, if any. */
+export function askingAbout(j: Journey): CrossingId | undefined {
+  return hasActions(j.stop) ? nextCrossing(j.stop) : undefined;
+}
+
+/** The next way he would hear of by asking: the first, in the order written, that he neither knows nor sees already. */
+export function nextToLearn(j: Journey, crossing: Crossing): string | undefined {
+  return crossing.ways.find((w) => w.learn && !isWayKnown(j, crossing, w))?.group;
+}
+
+/** Can he ask about the road here now? Once per stop, and only if there is something to hear. */
+export function canAsk(j: Journey, world: World): boolean {
+  const id = askingAbout(j);
+  if (!id || j.actionsLeft <= 0 || j.askedHere) return false;
+  const crossing = world.crossings[id];
+  return nextToLearn(j, crossing) !== undefined || (crossing.warning !== undefined && crossingOn(j.stop) === id);
+}
+
+export interface AskResult {
+  journey: Journey;
+  crossing: CrossingId;
+  /** The way he heard of, if any. */
+  group?: string;
+  /** He also hears the crossing's warning (asking at the stop just before it). */
+  warned: boolean;
+}
+
+/** Ask about the road. Reveals one way through the next crossing. This uses one of the stop's actions. */
+export function askAboutRoad(j: Journey, world: World): AskResult {
+  if (!canAsk(j, world)) throw new Error('Cannot ask about the road here now');
+  const id = askingAbout(j)!;
+  const crossing = world.crossings[id];
+  const group = nextToLearn(j, crossing);
+  const warned = crossing.warning !== undefined && crossingOn(j.stop) === id;
+  const journey: Journey = {
+    ...j,
+    actionsLeft: j.actionsLeft - 1,
+    askedHere: true,
+    known: group ? { ...j.known, [id]: [...j.known[id], group] } : j.known,
+    journal: [...j.journal, group ? { day: j.day, kind: 'ask', crossing: id, group } : { day: j.day, kind: 'ask', crossing: id }],
+  };
+  return { journey, crossing: id, group, warned };
+}
+
+/** Would taking this way kill him? */
+export function isDeadly(j: Journey, way: Way): boolean {
+  return way.deadlyUnless !== undefined && !j.favours.includes(way.deadlyUnless);
+}
+
+/**
+ * Go through a crossing by one way, then walk on to the next stop.
+ * What the way needs is spent (but the Old Warrant is only shown, never spent, except at the Marne).
+ * A price larger than he holds takes what he has, and he still passes.
+ */
+export function crossBy(j: Journey, world: World, to: StopId, wayLabel: string, letter?: LetterId): Journey {
+  if (!findLeg(j.stop, to)) throw new Error(`No road from ${j.stop} to ${to}`);
+  const id = crossingOn(j.stop);
+  if (!id) throw new Error(`No crossing on the road out of ${j.stop}`);
+  const way = world.crossings[id].ways.find((w) => w.label === wayLabel);
+  if (!way) throw new Error(`No way "${wayLabel}" through ${id}`);
+  const blocked = wayBlocked(j, way);
+  if (blocked) throw new Error(`Cannot take "${wayLabel}": ${blocked}`);
+  if (way.price.letter !== (letter !== undefined)) throw new Error(way.price.letter ? 'Choose a letter to give up' : 'This way takes no letter');
+  if (letter && j.letters[letter] !== 'carried') throw new Error(`He no longer carries ${letter}`);
+
+  if (isDeadly(j, way)) {
+    // Hanged at the bridge. The warrant goes with him.
+    return { ...j, dead: true, favours: j.favours.filter((f) => f !== 'warrant') };
+  }
+
+  let favours = j.favours;
+  let coin = j.coin;
+  for (const n of way.needs) {
+    if ('coin' in n) coin -= n.coin;
+    else if (n.favour !== 'warrant' || way.deadlyUnless) favours = favours.filter((f) => f !== n.favour);
+  }
+  const day = j.day + way.price.days;
+  const crossed: Journey = {
+    ...j,
+    day: day - way.price.saved,
+    provisions: Math.max(0, j.provisions - way.price.bread),
+    coin: Math.max(0, coin - way.price.coin),
+    favours,
+    letters: letter ? { ...j.letters, [letter]: id } : j.letters,
+    journal: [...j.journal, letter ? { day, kind: 'cross', crossing: id, way: way.label, letter } : { day, kind: 'cross', crossing: id, way: way.label }],
+  };
+  return travel(crossed, to, world);
 }
