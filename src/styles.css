@@ -1128,3 +1128,28 @@ h2 {
   margin: 0 0 0.85rem;
   line-height: 1.5;
 }
+
+/* "How do you carry this?": the three bearings side by side. */
+.bearings {
+  display: flex;
+  gap: 8px;
+}
+
+.bearings .btn {
+  flex: 1;
+  padding-left: 4px;
+  padding-right: 4px;
+  justify-content: center;
+  text-align: center;
+}
+
+/* The ending's last line stands apart. */
+.reading.ending .last-line {
+  margin-top: 1.6em;
+  text-align: center;
+  font-style: italic;
+}
+
+.reading.ending .ornament {
+  text-align: center;
+}

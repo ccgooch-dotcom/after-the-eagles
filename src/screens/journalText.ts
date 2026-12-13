@@ -1,5 +1,6 @@
 // Turns the journal's plain facts into words, using the story files.
 import { LETTER_TEXT, content, encounterById } from '../content/content';
+import { BEARINGS } from '../game/encounters';
 import type { CrossingId } from '../game/road';
 import { favourInSentence } from '../game/favours';
 import type { JournalEntry } from '../game/rules';
@@ -7,8 +8,18 @@ import type { JournalEntry } from '../game/rules';
 export function journalText(e: JournalEntry): string {
   const m = content.messages;
   switch (e.kind) {
-    case 'arrive':
-      return (e.hungry ? m.journalArriveHungry : m.journalArrive).replace('{place}', content.stops[e.stop].latin);
+    case 'arrive': {
+      // Once he has a bearing, his arrivals are coloured by it.
+      const as = e.bearing && BEARINGS.includes(e.bearing) ? m.journalArriveAs[e.bearing] : undefined;
+      const line = as ? (e.hungry ? as.hungry : as.arrive) : e.hungry ? m.journalArriveHungry : m.journalArrive;
+      return line.replace('{place}', content.stops[e.stop].latin);
+    }
+    case 'memory':
+      return content.memories.find((x) => x.id === e.memory)?.closings[e.bearing]?.journal ?? '';
+    case 'deliver':
+      return content.letterStories[e.letter].choices.find((c) => c.label === e.choice)?.journal ?? '';
+    case 'unsent':
+      return content.ending.ownChoices.find((c) => c.label === e.choice)?.journal ?? '';
     case 'buy':
       return m.journalBuy.replace('{bread}', String(e.bread)).replace('{coin}', String(e.coin));
     case 'choice':

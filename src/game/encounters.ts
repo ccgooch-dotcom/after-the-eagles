@@ -23,6 +23,10 @@ export interface Choice {
   requires: FavourId[];
   /** Appears only when this is his bearing. Bearing comes with the memories (Milestone 4); until then, never. */
   requiresBearing?: Bearing;
+  /** Appears only once he knows this (see story.ts). */
+  requiresKnowledge?: string;
+  /** Something he comes to know by taking this choice. */
+  setsKnowledge?: string;
   journal: string;
   outcome: string[];
 }

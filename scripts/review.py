@@ -15,7 +15,7 @@ def parse(path):
             m = re.match(r'^([^:]+):\s*(.*)$', l)
             if m: fields[m.group(1)] = m.group(2)
         else:
-            m = re.match(r'^(Cost|Gain|Requires bearing|Requires|Journal|Called|Needs|Price|Group|Deadly|Reveals):\s*(.*)$', l)
+            m = re.match(r'^(Cost|Gain|Requires bearing|Requires knowledge|Requires|Sets knowledge|Journal|Ending|Called|Needs|Price|Group|Deadly|Reveals):\s*(.*)$', l)
             if m and not cur['text']: cur['fields'][m.group(1)] = m.group(2)
             else: cur['text'].append(l)
     for s in sections:
@@ -41,17 +41,63 @@ for fid in ['almoner', 'cotta', 'florentius', 'culvert', 'ursus', 'hearth', 'vit
     out += [f'**{title}**', '']
     for s in secs:
         if s['name'].startswith('Choice: '):
-            extra = ' *(appears once bearing exists, in Milestone 4)*' if 'Requires bearing' in s['fields'] else ''
+            fx = s['fields']
+            extra = f' *(appears only when his bearing is {fx["Requires bearing"]})*' if 'Requires bearing' in fx else ''
+            if 'Sets knowledge' in fx: extra += f' *(he learns: {fx["Sets knowledge"]})*'
             out += [f'- [{s["name"][8:]}]{extra}: "{s["fields"].get("Journal","")}"']
     out += ['']
 title, f, secs = parse(os.path.join(C, 'crossings', 'marne.md'))
 out += [f'**{title}**', '']
 for s in secs:
     if s['name'].startswith('Way: '): out += [f'- [{s["name"][5:]}]: "{s["fields"].get("Journal","")}"']
+out += ['', '**The memories in your script**', '', 'Each way of carrying a memory adds a line to the journal:', '']
+for mid in ['station', 'huns-chalons', 'huns-villa']:
+    title, f, secs = parse(os.path.join(C, 'memories', mid + '.md'))
+    for sec in secs:
+        if sec['name'].startswith('With '): out += [f'- {title} ({f["Where"]}), [{sec["name"]}]: "{sec["fields"].get("Journal","")}"']
 out += ['', 'The question before the deadly choice is yours. Its two buttons are mine: **[I am certain]** and **[Think again]**.', '']
 
+# ---- Milestone 4: memories, letters and the ending ----
+out += ['## Part 2: Memories at Troyes and Auxerre (Milestone 4)', '',
+        'Your script has memories for Reims, Châlons and the Villa. These two are drafts in the same shape: two pages, then "How do you carry this?", then a closing passage for each answer.', '']
+for mid in ['flavia', 'news']:
+    title, f, secs = parse(os.path.join(C, 'memories', mid + '.md'))
+    out += [f'### {title} ({f["Where"]})', '']
+    for sec in secs:
+        if sec['name'].startswith('Page'):
+            out += [f'**{sec["name"]}.**', ''] + [p for para in sec['paras'] for p in (para, '')]
+        else:
+            out += [f'**[{sec["name"]}]**  ', f'*Journal:* "{sec["fields"].get("Journal","")}"', ''] + quote(sec['paras'])
+
+out += ['## Part 3: Delivering the letters (Milestone 4)', '',
+        'Each journey secretly picks one of two fates for each letter, so the same letter can be a different problem next time. "Ending" is the letter\'s line on the last pages. Choices marked with knowledge appear only once he knows that thing.', '']
+for lid in ['summons', 'mother', 'will']:
+    title, f, secs = parse(os.path.join(C, 'letters', lid + '.md'))
+    out += [f'### {title}', '', f'*Delivered at:* {f["Where"]} · *To:* {f["Addressee"]} · *Fates:* {f["Fates"]}', '']
+    for sec in secs:
+        name = sec['name']
+        if name.startswith('Scene: '):
+            out += [f'**If the fate is "{name[7:]}".**', ''] + [p for para in sec['paras'] for p in (para, '')]
+        elif name.startswith('Choice: '):
+            fx = sec['fields']
+            out += [f'**[{name[8:].split(": ", 1)[1]}]**  ']
+            meta = [f'{k}: {fx[k]}' for k in ('Requires knowledge', 'Cost', 'Gain') if k in fx]
+            if meta: out += ['*' + ' · '.join(meta) + '*  ']
+            out += [f'*Journal:* "{fx.get("Journal","")}"  ', f'*Ending:* "{fx.get("Ending","")}"', ''] + quote(sec['paras'])
+        else:
+            out += [f'**{name}.** ' + ' '.join(sec['paras']), '']
+
+title, f, secs = parse(os.path.join(C, 'ending.md'))
+out += ['## Part 4: The end of the road (Milestone 4)', '',
+        'At Autun: the will (if he still has it), then his own letter, then three pages. Page 1 is the opening for his bearing and the line for how many days it took. Page 2 is one line for each letter. Page 3 is "Afterwards", for what he did with his own letter and his bearing, then the last line. His bearing is the way he carried most of the memories (a tie goes to the most recent). {days} is filled in.', '']
+for sec in secs:
+    if sec['name'].startswith('Choice: '):
+        out += [f'**[{sec["name"][8:]}]**  ', f'*Journal:* "{sec["fields"].get("Journal","")}"', ''] + quote(sec['paras'])
+    else:
+        out += [f'**{sec["name"]}.**', ''] + [p for para in sec['paras'] for p in (para, '')]
+
 # ---- Part 2: the Burgundian march ----
-out += ['## Part 2: The Burgundian march (Milestone 3)', '',
+out += ['## Part 5: The Burgundian march (Milestone 3)', '',
         '"Needs" is what he must hold. When a way needs two things, each gets its own paragraph, played one tap at a time, then the last paragraph says what happens. "Price" is shown on the button.', '']
 title, f, secs = parse(os.path.join(C, 'crossings', 'march.md'))
 for s in secs:
@@ -65,8 +111,8 @@ for s in secs:
         out += [f'**{s["name"]}.**', ''] + [p for para in s['paras'] for p in (para, '')]
 
 # ---- Part 3: stops not yet in the script ----
-out += ['## Part 3: Troyes, Auxerre and Autun', '',
-        '"Asking about the road" names the way through it tells of. "At the market" is shown on the market page.', '']
+out += ['## Part 6: Troyes, Auxerre and Autun', '',
+        '"Asking about the road" names the way through it tells of. "At the market" is shown on the market page. Autun is now told in two pages, like the stops in your script.', '']
 for sid in ['troyes', 'auxerre', 'autun']:
     title, f, secs = parse(os.path.join(C, 'stops', sid + '.md'))
     price = f.get('Bread price')
@@ -78,7 +124,7 @@ for sid in ['troyes', 'auxerre', 'autun']:
             out += [f'**{s["name"]}.** ' + s['paras'][0], ''] + [p for para in s['paras'][1:] for p in (para, '')]
 
 # ---- Part 4: people not yet in the script ----
-out += ['## Part 4: People at Troyes and Auxerre (Milestone 2)', '',
+out += ['## Part 7: People at Troyes and Auxerre (Milestone 2)', '',
         '"Costs" is shown on the button before the choice is taken. "Gains" is not shown, so it comes as a surprise.', '']
 for i, eid in enumerate(['veteran', 'deserter', 'emperor', 'steward'], 1):
     title, f, secs = parse(os.path.join(C, 'encounters', eid + '.md'))
@@ -97,16 +143,16 @@ for i, eid in enumerate(['veteran', 'deserter', 'emperor', 'steward'], 1):
             out += [f'*Journal:* "{fx.get("Journal","")}"', ''] + quote(s['paras'])
 
 title, f, secs = parse(os.path.join(C, 'favours.md'))
-out += ['## Part 5: Favours (shown in the satchel)', '']
+out += ['## Part 8: Favours (shown in the satchel)', '']
 for s in secs: out += [f'**{s["name"]}.** ' + ' '.join(s['paras']), '']
 title, f, secs = parse(os.path.join(C, 'letters.md'))
-out += ['## Part 6: Letters (shown in the satchel)', '']
+out += ['## Part 9: Letters (shown in the satchel)', '']
 for s in secs: out += [f'**{s["name"]}** (called "{s["fields"].get("Called", "")}" in a sentence). ' + ' '.join(s['paras']), '']
 title, f, secs = parse(os.path.join(C, 'legs.md'))
-out += ['## Part 7: Rumours of the road (shown with each leg)', '']
+out += ['## Part 10: Rumours of the road (shown with each leg)', '']
 for s in secs: out += [f'**{s["name"]}.** ' + ' '.join(s['paras']), '']
 title, f, secs = parse(os.path.join(C, 'messages.md'))
-out += ['## Part 8: Other passages', '', 'Words in {curly brackets} are filled in by the game.', '']
+out += ['## Part 11: Other passages', '', 'Words in {curly brackets} are filled in by the game.', '']
 for s in secs: out += [f'**{s["name"]}.** ' + ' '.join(s['paras']), '']
 
 open(os.path.join(root, 'docs', 'REVIEW.md'), 'w', encoding='utf8').write('\n'.join(out).rstrip() + '\n')

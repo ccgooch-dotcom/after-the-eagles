@@ -72,7 +72,7 @@ describe('approved text', () => {
     for (const f of files) {
       const text = readFileSync(new URL(f, dir), 'utf8');
       if (!/^Status: Approved/m.test(text)) continue;
-      const doc = parseDoc(f, text, ['Cost', 'Gain', 'Requires', 'Requires bearing', 'Journal', 'Reveals', 'Needs', 'Price', 'Group', 'Deadly']);
+      const doc = parseDoc(f, text, ['Cost', 'Gain', 'Requires', 'Requires bearing', 'Requires knowledge', 'Sets knowledge', 'Journal', 'Reveals', 'Needs', 'Price', 'Group', 'Deadly']);
       for (const [name, paras] of Object.entries(doc.sections)) {
         for (const p of paras) {
           expect(story.includes(p), `${f}, "## ${name}": "${p.slice(0, 60)}…"`).toBe(true);

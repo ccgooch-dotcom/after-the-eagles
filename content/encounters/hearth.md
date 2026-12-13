@@ -16,6 +16,7 @@ Barley, pork fat, a wild onion. It is good. She wraps what is left in a cloth an
 
 ## Choice: Ask how they came by the house
 Gain: 1 bread
+Sets knowledge: the old master left of his own accord
 Journal: Asked the family at the Villa how they came by the house. It was empty, they said.
 
 The eldest boy has some Latin. "Empty," he says. "The old man went to the city with a cart. The king's man said: here, live." He frowns, wanting to be exact. "We put no one out." You believe him. That makes it harder.
