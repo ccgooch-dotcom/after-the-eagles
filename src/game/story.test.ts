@@ -1,16 +1,24 @@
 // Milestone 4: memories and bearing, the letters' fates and deliveries, the unsent letter, and the ending.
 import { describe, expect, it } from 'vitest';
 import { content, world } from '../content/content';
-import { journalText } from '../screens/journalText';
+import { journalPlaces, journalText } from '../screens/journalText';
 import { LETTER_IDS, type LetterId } from './crossings';
 import { BEARINGS, type Bearing } from './encounters';
 import { assembleEnding, letterLine } from './ending';
+import { passage } from './conditions';
+import type { FavourId } from './favours';
 import { END, type StopId } from './road';
 import {
   canDeliver,
   carryMemory,
   chooseFates,
   chooseOwnLetter,
+  crossBy,
+  findPacket,
+  guideTurnsBack,
+  hasFoundPacket,
+  letterEnd,
+  ownLetterChoices,
   dayBand,
   deliver,
   deliveryChoices,
@@ -64,7 +72,7 @@ describe('letters have fates', () => {
       const story = world.letterStories[l];
       const [a, b] = [0, 1].map((f) => deliveryChoices({ ...newJourney(1), fates: { ...newJourney(1).fates, [l]: f } }, world, l));
       expect(a.map((c) => c.label)).not.toEqual(b.map((c) => c.label));
-      expect(story.scenes[story.fates[0]]).not.toEqual(story.scenes[story.fates[1]]);
+      expect(story.pages[story.fates[0]]).not.toEqual(story.pages[story.fates[1]]);
     }
   });
 });
@@ -172,31 +180,52 @@ describe('deliveries', () => {
         const j = { ...base, knowledge: ['saw who lives on the estate', 'the old master left of his own accord'] };
         for (const c of deliveryChoices(j, world, l)) {
           const after = deliver(j, world, l, c.label);
-          expect(letterLine(world.letterStories[l], after)).toBe(c.ending);
+          expect(letterEnd(after, world, l)).toBe(c.status);
+          expect(letterLine(content.ending, world, after, l)).toBe(content.ending.letters[l][c.status]);
         }
       }
     }
   });
 
-  it('at Autun: the will first, then his own letter, then the ending; delivering there takes no action', () => {
+  it('at Autun: the will, the emptied satchel, his own letter, then the last pages; delivering there takes no action', () => {
     let j = arrivedAt('autun');
     expect(j.finished).toBe(true);
     expect(nextAtEnd(j, world)).toEqual({ step: 'deliver', letter: 'will' });
+    expect(() => chooseOwnLetter(j, world, 'Burn it')).toThrow();
     j = deliver(j, world, 'will', deliveryChoices(j, world, 'will').find((c) => !c.requiresKnowledge)!.label);
+    expect(j.actionsLeft).toBe(0);
+    expect(nextAtEnd(j, world)).toEqual({ step: 'satchel' });
+    j = findPacket(j);
+    expect(hasFoundPacket(j)).toBe(true);
+    expect(journalText(j.journal[j.journal.length - 1])).toBe(content.messages.journalFound);
     expect(nextAtEnd(j, world)).toEqual({ step: 'own letter' });
-    j = chooseOwnLetter(j, world, world.ownLetterChoices[2]);
+    j = chooseOwnLetter(j, world, 'Burn it');
     expect(nextAtEnd(j, world)).toEqual({ step: 'ending' });
-    expect(() => chooseOwnLetter(j, world, world.ownLetterChoices[0])).toThrow();
+    expect(() => chooseOwnLetter(j, world, 'Keep it, and carry it south')).toThrow();
   });
 
-  it('if the will was lost on the road, Autun goes straight to his own letter', () => {
+  it('if the will was lost on the road, Autun goes straight to the emptied satchel', () => {
     const j = arrivedAt('autun', { letters: { summons: 'carried', mother: 'carried', will: 'march' } });
-    expect(nextAtEnd(j, world)).toEqual({ step: 'own letter' });
+    expect(nextAtEnd(j, world)).toEqual({ step: 'satchel' });
+    expect(world.letterStories.will.ifLost?.length).toBeGreaterThan(0);
+  });
+
+  it('adding a line to his own letter needs news of his son, from Gaudentius at Troyes', () => {
+    const j = findPacket(arrivedAt('autun', { letters: { summons: 'carried', mother: 'carried', will: 'march' } }));
+    expect(ownLetterChoices(j, world)).not.toContain('Add a line, and send it');
+    expect(() => chooseOwnLetter(j, world, 'Add a line, and send it')).toThrow();
+    const told = { ...j, knowledge: ['has news of his son'] };
+    expect(ownLetterChoices(told, world)).toContain('Add a line, and send it');
+    expect(passage(j, content.ending.ownLetter).join(' ')).not.toContain('Gaudentius said');
+    expect(passage(told, content.ending.ownLetter).join(' ')).toContain('Gaudentius said');
+    const gaudentius = content.encounters.find((e) => e.id === 'gaudentius')!;
+    const ask = gaudentius.choices.findIndex((c) => c.label === 'Ask after Severus');
+    expect(takeChoice({ ...arrivedAt('troyes'), offers: ['gaudentius'] }, gaudentius, ask).journey.knowledge).toContain('has news of his son');
   });
 });
 
-describe('the ending', () => {
-  /** Every way a letter's story can end: each choice in each fate, lost at either crossing, or never delivered. */
+describe('the last pages', () => {
+  /** Every way a letter's story can end: each choice in each fate, lost at the Marne, left in bond, or never delivered. */
   function outcomes(l: LetterId): { state: LetterState; fate: 0 | 1; label?: string }[] {
     const story = world.letterStories[l];
     const list: { state: LetterState; fate: 0 | 1; label?: string }[] = [];
@@ -210,36 +239,42 @@ describe('the ending', () => {
 
   const DAYS = [15, 20, 26];
 
-  it('every combination of letter outcomes, bearing, days and his own letter gives a complete ending', () => {
+  it('every combination of letter outcomes, bearing, days, his own letter and the warrant gives complete last pages', () => {
     let count = 0;
-    const base = arrivedAt('autun');
+    const base = findPacket(arrivedAt('autun', { letters: { summons: 'carried', mother: 'carried', will: 'march' } }));
+    const own = world.ownLetterChoices.map((c) => c.label);
     for (const s of outcomes('summons'))
       for (const m of outcomes('mother'))
         for (const w of outcomes('will'))
           for (const bearing of BEARINGS)
             for (const days of DAYS)
-              for (const unsent of world.ownLetterChoices) {
-                const j: Journey = {
-                  ...withBearing(base, bearing),
-                  day: days + 1,
-                  letters: { summons: s.state, mother: m.state, will: w.state },
-                  fates: { summons: s.fate, mother: m.fate, will: w.fate },
-                  outcomes: { ...(s.label ? { summons: s.label } : {}), ...(m.label ? { mother: m.label } : {}), ...(w.label ? { will: w.label } : {}) },
-                  unsent,
-                };
-                const pages = assembleEnding(content.ending, content.letterStories, j);
-                expect(pages).toHaveLength(3);
-                expect(pages[1]).toHaveLength(3);
-                for (const page of pages) {
-                  expect(page.length).toBeGreaterThan(0);
-                  for (const p of page) {
-                    if (!p.trim() || p.includes('{') || p.includes('}')) {
-                      throw new Error(`Missing text: ${JSON.stringify({ s, m, w, bearing, days, unsent, p })}`);
+              for (const unsent of own)
+                for (const favours of [['warrant'], []] as FavourId[][]) {
+                  const j: Journey = {
+                    ...withBearing(base, bearing),
+                    day: days + 1,
+                    favours,
+                    knowledge: ['has news of his son'],
+                    letters: { summons: s.state, mother: m.state, will: w.state },
+                    fates: { summons: s.fate, mother: m.fate, will: w.fate },
+                    outcomes: { ...(s.label ? { summons: s.label } : {}), ...(m.label ? { mother: m.label } : {}), ...(w.label ? { will: w.label } : {}) },
+                    unsent,
+                  };
+                  const pages = assembleEnding(content.ending, world, j);
+                  expect(pages).toHaveLength(4);
+                  expect(pages[1]).toHaveLength(3);
+                  for (const page of pages) {
+                    expect(page.length).toBeGreaterThan(0);
+                    for (const p of page) {
+                      if (!p.trim() || /[{}]|\[if /.test(p)) {
+                        throw new Error(`Missing text: ${JSON.stringify({ s, m, w, bearing, days, unsent, favours, p })}`);
+                      }
                     }
                   }
+                  // The road to Rome reads one way with the warrant and another without.
+                  expect(pages[3]).toHaveLength(5);
+                  count++;
                 }
-                count++;
-              }
     expect(count).toBeGreaterThan(10000);
   });
 
@@ -249,19 +284,87 @@ describe('the ending', () => {
     expect([17, 18, 22, 23].map((d) => dayBand({ ...j, day: d + 1 }))).toEqual([0, 1, 1, 2]);
   });
 
-  it('reads differently for different bearings, and mentions what became of each letter', () => {
-    const j = { ...arrivedAt('autun'), unsent: world.ownLetterChoices[0] };
-    const endings = BEARINGS.map((b) => assembleEnding(content.ending, content.letterStories, withBearing(j, b)));
-    expect(new Set(endings.map((e) => e[0].join(' '))).size).toBe(3);
+  it('reads differently for different bearings, and says what became of each letter', () => {
+    const j = { ...findPacket(arrivedAt('autun', { letters: { summons: 'carried', mother: 'marne', will: 'march' } })), unsent: 'Burn it' };
+    const endings = BEARINGS.map((b) => assembleEnding(content.ending, world, withBearing(j, b)));
     expect(new Set(endings.map((e) => e[2].join(' '))).size).toBe(3);
-    // Still carrying the summons and the mother's letter: they were never delivered.
-    expect(endings[0][1][0]).toBe(world.letterStories.summons.endings.undelivered);
-    expect(endings[0][1][1]).toBe(world.letterStories.mother.endings.undelivered);
+    // The summons was never delivered: it is withheld. The mother's letter was lost at the Marne; the will left in bond.
+    expect(endings[0][1]).toEqual([
+      content.ending.letters.summons.withheld,
+      content.ending.letters.mother['lost at the Marne'],
+      content.ending.letters.will['left in bond'],
+    ]);
   });
 
   it('a journey with no memories met still ends, in grief', () => {
-    const j = { ...arrivedAt('autun'), unsent: world.ownLetterChoices[1] };
-    expect(assembleEnding(content.ending, content.letterStories, j)[0][0]).toBe(content.ending.opening.grief[0]);
+    const j = { ...arrivedAt('autun'), unsent: 'Burn it' };
+    expect(assembleEnding(content.ending, world, j)[2]).toEqual(content.ending.carries.grief);
+  });
+});
+
+describe('the script’s other rules', () => {
+  it('the memory at Troyes comes after the arrival pages; the others before', () => {
+    expect(content.memories.filter((m) => m.afterArrival).map((m) => m.where)).toEqual(['troyes']);
+  });
+
+  it('Cotta guides only at the Marne: if he was not needed there, he turns back', () => {
+    const cotta = content.encounters.find((e) => e.id === 'cotta')!;
+    const reims = { ...arrivedAt('reims'), offers: ['almoner', 'cotta', 'florentius'], coin: 6 };
+    const hired = takeChoice(reims, cotta, cotta.choices.findIndex((c) => c.label === 'Hire him')).journey;
+    expect(hired.guide).toBe('Cotta');
+    expect(hired.favours).toContain('guide');
+    const marne = world.crossings.marne;
+    const toll = marne.ways.find((w) => w.label === 'Pay the toll')!;
+    expect(guideTurnsBack(hired, 'marne', toll)).toBe(true);
+    const after = crossBy(hired, world, 'chalons', 'Pay the toll');
+    expect(after.favours).not.toContain('guide');
+    expect(after.journal.some((e) => e.kind === 'parting')).toBe(true);
+    expect(marne.parting?.length).toBe(1);
+    // Taking his ford spends the guide as usual, with no parting.
+    const ford = crossBy(hired, world, 'chalons', "Take Cotta's ford");
+    expect(ford.favours).not.toContain('guide');
+    expect(ford.journal.some((e) => e.kind === 'parting')).toBe(false);
+  });
+
+  it("the drovers' path ends with the guide who took him: Maro or Silvanus", () => {
+    const way = world.crossings.march.ways.find((w) => w.label === "Go round by the drovers' path")!;
+    const at = arrivedAt('auxerre', { favours: ['warrant', 'guide'] });
+    const maro = passage({ ...at, guide: 'Maro' }, way.result).join(' ');
+    const silvanus = passage({ ...at, guide: 'Silvanus' }, way.result).join(' ');
+    expect(maro).toContain('Maro points');
+    expect(maro).not.toContain('Silvanus points');
+    expect(silvanus).toContain('Silvanus points');
+    const vitalis = content.encounters.find((e) => e.id === 'vitalis')!;
+    const villa = { ...arrivedAt('villa'), offers: ['vitalis'] };
+    expect(takeChoice(villa, vitalis, 0).journey.guide).toBe('Maro');
+  });
+
+  it("Silvanus's daughter hears an answer in his bearing, or in grief before he has one", () => {
+    const silvanus = content.encounters.find((e) => e.id === 'silvanus')!;
+    const answer = silvanus.choices.find((c) => c.label === 'Answer her')!;
+    const read = (j: Journey) => passage(j, answer.outcome);
+    const none = read(newJourney(1));
+    expect(none).toHaveLength(2);
+    expect(none[0]).toContain('watching over all of us');
+    expect(read(withBearing(newJourney(1), 'pride'))[0]).toContain('one sea to the other');
+    expect(read(withBearing(newJourney(1), 'shame'))[0]).toContain('easier than asking why');
+  });
+
+  it('a Debt Owed comes only from Sabinus at Châlons', () => {
+    const debts = content.encounters.filter((e) => e.choices.some((c) => c.gain.favour === 'debt'));
+    expect(debts.map((e) => e.id)).toEqual(['culvert']);
+  });
+
+  it('the journal is a register: each line with the day and the place', () => {
+    let j = newJourney(5);
+    expect(journalText(j.journal[0])).toBe(content.messages.journalStart);
+    j = travel({ ...j, provisions: 6 }, 'reims', world);
+    j = crossBy(j, world, 'chalons', 'Turn back and go the long way round');
+    expect(journalPlaces(j.journal)).toEqual(['Soissons', 'Reims', 'The Marne', 'Châlons']);
+  });
+
+  it('the packet for Rome is in the satchel once found', () => {
+    expect(content.letters[4].title).toBe('To the Senate, at Rome');
   });
 });
 

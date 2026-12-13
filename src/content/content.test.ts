@@ -1,3 +1,4 @@
+import { splitCondition } from '../game/conditions';
 import { describe, expect, it } from 'vitest';
 import { LEGS, STOP_ORDER } from '../game/road';
 import { buildContent, content } from './content';
@@ -61,20 +62,22 @@ describe('the introduction', () => {
 });
 
 describe('approved text', () => {
-  it('every paragraph of an approved file appears word for word in docs/STORY.md', async () => {
+  it('every paragraph of an approved file, or one copied from the script for review, appears word for word in docs/STORY.md', async () => {
     const { readFileSync, readdirSync } = await import('node:fs');
     const story = readFileSync(new URL('../../docs/STORY.md', import.meta.url), 'utf8');
     const dir = new URL('../../content/', import.meta.url);
-    const files = ['stops', 'encounters', 'crossings'].flatMap((d) =>
-      readdirSync(new URL(`${d}/`, dir)).map((f) => `${d}/${f}`),
-    );
+    const files = [
+      ...['stops', 'encounters', 'crossings', 'memories', 'letters'].flatMap((d) => readdirSync(new URL(`${d}/`, dir)).map((f) => `${d}/${f}`)),
+      'ending.md',
+      'legs.md',
+    ];
     let checked = 0;
     for (const f of files) {
       const text = readFileSync(new URL(f, dir), 'utf8');
-      if (!/^Status: Approved/m.test(text)) continue;
-      const doc = parseDoc(f, text, ['Cost', 'Gain', 'Requires', 'Requires bearing', 'Requires knowledge', 'Sets knowledge', 'Journal', 'Reveals', 'Needs', 'Price', 'Group', 'Deadly']);
+      if (!/^Status: Approved/m.test(text) && !/^Source: docs\/STORY\.md/m.test(text)) continue;
+      const doc = parseDoc(f, text, ['Cost', 'Gain', 'Requires', 'Requires bearing', 'Requires knowledge', 'Sets knowledge', 'Journal', 'Reveals', 'Needs', 'Price', 'Group', 'Deadly', 'Letter']);
       for (const [name, paras] of Object.entries(doc.sections)) {
-        for (const p of paras) {
+        for (const p of paras.map((x) => splitCondition(x).text)) {
           expect(story.includes(p), `${f}, "## ${name}": "${p.slice(0, 60)}…"`).toBe(true);
           checked++;
         }
@@ -82,6 +85,6 @@ describe('approved text', () => {
       // the person's hint, as shown in the list
       if (doc.fields['Hint']) expect(story).toContain(`Hint shown in the list: ${doc.fields['Hint']}`);
     }
-    expect(checked).toBeGreaterThan(80);
+    expect(checked).toBeGreaterThan(300);
   });
 });

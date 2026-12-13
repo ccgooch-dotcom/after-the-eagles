@@ -1,9 +1,10 @@
 import { useEffect, useRef } from 'preact/hooks';
 import type { Journey } from '../game/rules';
-import { journalText } from './journalText';
+import { journalPlaces, journalText } from './journalText';
 
 export function Journal({ journey, onBack }: { journey: Journey; onBack: () => void }) {
   const end = useRef<HTMLDivElement>(null);
+  const places = journalPlaces(journey.journal);
   // Open at the newest entry, which is last.
   useEffect(() => end.current?.scrollIntoView({ block: 'end' }), []);
 
@@ -18,12 +19,19 @@ export function Journal({ journey, onBack }: { journey: Journey; onBack: () => v
           <p class="center small">Nothing written yet.</p>
         ) : (
           <ol class="entries">
-            {journey.journal.filter((e) => journalText(e)).map((e) => (
-              <li>
-                <span class="entry-day">Day {e.day}</span>
-                <span class="entry-text">{journalText(e)}</span>
-              </li>
-            ))}
+            {journey.journal.map((e, i) => {
+              const text = journalText(e);
+              if (!text) return null;
+              // A courier's register: the day and the place, then one plain line.
+              return (
+                <li>
+                  <span class="entry-day">
+                    Day {e.day}. {places[i]}.
+                  </span>{' '}
+                  <span class="entry-text">{text}</span>
+                </li>
+              );
+            })}
           </ol>
         )}
         <div ref={end} />

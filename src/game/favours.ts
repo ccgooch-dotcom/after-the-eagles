@@ -15,7 +15,7 @@ export interface Favour {
 export const FAVOURS: Record<FavourId, Favour> = {
   warrant: { id: 'warrant', name: 'The Old Warrant', from: [] },
   seal: { id: 'seal', name: "The Bishop's Seal", from: ['reims'] },
-  debt: { id: 'debt', name: 'A Debt Owed', from: ['chalons', 'troyes'] },
+  debt: { id: 'debt', name: 'A Debt Owed', from: ['chalons'] },
   guide: { id: 'guide', name: 'A Guide', from: ['reims', 'villa', 'auxerre'] },
   soldier: { id: 'soldier', name: "A Soldier's Word", from: ['troyes'] },
   token: { id: 'token', name: 'The Burgundian Token', from: ['auxerre'] },

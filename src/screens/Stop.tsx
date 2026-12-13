@@ -22,9 +22,9 @@ export function Stop({ journey, page = 0, onPage, onLookAround, onMap, onTitle, 
   const paged = text.pages.length > 0;
   const p = Math.min(Math.max(page, 0), Math.max(text.pages.length - 1, 0));
   const current = text.pages[p];
-  // A page may read differently once a letter is gone.
+  // A page may read differently if a letter was lost at the bridge.
   const paragraphs = current
-    ? current.ifLost && journey.letters[current.ifLost.letter] !== 'carried'
+    ? current.ifLost && journey.letters[current.ifLost.letter] === 'marne'
       ? current.ifLost.paragraphs
       : current.paragraphs
     : [];

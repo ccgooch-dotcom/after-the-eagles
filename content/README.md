@@ -7,12 +7,14 @@ All the story text in the game lives in this folder, as plain text. You can read
 - `legs.md`: the one line of rumour shown for each leg of the road.
 - `encounters/`: one file per person on the road. See below.
 - `favours.md` and `letters.md`: the descriptions shown in the satchel.
-- `memories/`: one file per memory, met on arriving at its stop, before the arrival pages. See below.
+- `memories/`: one file per memory, met on arriving at its stop, before the arrival pages (or after them, at Troyes). See below.
 - `letters/`: one file per letter you carry for others: delivering it, and its line in the ending. See below.
-- `ending.md`: your own letter at Autun, and the pieces the last pages are put together from. See below.
+- `ending.md`: the emptied satchel and your own letter at Autun, and the pieces the last pages are put together from. See below.
 - `messages.md`: short passages used in several places, such as arriving hungry, and the wording of automatic journal lines.
 
-A file marked `Status: Draft` has not yet been approved. Approved text is copied word for word from `docs/STORY.md`. Everything not yet approved is gathered for reading in `docs/REVIEW.md`.
+A file marked `Status: Draft` has not yet been approved. Approved text is copied word for word from `docs/STORY.md`. A draft with the line `Source: docs/STORY.md` is also copied word for word from the script, and only waits for your read-through. My own drafts (journal lines, satchel descriptions, button labels) are gathered for reading in `docs/REVIEW.md`.
+
+Each stop has three people. Reims offers all three; elsewhere each journey offers two of the three.
 
 How the files are laid out:
 
@@ -74,11 +76,24 @@ A stop is told either in arrival pages (`## Page 1`, `## Page 2`, one screen eac
 Every stop with actions has `## Asking about the road`. Its first line, `Reveals: ...`, names the way through the next crossing that it tells of. `## At the market` is shown on the market page (or, where there is no market, under the stop's actions).
 
 
+## Lines shown only sometimes
+
+A paragraph that starts with a condition in square brackets is shown only when it holds:
+
+```
+[if his bearing is grief] This paragraph is shown only when his bearing is grief.
+[if he knows: has news of his son] Shown only once he knows this.
+[if he does not know: saw who lives on the estate] Shown only when he does not.
+[if he holds the Old Warrant] Shown only when he holds that favour ("does not hold" also works).
+[if the guide is Maro] Shown only when Maro is his guide (or Cotta, or Silvanus).
+```
+
 ## How a memory file is laid out
 
 ```
 # The memory's title
 Where: Troyes                     (the stop it is met at; one memory per stop)
+When: after the arrival pages     (optional; otherwise it comes before them)
 
 ## Page 1
 ## Page 2                         (the last page ends with "How do you carry this?")
@@ -92,34 +107,39 @@ The closing passage.
 ## With grief
 ```
 
-His **bearing** is the way he has carried most of his memories; a tie goes to the most recent. It colours his arrivals in the journal, opens some choices (`Requires bearing:`), and changes the ending.
+His **bearing** is the way he has carried most of his memories; a tie goes to the most recent. With no memory carried yet, he counts as grieving. It colours his arrivals in the journal, opens some choices (`Requires bearing:`), and changes the last pages.
 
 ## How a letter file is laid out
 
 ```
 # I. The Commander's Summons      (the same title as in letters.md)
 Where: Troyes                     (where it is delivered)
-Addressee: Decentius, tribune of the garrison
-Fates: sworn, dead                (two fates; each journey picks one in secret)
+Addressee: the tribune Decentius
+Fates: changed his banner, dead   (two fates; each journey picks one in secret)
 
-## Scene: sworn                   (what he finds, for each fate)
+## changed his banner: Page 1     (what he finds, a page at a time, for each fate)
+## changed his banner: Page 2
 
-## Choice: sworn: The button label
+## Choice: changed his banner: The button label
+Letter: delivered                 (or withheld, or destroyed: picks its line on the last pages)
 Requires knowledge: saw who lives on the estate   (optional: only appears once he knows this)
+Gain: 2 coin                      (optional)
 Journal: The line added to the journal.
-Ending: The letter's line on the ending's last pages.
 
 What happens.
-
-## Ending: given up at the Marne
-## Ending: left at the frontier
-## Ending: never delivered        (not for a letter delivered at Autun, which is always delivered there)
 ```
 
-Each fate has two to five choices, and at least two of them are always open to him. Delivering a letter takes one of the stop's actions, except at Autun.
+The will also has `## If the Will was lost or left in bond`, shown when the satchel is emptied at Autun without it. Delivering a letter takes one of the stop's actions, except at Autun.
 
-Things he can come to know: "saw who lives on the estate" (from visiting the Villa) and "the old master left of his own accord" (from Hildegund).
+Things he can come to know: "saw who lives on the estate" (from visiting the Villa), "the old master left of his own accord" (from Hildegund) and "has news of his son" (from Gaudentius at Troyes).
 
 ## How the ending is laid out
 
-`ending.md` has `## Your own letter` and a `## Choice: ...` for each thing he can do with it. Then the pieces of the last pages: `## Opening: pride` (and shame, grief), `## Days: 17 or fewer` (18 to 22, 23 or more, with `{days}` filled in), `## Afterwards: <choice>, with <bearing>` for every pairing, and `## The last line`. The game is not built unless every pairing is there.
+`ending.md` has `## The emptied satchel: Page 1` (and 2, 3), where he finds the fourth letter, for the Senate at Rome. Then `## His own letter` and a `## Choice: ...` for each thing he can do with it. Then the pieces of the last pages, one page each, in this order:
+
+1. `## The road: 17 days or fewer` (and `18 to 22 days`, `23 days or more`)
+2. One line per letter: `## The summons: delivered`, and so on for `withheld`, `destroyed`, `lost at the Marne` and `left in bond`. A letter never delivered uses its `withheld` line.
+3. `## How he carries it: pride` (and shame, grief)
+4. `## The road to Rome`
+
+The game is not built unless every line it could need is there.

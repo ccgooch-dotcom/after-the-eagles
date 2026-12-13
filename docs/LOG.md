@@ -162,3 +162,29 @@ The owner sent the next part of the story script. It is saved as `docs/STORY.md`
 - The old "The road so far" passage at Autun is gone; the ending replaces it.
 - Saves from Milestone 3 carry over: the letters get their fates from the journey's seed, no memories are met yet, and a journey that has passed the Villa remembers seeing it. If a memory is waiting at the stop he was saved at, it plays when he returns.
 - All of the new text that is not in the script is gathered in `docs/REVIEW.md`, Parts 1 to 4.
+
+## The full script for Part One
+
+The complete script in `docs/STORY.md` is now in the game, word for word. It replaces my drafts for the memories at Troyes and Auxerre, the letters, the Burgundian march, Autun, the last pages, the people at Troyes and Auxerre, and the rumours. Everything from Auxerre onward, and the four new people, is marked Draft until you have read it through.
+
+**New**
+
+- **Four new people:** Nonna at Châlons, Odo at the Villa, Sedatus at Troyes and Paterna at Auxerre. Every stop now has three people. Reims offers all three; elsewhere each journey offers two.
+- **Cotta's parting.** If Cotta was hired but another way was used at the Marne, he turns back at the bridge, the Guide is lost, and his parting text is shown.
+- **The Troyes memory (Flavia)** now comes after the arrival pages, when you look around, as in the script.
+- **Letter scenes are in pages**, with Next and Back, and the choices under the last page.
+- **The fourth letter.** At Autun he empties the satchel and finds a packet for the Senate at Rome. From then on it shows in the satchel.
+- **The last pages** are four: the road, the letters, how he carries it, and the road to Rome (which changes if he still holds the Old Warrant).
+- **Gaudentius's news.** Asking after Severus at Troyes lets him "Add a line, and send it" to his own letter at Autun.
+- **The journal** now reads like a register: "Day 3. The Marne." in small capitals, then the line.
+
+**Decided**
+
+- Way passages may be up to 110 words, because the warrant-and-ring way at the march is 104 words.
+- Asking someone to vouch for you at the march spends the first favour he holds, in this order: the Burgundian Token, a Debt Owed, a Soldier's Word.
+- A letter he never delivered uses its "withheld" line on the last pages.
+- What he does with his own letter no longer changes the last pages, as in the script.
+- Arrival lines in the journal are still coloured by his bearing.
+- Messages and rumour lines are marked Draft, because they come after Auxerre in the script.
+- A save made before this update keeps working, but a stop may show fewer people if one of the old people (now replaced) was chosen for it.
+- `docs/REVIEW.md` now holds only my own words: the journal lines, the satchel descriptions, short messages and button labels. It points to the parts of the script awaiting your read-through instead of repeating them.

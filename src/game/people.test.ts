@@ -165,10 +165,11 @@ describe('choices and their costs', () => {
   });
 
   it('choices needing a favour are hidden without it and open with it', () => {
-    const v = enc('veteran');
-    const warrantChoice = v.choices.findIndex((c) => c.requires.includes('warrant'));
-    expect(warrantChoice).toBeGreaterThanOrEqual(0);
-    const j: Journey = { ...newJourney(1), stop: 'troyes', offers: ['veteran'], actionsLeft: 2 };
+    // No one in the script asks for a favour to be shown any more; the rule still holds for a story file that does.
+    const base = enc('marcellus');
+    const v: Encounter = { ...base, choices: [...base.choices, { ...base.choices[0], label: 'Show your warrant', requires: ['warrant'], cost: { bread: 0, coin: 0, days: 0 } }] };
+    const warrantChoice = v.choices.length - 1;
+    const j: Journey = { ...newJourney(1), stop: 'troyes', offers: ['marcellus'], actionsLeft: 2 };
     expect(isVisible(j, v.choices[warrantChoice])).toBe(true);
     expect(isVisible({ ...j, favours: [] }, v.choices[warrantChoice])).toBe(false);
     // Showing the warrant does not spend it.
@@ -277,24 +278,29 @@ describe('the journal', () => {
 });
 
 describe('the encounters themselves', () => {
-  it('there are eleven, each with two to four choices', () => {
-    expect(content.encounters).toHaveLength(11);
+  it('there are fifteen, three at each stop, each with two to four choices', () => {
+    expect(content.encounters).toHaveLength(15);
+    for (const stop of ['reims', 'chalons', 'villa', 'troyes', 'auxerre'] as StopId[]) {
+      expect(content.encounters.filter((e) => e.where.includes(stop))).toHaveLength(3);
+    }
     for (const e of content.encounters as Encounter[]) {
       expect(e.choices.length).toBeGreaterThanOrEqual(2);
       expect(e.choices.length).toBeLessThanOrEqual(4);
     }
   });
 
-  it('the people of Reims, Châlons and the Villa are the ones in the owner’s script', () => {
+  it('the people at every stop are the ones in the owner’s script', () => {
     const at = (stop: StopId) => content.encounters.filter((e) => e.where.includes(stop)).map((e) => e.name.split(',')[0]).sort();
     expect(at('reims')).toEqual(['Castor', 'Cotta', 'Florentius']);
-    expect(at('chalons')).toEqual(['Sabinus', 'Ursus']);
-    expect(at('villa')).toEqual(['Hildegund', 'Vitalis']);
+    expect(at('chalons')).toEqual(['Nonna', 'Sabinus', 'Ursus']);
+    expect(at('villa')).toEqual(['Hildegund', 'Odo', 'Vitalis']);
+    expect(at('troyes')).toEqual(['Gaudentius', 'Marcellus', 'Sedatus']);
+    expect(at('auxerre')).toEqual(['Eucherius', 'Paterna', 'Silvanus']);
   });
 
-  it('choices that depend on his bearing stay hidden until bearing exists (Milestone 4)', () => {
+  it('choices that depend on his bearing stay hidden before he has one', () => {
     const withBearing = content.encounters.flatMap((e) => e.choices.filter((c) => c.requiresBearing));
-    expect(withBearing.length).toBe(2);
+    expect(withBearing.length).toBe(3);
     for (const c of withBearing) expect(isVisible(newJourney(1), c)).toBe(false);
   });
 });

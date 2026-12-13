@@ -12,12 +12,12 @@ He does not know. No one has told him.
 
 ## Choice: Sign for your arrears
 Gain: 3 coin
-Journal: Signed for my arrears at Châlons. Three coins, the last pay Rome will give me.
+Journal: Signed for one quarter of my stipend in arrears. Three coins, correct to the last figure.
 
 He counts out three coins and watches you sign. Entry, countersign, the date by the consuls. It is the last payment Rome will ever make you, and it is correct to the last figure. You do not tell him there is no one left to audit it.
 
 ## Choice: Tell him Soissons has fallen
 Gain: 1 coin
-Journal: Told the tax collector at Châlons that Soissons had fallen. He closed the account.
+Journal: Told the tax collector that Soissons had fallen. He closed his ledger.
 
 He sits a long while with his hands flat on the ledger. Then he pays you one coin, rules a line under the column, and writes a word you cannot see. "The rest can go to the bishop's poor," he says. "Someone should close the account properly."

@@ -127,26 +127,26 @@ describe('the deadly choice', () => {
 describe('the Burgundian march: every way gives exactly the result in the brief', () => {
   const j = at('auxerre', { favours: ['warrant', 'token', 'debt', 'soldier'], coin: 10, provisions: 8 });
 
-  it('received as an imperial courier: the Warrant and the Token, 1 day saved (the warrant is kept)', () => {
-    expect(difference(j, 'autun', 'Received as an imperial courier')).toMatchObject({ days: -1, bread: 0, coin: 0, spent: ['token'], lettersLost: 0 });
+  it('the warrant and the steward\'s ring: the Warrant and the Token, 1 day saved (the warrant is kept)', () => {
+    expect(difference(j, 'autun', "Present your warrant and the steward's ring")).toMatchObject({ days: -1, bread: 0, coin: 0, spent: ['token'], lettersLost: 0 });
   });
-  it('papers examined: the Warrant, admitted after 2 days', () => {
-    expect(difference(j, 'autun', 'Papers examined')).toMatchObject({ days: 2, bread: 0, coin: 0, spent: [], lettersLost: 0 });
+  it('the warrant alone: the Warrant, admitted after 2 days', () => {
+    expect(difference(j, 'autun', 'Present your warrant')).toMatchObject({ days: 2, bread: 0, coin: 0, spent: [], lettersLost: 0 });
   });
-  it('a private traveller, vouched for: the Token, a Debt Owed, or a Soldier\'s Word, and 2 coin duty', () => {
-    expect(difference(j, 'autun', "A private traveller, vouched for by a steward's ring")).toMatchObject({ days: 0, coin: -2, spent: ['token'] });
-    expect(difference(j, 'autun', "A private traveller, vouched for by Faustus's debt")).toMatchObject({ days: 0, coin: -2, spent: ['debt'] });
-    expect(difference(j, 'autun', "A private traveller, vouched for by a soldier's word")).toMatchObject({ days: 0, coin: -2, spent: ['soldier'] });
+  it('a name to vouch for him: the Token, a Debt Owed, or a Soldier\'s Word, and 2 coin duty', () => {
+    expect(difference(j, 'autun', 'Give a name to vouch for you, with the Burgundian Token')).toMatchObject({ days: 0, coin: -2, spent: ['token'] });
+    expect(difference(j, 'autun', 'Give a name to vouch for you, with a Debt Owed')).toMatchObject({ days: 0, coin: -2, spent: ['debt'] });
+    expect(difference(j, 'autun', "Give a name to vouch for you, with a Soldier's Word")).toMatchObject({ days: 0, coin: -2, spent: ['soldier'] });
   });
-  it('the vouched traveller shows as one way, using whichever he holds', () => {
+  it('vouching shows as one way, using whichever he holds', () => {
     const only = { ...j, favours: ['warrant', 'soldier'] as FavourId[] };
-    const opt = wayOptions(only, march).find((o) => o.group === 'A private traveller, vouched for')!;
+    const opt = wayOptions(only, march).find((o) => o.group === 'Give a name to vouch for you')!;
     expect(opt.ways).toHaveLength(3);
-    expect(opt.use?.label).toBe("A private traveller, vouched for by a soldier's word");
+    expect(opt.use?.label).toBe("Give a name to vouch for you, with a Soldier's Word");
   });
-  it('the hill path: a Guide, 2 bread and 2 extra days', () => {
+  it('the drovers\' path: a Guide, 2 bread and 2 extra days', () => {
     const g = { ...j, favours: ['warrant', 'guide'] as FavourId[] };
-    expect(difference(g, 'autun', 'The hill path')).toMatchObject({ days: 2, bread: -2, coin: 0, spent: ['guide'] });
+    expect(difference(g, 'autun', "Go round by the drovers' path")).toMatchObject({ days: 2, bread: -2, coin: 0, spent: ['guide'] });
   });
   it('wait at the barrier: 4 days and 3 coin', () => {
     expect(difference(j, 'autun', 'Wait at the barrier')).toMatchObject({ days: 4, bread: 0, coin: -3, spent: [], lettersLost: 0 });
@@ -228,10 +228,10 @@ describe('asking about the road', () => {
   it('each stop tells of its own way past the next crossing, as the script says', () => {
     expect(world.asks).toEqual({
       reims: "Show the bishop's seal",
-      chalons: 'Papers examined',
-      villa: 'The hill path',
-      troyes: 'A private traveller, vouched for',
-      auxerre: 'Received as an imperial courier',
+      chalons: 'Present your warrant',
+      villa: "Go round by the drovers' path",
+      troyes: 'Give a name to vouch for you',
+      auxerre: "Present your warrant and the steward's ring",
     });
     const later = travel(at('reims'), 'chalons', world);
     expect(askAboutRoad(later, world).crossing).toBe('march');

@@ -1,22 +1,24 @@
 # Rumours of the road
+Status: Draft
+Source: docs/STORY.md, waiting for the owner's read-through
 
 ## Soissons to Reims
-A carter says the road is sound as far as Reims, and that the Franks use it more than anyone.
+The road east is full of people walking away. Nobody is walking toward.
 
 ## Reims to Châlons
-The main road over the plain: more people, more trade, and more Frankish eyes.
+The paved road. Wagons, markets, and Franks who count who passes.
 
 ## Reims to the Villa
-A farm track through the hills. Quiet, and a long way between villages that sell bread.
+A farm lane you knew as a boy. Quiet and hungry. There is nothing to buy that way.
 
 ## Châlons to Troyes
-Straight and empty across the plain. Shepherds say the fields are full of old iron.
+Three days of chalk and wind. Carry bread.
 
 ## The Villa to Troyes
-Down through the woods to the Seine. A swineherd says the bridge at the bottom still stands.
+Back lanes down to the Seine. Slow going, and no one to ask the way.
 
 ## Troyes to Auxerre
-West and south through forest. The post stations on this road were left empty years ago.
+The river road, through country still deciding whose it is.
 
 ## Auxerre to Autun
-Up into the hills toward the Burgundian frontier. Steep and cold, and far from any bread.
+Four days of hills, and a Burgundian barrier where they ask for papers.

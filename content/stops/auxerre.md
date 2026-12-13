@@ -1,22 +1,31 @@
 # Autessiodurum
+Status: Draft
+Source: docs/STORY.md, waiting for the owner's read-through
 Modern name: Auxerre
 Bread price: 2
 
-## Under Rome
-A river town on the Yonne, its walls rebuilt in the bad years, its bishops known for their learning. Barges carried wine and stone down toward the Seine.
+## Page 1
+Auxerre sits on its hill above the Yonne, the last town before the high country. The river port is busy: timber rafts, wine barrels going down toward the Seine.
 
-## Now
-The barges still come, fewer, and lower in the water. Clergy in dark wool hurry between the churches with wax tablets under their arms.
+Nobody here is sure whose town it is. Frankish riders came in the spring, counted the houses, and left. Burgundian traders sit in the market as if they had always been there.
 
-South of the town the hills begin. Beyond the hills are the Burgundians, who still write their laws in Latin.
+## Page 2
+The forum is quiet. The crowd is outside the walls, at the tomb of the old bishop Germanus, forty years dead, who is said to cure fevers. Pilgrims sleep in the porch. The clergy keep a school there, and teach boys their letters.
+
+The second letter in your satchel is for one of those boys, from his mother in Soissons. You think of the smoke over that city, and wonder whether she is alive to be answered.
+
+## Page 2 (if the Mother's Letter was lost at the bridge)
+The forum is quiet. The crowd is outside the walls, at the tomb of the old bishop Germanus, forty years dead, who is said to cure fevers. Pilgrims sleep in the porch. The clergy keep a school there, and teach boys their letters.
+
+You carried a letter for one of those boys, from his mother in Soissons, until the bridge. Somewhere in that school is a boy who will go on waiting. You do not ask which.
 
 ## Asking about the road
-Reveals: Received as an imperial courier
-A deacon copying a psalter at the window of the bishop's house lets you watch him work.
+Reveals: Present your warrant and the steward's ring
+The clerk of the river port, a Roman in a Burgundian cloak.
 
-"The frontier post? I am told they still honour the emperor's couriers there, with horses and an escort. But a warrant is not enough on its own now. Some great Burgundian house must vouch for the man who carries it."
+"The count at the march was a notary under the last prefect. He keeps a bronze eagle on his desk. A man with real Roman papers and a Burgundian to speak for him? They'd give you an escort and a day's start."
 
-He sands the page. "Rome by letter of introduction. It is how we live now."
+He stamps a tally. "One or the other gets you through slower. Neither, and you sit. And buy bread here. It's four days of hills, and the hills sell nothing."
 
 ## At the market
-Bread costs twice what it did in the north. The baker blames the Burgundians. The Burgundians, presumably, blame the baker.
+Wine by the barrel, cheese from the hills, bread at river prices. A Burgundian and a Roman argue over a measure, each in his own Latin.

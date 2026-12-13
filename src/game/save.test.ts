@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { content, world } from '../content/content';
 import { legsFrom, type StopId } from './road';
-import { askAboutRoad, buyBread, crossBy, newJourney, takeChoice, travel, type Journey } from './rules';
+import { askAboutRoad, buyBread, crossBy, newJourney, takeChoice, travel, whyNot, type Journey } from './rules';
 import { clear, deserialise, load, save, SAVE_KEY, type Storage, type View } from './save';
 
 function memoryStorage(): Storage & { data: Map<string, string> } {
@@ -21,7 +21,8 @@ function everyStateOnTheRoad(): Journey[] {
     // also a state after meeting someone and after buying bread, so favours and the journal are saved too
     if (j.offers.length) {
       const e = content.encounters.find((x) => x.id === j.offers[0])!;
-      const met = takeChoice(j, e, e.choices.length - 1).journey;
+      const open = e.choices.map((_, i) => i).filter((i) => whyNot(j, e.choices[i]) === null);
+      const met = takeChoice(j, e, open[open.length - 1]).journey;
       states.push(met);
       if (world.breadPrice[j.stop] && met.coin > 0 && met.provisions < 8 && met.actionsLeft > 0) states.push(buyBread(met, world, 1));
     }
@@ -48,6 +49,8 @@ describe('saving', () => {
       { screen: 'crossing', to: 'villa', way: 'Submit to the search', letter: 'will' },
       { screen: 'crossing', to: 'villa', way: 'Present your warrant, in the name of Rome', confirmed: true, beat: 1 },
       { screen: 'epitaph' },
+      { screen: 'delivery', letter: 'summons', page: 1 },
+      { screen: 'emptied', page: 2 },
       { screen: 'title', back: { screen: 'epitaph' } }];
     const crossed = crossBy(askAboutRoad(travel(newJourney(3), 'reims', world), world).journey, world, 'chalons', 'Submit to the search', 'mother');
     const dead = crossBy(travel(newJourney(4), 'reims', world), world, 'villa', 'Present your warrant, in the name of Rome');

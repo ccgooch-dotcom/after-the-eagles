@@ -10,6 +10,8 @@ import {
   chooseOwnLetter,
   crossBy,
   deliver,
+  findPacket,
+  hasFoundPacket,
   deliveryChoices,
   fateOf,
   nextAtEnd,
@@ -25,6 +27,7 @@ import { clear, load, save, type GameView, type View } from './game/save';
 import { Asked } from './screens/Asked';
 import { ConfirmNew } from './screens/ConfirmNew';
 import { Crossing } from './screens/Crossing';
+import { Emptied } from './screens/Emptied';
 import { Ending } from './screens/Ending';
 import { Epitaph } from './screens/Epitaph';
 import { Here } from './screens/Here';
@@ -79,10 +82,16 @@ export function App() {
     }
   };
 
-  /** Arriving at a stop: its memory first, if one waits there, then the stop itself. */
+  /** Arriving at a stop: its memory first, if one waits there, then the stop itself. (At Troyes the memory comes after.) */
   const arrival = (j: Journey): GameView => {
     const memory = pendingMemory(j, world);
-    return memory ? { screen: 'memory', id: memory.id } : { screen: 'stop' };
+    return memory && !memory.afterArrival ? { screen: 'memory', id: memory.id } : { screen: 'stop' };
+  };
+
+  /** After the arrival pages: a memory that waits for them, then what he can do here. */
+  const afterPages = (j: Journey): GameView => {
+    const memory = pendingMemory(j, world);
+    return memory ? { screen: 'memory', id: memory.id } : { screen: 'here' };
   };
 
   /** Walk a leg, showing the road drawn on the map, then the new stop. */
@@ -92,10 +101,13 @@ export function App() {
     setView(arrival(after));
   };
 
-  /** At Autun, after the stop's pages and after each step: the will, his own letter, then the ending. */
+  /** At Autun, after the stop's pages and after each step: the will, the emptied satchel, his own letter, then the last pages. */
   const atEnd = (j: Journey): GameView => {
     const next = nextAtEnd(j, world);
-    return next.step === 'deliver' ? { screen: 'delivery', letter: next.letter } : next.step === 'own letter' ? { screen: 'unsent' } : { screen: 'ending' };
+    if (next.step === 'deliver') return { screen: 'delivery', letter: next.letter };
+    if (next.step === 'satchel') return { screen: 'emptied' };
+    if (next.step === 'own letter') return { screen: 'unsent' };
+    return { screen: 'ending' };
   };
 
   const setOut = (to: StopId) => {
@@ -158,11 +170,16 @@ export function App() {
           if (!chosen) setJourney(carryMemory(journey, world, memory.id, b));
           go({ screen: 'memory', id: memory.id, chosen: true });
         }}
-        onDone={() => go({ screen: 'stop' })}
+        onDone={() => go(memory.afterArrival ? { screen: 'here' } : { screen: 'stop' })}
         onTitle={toTitle}
       />
     );
-  } else if (view.screen !== 'satchel' && view.screen !== 'journal' && pendingMemory(journey, world)) {
+  } else if (
+    view.screen !== 'satchel' &&
+    view.screen !== 'journal' &&
+    pendingMemory(journey, world) &&
+    !(pendingMemory(journey, world)!.afterArrival && view.screen === 'stop')
+  ) {
     // A memory waits here that has not been met (an older save, say): it comes first.
     const memory = pendingMemory(journey, world)!;
     screen = (
@@ -174,7 +191,7 @@ export function App() {
           setJourney(carryMemory(journey, world, memory.id, b));
           go({ screen: 'memory', id: memory.id, chosen: true });
         }}
-        onDone={() => go({ screen: 'stop' })}
+        onDone={() => go(memory.afterArrival ? { screen: 'here' } : { screen: 'stop' })}
         onTitle={toTitle}
       />
     );
@@ -186,9 +203,10 @@ export function App() {
       name: story.title.replace(/^[IVX]+\. /, ''),
       hint: '',
       where: [story.where],
-      scene: story.scenes[fateOf(journey, world, view.letter)],
+      scene: [],
       choices,
     };
+    const pages = story.pages[fateOf(journey, world, view.letter)];
     const chosenIndex = view.choice === undefined ? undefined : choices.findIndex((c) => c.label === view.choice);
     const letter = view.letter;
     screen = (
@@ -196,6 +214,9 @@ export function App() {
         journey={journey}
         encounter={encounter}
         chosen={chosenIndex !== undefined && chosenIndex >= 0 ? chosenIndex : undefined}
+        pages={pages}
+        page={view.page}
+        onPage={(n) => go({ screen: 'delivery', letter, page: n })}
         onChoose={(i) => {
           setJourney(deliver(journey, world, letter, choices[i].label));
           go({ screen: 'delivery', letter, choice: choices[i].label });
@@ -205,7 +226,25 @@ export function App() {
         onTitle={toTitle}
       />
     );
-  } else if (view.screen === 'unsent' && journey.finished) {
+  } else if (view.screen === 'emptied' && journey.finished && !hasFoundPacket(journey)) {
+    // If the will was lost on the road, its passage comes first.
+    const will = content.letterStories.will;
+    const lost = journey.letters.will === 'marne' || journey.letters.will === 'march';
+    const pages = [...(lost && will.ifLost ? [will.ifLost] : []), ...content.ending.satchel];
+    screen = (
+      <Emptied
+        journey={journey}
+        pages={pages}
+        page={view.page}
+        onPage={(n) => go({ screen: 'emptied', page: n })}
+        onDone={() => {
+          setJourney(findPacket(journey));
+          go({ screen: 'unsent' });
+        }}
+        onTitle={toTitle}
+      />
+    );
+  } else if (view.screen === 'unsent' && journey.finished && hasFoundPacket(journey)) {
     screen = (
       <Unsent
         journey={journey}
@@ -353,7 +392,7 @@ export function App() {
         journey={journey}
         page={view.screen === 'stop' ? view.page : undefined}
         onPage={(n) => go({ screen: 'stop', page: n })}
-        onLookAround={() => go({ screen: 'here' })}
+        onLookAround={() => go(afterPages(journey))}
         onMap={() => go({ screen: 'map' })}
         onTitle={toTitle}
         onSatchel={openSatchel}
@@ -377,7 +416,9 @@ export function App() {
               : view.screen === 'memory'
                 ? `memory-${view.id}-${view.page ?? 0}-${view.chosen ?? ''}`
                 : view.screen === 'delivery'
-                  ? `delivery-${view.letter}-${view.choice ?? ''}`
+                  ? `delivery-${view.letter}-${view.page ?? 0}-${view.choice ?? ''}`
+                  : view.screen === 'emptied'
+                    ? `emptied-${view.page ?? 0}`
                   : view.screen === 'unsent'
                     ? `unsent-${journey?.unsent ?? ''}`
                     : view.screen === 'ending'

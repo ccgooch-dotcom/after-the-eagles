@@ -11,18 +11,18 @@ Cotta sits outside a wine shop by the south gate, a river man a day's walk from 
 ## Choice: Hire him
 Cost: 1 coin
 Gain: A Guide
-Journal: Hired Cotta, a ferryman without a ferry, to show me the ford above the Marne bridge.
+Journal: Hired Cotta, a ferryman, to show me a ford above the Marne bridge. One coin.
 
 He turns the coin over to see whose face is on it. "Still an emperor. They'll melt these soon." He stands, and is taller than you expected. "Dawn. Bring your own bread. The river's cold, but it never took anyone I was walking with."
 
 ## Choice: Ask him about the ferry
 Requires bearing: grief
 Gain: A Guide
-Journal: Listened to Cotta talk about his ferry. He will show me the ford for nothing.
+Journal: Heard the ferryman Cotta tell of his ferry. He will show me the ford for nothing.
 
 So he tells you. The rope he spliced every spring. The bishop he carried over, and the bishop's mule that would not board. You know what it is to work one crossing all your life, and you say so. He is quiet a while. "Dawn," he says. "Keep your coin."
 
 ## Choice: Not today
-Journal: Left Cotta watching the road.
+Journal: Declined the ferryman Cotta and his ford.
 
 He nods, and goes back to watching the road as if it were water.
