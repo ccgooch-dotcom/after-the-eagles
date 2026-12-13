@@ -62,3 +62,7 @@ A short, plain-language record of what was built and what was decided.
 - When pasted, the script lost its italics. "You carry letters for a dead man." on page 3 was set in italics, as the only remembered speech. This needs confirming with the owner.
 - Pages without a [button] in the script use "Next".
 - From the map at Soissons, the button under the roads reads "Back to the introduction" and returns to its last page.
+
+### Change after review
+
+- At the owner's request, the main buttons (Next, Set out, Look at the map, Begin again, New Journey at the end) now have the wax-seal look: terracotta wax with grain, an uneven pressed edge, the ring left by a stamp, and stamped capitals. Quieter buttons (Back, Keep my journey, the road choices) stay parchment, so the main choice stands out.
