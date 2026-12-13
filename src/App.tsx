@@ -153,6 +153,8 @@ export function App() {
         letter={view.letter}
         confirmed={view.confirmed}
         beat={view.beat}
+        page={view.page}
+        onPage={(n) => go({ ...at, page: n })}
         onPick={(w) => go({ ...at, way: w.label })}
         onLetter={(l) => go({ ...at, way: view.way, letter: l })}
         onConfirm={() => go({ ...at, way: view.way, confirmed: true })}
@@ -179,7 +181,6 @@ export function App() {
         journey={journey}
         crossing={view.crossing}
         group={view.group}
-        warned={view.warned}
         onDone={() => go({ screen: 'here' })}
         onTitle={toTitle}
         onSatchel={openSatchel}
@@ -192,7 +193,7 @@ export function App() {
         onAsk={() => {
           const res = askAboutRoad(journey, world);
           setJourney(res.journey);
-          go({ screen: 'asked', crossing: res.crossing, warned: res.warned, ...(res.group ? { group: res.group } : {}) });
+          go({ screen: 'asked', crossing: res.crossing, group: res.group });
         }}
         onCall={(id) => go({ screen: 'scene', encounter: id })}
         onMarket={() => go({ screen: 'market' })}
@@ -244,6 +245,8 @@ export function App() {
     screen = (
       <Stop
         journey={journey}
+        page={view.screen === 'stop' ? view.page : undefined}
+        onPage={(n) => go({ screen: 'stop', page: n })}
         onLookAround={() => go({ screen: 'here' })}
         onMap={() => go({ screen: 'map' })}
         onTitle={toTitle}
@@ -263,7 +266,9 @@ export function App() {
           : view.screen === 'crossing'
             ? // The beats of a crossing play on one page; each new piece fades in by itself.
               `crossing-${view.way ?? ''}-${view.beat === undefined ? `${view.letter ?? ''}${view.confirmed ?? ''}` : 'beats'}`
-            : `${view.screen}-${journey?.stop}-${journey?.dead ?? ''}`;
+            : view.screen === 'stop'
+              ? `stop-${journey?.stop}-${view.page ?? 0}`
+              : `${view.screen}-${journey?.stop}-${journey?.dead ?? ''}`;
   return (
     <main class="page" key={key}>
       {screen}

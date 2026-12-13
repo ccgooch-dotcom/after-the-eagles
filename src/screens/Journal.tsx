@@ -18,7 +18,7 @@ export function Journal({ journey, onBack }: { journey: Journey; onBack: () => v
           <p class="center small">Nothing written yet.</p>
         ) : (
           <ol class="entries">
-            {journey.journal.map((e) => (
+            {journey.journal.filter((e) => journalText(e)).map((e) => (
               <li>
                 <span class="entry-day">Day {e.day}</span>
                 <span class="entry-text">{journalText(e)}</span>

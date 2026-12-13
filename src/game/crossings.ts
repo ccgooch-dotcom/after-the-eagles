@@ -26,12 +26,10 @@ export interface Way {
   group: string;
   needs: Need[];
   price: WayPrice;
-  /** What asking about the road tells him. Ways without it are never asked about: they are always seen. */
-  learn?: string;
   journal: string;
   /** Deadly unless he also holds this favour. */
   deadlyUnless?: FavourId;
-  /** One paragraph per thing needed, played one at a time. */
+  /** One paragraph per thing needed, played one at a time (or none: then all settle together). */
   beats: string[];
   /** What happens, once everything needed has been shown. */
   result: string[];
@@ -40,12 +38,15 @@ export interface Way {
 export interface Crossing {
   id: CrossingId;
   name: string;
-  /** Told when he asks about the road at the stop just before this crossing. */
-  warning?: string;
-  scene: string[];
+  /** The scene, a page at a time; the ways through are listed under the last page. */
+  pages: string[][];
   ways: Way[];
+  /** Told after the letter way's own passage, for the letter he gave. */
+  ifGiven?: Partial<Record<LetterId, string[]>>;
   /** Asked before the deadly way is taken, so it is never taken by accident. */
   confirm?: string[];
+  /** The deadly way's ending when he does not survive it. */
+  notSpared?: string[];
   /** The deadly way's ending when he survives it. */
   spared?: string[];
   epitaph?: string[];

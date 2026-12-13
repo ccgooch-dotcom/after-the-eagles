@@ -3,6 +3,7 @@ import { BreadIcon, CoinIcon } from '../art/Icons';
 import { content, encounterById, world } from '../content/content';
 import { askingAbout, breadPrice, canAsk, canCallOn, maxPurchase, type Journey } from '../game/rules';
 import { crossingInSentence } from './journalText';
+import { Rich } from './Rich';
 import { Status } from './Status';
 
 interface Props {
@@ -74,6 +75,13 @@ export function Here({ journey, onCall, onAsk, onMarket, onReread, onMap, onTitl
             </span>
           </button>
         )}
+        {price === undefined && text.market && (
+          <p class="small center no-market">
+            {text.market.map((t) => (
+              <Rich text={t} />
+            ))}
+          </p>
+        )}
         {maxPurchase(journey, world) === 0 && price !== undefined && left > 0 && !journey.marketUsed && (
           <p class="small center">
             {journey.coin < price ? 'You cannot afford bread here.' : 'Your bag is full.'}
@@ -83,11 +91,7 @@ export function Here({ journey, onCall, onAsk, onMarket, onReread, onMap, onTitl
           <button class="btn choice" disabled={!canAsk(journey, world)} onClick={onAsk}>
             <span class="choice-name">
               {journey.askedHere ? 'Asked about the road' : 'Ask about the road'}
-              <small>
-                {!journey.askedHere && !canAsk(journey, world) && left > 0
-                  ? `You know every way past ${crossingInSentence(asking)}`
-                  : `Ways past ${crossingInSentence(asking)}`}
-              </small>
+              <small>Ways past {crossingInSentence(asking)}</small>
             </span>
           </button>
         )}

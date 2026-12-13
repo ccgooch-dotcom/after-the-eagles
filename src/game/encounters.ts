@@ -9,6 +9,10 @@ export interface Amounts {
   days: number;
 }
 
+/** How he carries a memory (Milestone 4). */
+export type Bearing = 'pride' | 'shame' | 'grief';
+export const BEARINGS: Bearing[] = ['pride', 'shame', 'grief'];
+
 export interface Choice {
   label: string;
   cost: Amounts;
@@ -17,6 +21,8 @@ export interface Choice {
   gain: { bread: number; coin: number; favour?: FavourId };
   /** Favours he must hold for this choice to appear (not spent). */
   requires: FavourId[];
+  /** Appears only when this is his bearing. Bearing comes with the memories (Milestone 4); until then, never. */
+  requiresBearing?: Bearing;
   journal: string;
   outcome: string[];
 }

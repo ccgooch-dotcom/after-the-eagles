@@ -1,17 +1,30 @@
 // Loads every story file and checks it against what the game needs.
 // The automated tests run this, and the game is not built if anything is wrong.
 import type { Crossing, LetterId, Need, Way } from '../game/crossings';
-import type { Amounts, Choice, Encounter } from '../game/encounters';
+import { BEARINGS, type Amounts, type Bearing, type Choice, type Encounter } from '../game/encounters';
 import { FAVOURS, FAVOUR_IDS, favourByName, type FavourId } from '../game/favours';
-import { CROSSINGS, LEGS, START, STOPS, STOP_ORDER, legName, type CrossingId, type Leg, type StopId } from '../game/road';
+import { CROSSINGS, END, LEGS, START, STOPS, STOP_ORDER, legName, nextCrossing, type CrossingId, type Leg, type StopId } from '../game/road';
 import type { World } from '../game/rules';
 import { ContentError, expectSections, parseDoc } from './parse';
+
+export interface StopPage {
+  paragraphs: string[];
+  /** Read instead when he no longer carries this letter. */
+  ifLost?: { letter: LetterId; paragraphs: string[] };
+}
 
 export interface StopText {
   latin: string;
   modern: string;
+  /** Arrival pages, one screen each (from the owner's script). */
+  pages: StopPage[];
+  /** Older drafts are told in two layers instead of pages. */
   underRome: string[];
   now: string[];
+  /** What asking about the road tells him here, and the way through it reveals. */
+  ask?: { reveals: string; text: string[] };
+  /** A line about the market (or, where there is none, about its absence). */
+  market?: string[];
 }
 
 export interface IntroPage {
@@ -50,6 +63,8 @@ export interface Content {
   /** The satchel's four letters, in order: the three he carries for others, then his own. */
   letters: Letter[];
   crossings: Record<CrossingId, Crossing>;
+  /** The way through each stop's asking tells of (by group). */
+  asks: Partial<Record<StopId, string>>;
   breadPrice: Partial<Record<StopId, number>>;
   /** Files whose "Status:" line says Draft (not yet approved by the owner). */
   drafts: string[];
@@ -122,7 +137,7 @@ function readAmounts(file: string, where: string, text: string | undefined, allo
 }
 
 function readEncounter(file: string, text: string): Encounter {
-  const doc = parseDoc(file, text, ['Cost', 'Gain', 'Requires', 'Journal']);
+  const doc = parseDoc(file, text, ['Cost', 'Gain', 'Requires', 'Requires bearing', 'Journal']);
   const id = file.replace(/^encounters\//, '').replace(/\.md$/, '');
   const hint = doc.fields['Hint'];
   if (!hint) throw new ContentError(`${file}: missing the line "Hint: ..."`);
@@ -152,6 +167,10 @@ function readEncounter(file: string, text: string): Encounter {
         if (!id) throw new ContentError(`${file}, ${where_}: "Requires: ${r}" is not a favour's exact name`);
         return id;
       });
+    const bearing = f['Requires bearing']?.trim().toLowerCase();
+    if (bearing !== undefined && !(BEARINGS as string[]).includes(bearing)) {
+      throw new ContentError(`${file}, ${where_}: "Requires bearing: ${f['Requires bearing']}" should be pride, shame or grief`);
+    }
     if (!f['Journal']) throw new ContentError(`${file}, ${where_}: missing the line "Journal: ..." (every choice adds a line to the journal)`);
     const outcome = doc.sections[name];
     if (!outcome.length) throw new ContentError(`${file}, ${where_}: there is no text for what happens`);
@@ -171,16 +190,71 @@ function readEncounter(file: string, text: string): Encounter {
       costFavour: cost.favour,
       gain: { bread: gain.amounts.bread, coin: gain.amounts.coin, favour: gain.favour },
       requires,
+      ...(bearing ? { requiresBearing: bearing as Bearing } : {}),
       journal: f['Journal'],
       outcome,
     };
   });
-  if (choices.length < 2 || choices.length > 3) throw new ContentError(`${file}: an encounter needs two or three choices (found ${choices.length})`);
+  if (choices.length < 2 || choices.length > 4) throw new ContentError(`${file}: an encounter needs two to four choices (found ${choices.length})`);
   return { id, name: doc.title, hint, where, scene, choices };
 }
 
-const DEADLY_SECTIONS = ['Before the deadly choice', 'If spared', 'Epitaph'];
-const WAY_KEYS = ['Needs', 'Price', 'Learn', 'Journal', 'Group', 'Deadly'];
+/** "the Will", "the Summons", "the Mother's Letter", as the script names them. */
+const LETTER_NAMES: Record<string, LetterId> = { 'the will': 'will', 'the summons': 'summons', "the mother's letter": 'mother' };
+
+function letterByName(file: string, name: string): LetterId {
+  const id = LETTER_NAMES[name.trim().toLowerCase()];
+  if (!id) throw new ContentError(`${file}: "${name}" is not a letter (use the Summons, the Mother's Letter or the Will)`);
+  return id;
+}
+
+function readStop(file: string, id: StopId, doc: ReturnType<typeof parseDoc>): StopText {
+  const stop: StopText = { latin: doc.title, modern: doc.fields['Modern name'], pages: [], underRome: [], now: [] };
+  const extra = ['Asking about the road', 'At the market'];
+  for (const [name, paras] of Object.entries(doc.sections)) {
+    if (!paras.length) throw new ContentError(`${file}: "## ${name}" is empty`);
+    const page = /^Page (\d+)(?: \(if (.+) was lost at the bridge\))?$/.exec(name);
+    if (page) {
+      checkWords(file, name, paras);
+      const n = Number(page[1]);
+      if (page[2]) {
+        const p = stop.pages[n - 1];
+        if (!p) throw new ContentError(`${file}: "## ${name}" must come after "## Page ${n}"`);
+        p.ifLost = { letter: letterByName(file, page[2]), paragraphs: paras };
+      } else {
+        if (n !== stop.pages.length + 1) throw new ContentError(`${file}: "## ${name}" is out of order; expected Page ${stop.pages.length + 1}`);
+        stop.pages.push({ paragraphs: paras });
+      }
+    } else if (name === 'Under Rome' || name === 'Now') {
+      checkWords(file, name, paras);
+      if (name === 'Under Rome') stop.underRome = paras;
+      else stop.now = paras;
+    } else if (!extra.includes(name)) {
+      throw new ContentError(`${file}: unexpected section "## ${name}" (expected Page 1, Page 2..., or Under Rome and Now, then ${extra.join(' and ')})`);
+    }
+  }
+  if (!stop.pages.length && !(stop.underRome.length && stop.now.length)) {
+    throw new ContentError(`${file}: needs arrival pages ("## Page 1", ...) or the two sections "## Under Rome" and "## Now"`);
+  }
+  if (stop.pages.length && stop.underRome.length + stop.now.length) {
+    throw new ContentError(`${file}: use either arrival pages or "## Under Rome" and "## Now", not both`);
+  }
+  const ask = doc.sections['Asking about the road'];
+  if (ask) {
+    const reveals = doc.sectionFields['Asking about the road']['Reveals'];
+    if (!reveals) throw new ContentError(`${file}: "## Asking about the road" needs a line "Reveals: ..." naming the way through it tells of`);
+    // A little longer than a page is allowed here: the approved Châlons passage is 93 words.
+    checkWords(file, 'Asking about the road', ask, 100);
+    stop.ask = { reveals, text: ask };
+  } else if (id !== END) {
+    throw new ContentError(`${file}: missing "## Asking about the road"`);
+  }
+  if (doc.sections['At the market']) stop.market = doc.sections['At the market'];
+  return stop;
+}
+
+const DEADLY_SECTIONS = ['Before the deadly choice', 'If not spared', 'Epitaph', 'If spared'];
+const WAY_KEYS = ['Needs', 'Price', 'Journal', 'Group', 'Deadly'];
 
 function readWay(file: string, name: string, doc: ReturnType<typeof parseDoc>): Way {
   const label = name.slice('Way: '.length).trim();
@@ -219,16 +293,10 @@ function readWay(file: string, name: string, doc: ReturnType<typeof parseDoc>): 
     if (!deadlyUnless) throw new ContentError(`${file}, ${where}: write "Deadly: unless" and the exact name of the favour that saves him`);
   }
   if (!f['Journal']) throw new ContentError(`${file}, ${where}: missing the line "Journal: ..."`);
-  if (!needs.length && f['Learn']) throw new ContentError(`${file}, ${where}: a way that needs nothing is always known, so it has no "Learn:" line`);
-  if (needs.length && !f['Learn'] && !deadlyUnless) throw new ContentError(`${file}, ${where}: missing the line "Learn: ..." (what asking about the road tells him)`);
   const paras = doc.sections[name];
-  if (paras.length < needs.length + 1) {
-    throw new ContentError(
-      `${file}, ${where}: needs ${needs.length + 1} or more paragraphs: one for each thing it needs (${needs.length}), then what happens`,
-    );
-  }
+  if (!paras.length) throw new ContentError(`${file}, ${where}: there is no text for what happens`);
   checkWords(file, name, paras);
-  for (const t of [f['Journal'], f['Learn'] ?? '', ...paras]) {
+  for (const t of [f['Journal'], ...paras]) {
     for (const m of t.matchAll(/\{([^}]*)\}/g)) {
       if (!CROSSING_PLACEHOLDERS.includes(m[1]) || !price.letter) {
         throw new ContentError(`${file}, ${where}: "{${m[1]}}" is not something the game fills in here`);
@@ -241,24 +309,44 @@ function readWay(file: string, name: string, doc: ReturnType<typeof parseDoc>): 
     group: f['Group'] ?? label,
     needs,
     price,
-    learn: f['Learn'],
     journal: f['Journal'],
     deadlyUnless,
-    beats: paras.slice(0, needs.length),
-    result: paras.slice(needs.length),
+    // With a paragraph for each thing needed and more after, each piece gets its own beat.
+    // Otherwise every piece settles at once with the whole passage.
+    beats: paras.length > needs.length ? paras.slice(0, needs.length) : [],
+    result: paras.length > needs.length ? paras.slice(needs.length) : paras,
   };
 }
 
 function readCrossing(file: string, id: CrossingId, text: string): Crossing {
   const doc = parseDoc(file, text, WAY_KEYS);
-  const names = Object.keys(doc.sections);
-  if (names[0] !== 'Scene' || !doc.sections['Scene'].length) throw new ContentError(`${file}: the first section must be "## Scene"`);
-  checkWords(file, 'Scene', doc.sections['Scene']);
+  const pages: string[][] = [];
   const ways: Way[] = [];
-  for (const name of names.slice(1)) {
-    if (DEADLY_SECTIONS.includes(name)) continue;
-    if (!name.startsWith('Way: ')) throw new ContentError(`${file}: "## ${name}" should be "## Way: ...", or one of ${DEADLY_SECTIONS.map((d) => `"## ${d}"`).join(', ')}`);
-    ways.push(readWay(file, name, doc));
+  const ifGiven: Partial<Record<LetterId, string[]>> = {};
+  for (const [name, paras] of Object.entries(doc.sections)) {
+    const page = /^Page (\d+)$/.exec(name);
+    const given = /^If he gives up (.+)$/.exec(name);
+    if (page) {
+      if (Number(page[1]) !== pages.length + 1 || ways.length) throw new ContentError(`${file}: "## ${name}" is out of order (pages come first, from Page 1)`);
+      if (!paras.length) throw new ContentError(`${file}: "## ${name}" is empty`);
+      checkWords(file, name, paras);
+      pages.push(paras);
+    } else if (given) {
+      if (!paras.length) throw new ContentError(`${file}: "## ${name}" is empty`);
+      checkWords(file, name, paras);
+      ifGiven[letterByName(file, given[1])] = paras;
+    } else if (name.startsWith('Way: ')) {
+      ways.push(readWay(file, name, doc));
+    } else if (!DEADLY_SECTIONS.includes(name)) {
+      throw new ContentError(`${file}: "## ${name}" should be "## Page 1", "## Way: ...", "## If he gives up the Will" (or another letter), or one of ${DEADLY_SECTIONS.map((d) => `"## ${d}"`).join(', ')}`);
+    }
+  }
+  if (!pages.length) throw new ContentError(`${file}: the crossing needs at least "## Page 1"`);
+  if (Object.keys(ifGiven).length && Object.keys(ifGiven).length !== 3) {
+    throw new ContentError(`${file}: give a passage for each of the three letters, or for none`);
+  }
+  if (Object.keys(ifGiven).length && ways.filter((w) => w.price.letter).length !== 1) {
+    throw new ContentError(`${file}: "## If he gives up ..." needs exactly one way through that takes a letter`);
   }
   if (!ways.some((w) => w.needs.length === 0 && !w.price.letter)) {
     throw new ContentError(`${file}: one way through must be open to a man with nothing (no Needs, and no letter to give)`);
@@ -270,27 +358,22 @@ function readCrossing(file: string, id: CrossingId, text: string): Crossing {
     if (deadly.length && !doc.sections[n]?.length) throw new ContentError(`${file}: a crossing with a deadly way needs "## ${n}"`);
     if (!deadly.length && n in doc.sections) throw new ContentError(`${file}: "## ${n}" belongs only with a deadly way`);
   }
-  for (const g of new Set(ways.map((w) => w.group))) {
-    const members = ways.filter((w) => w.group === g);
-    if (members.length > 1 && new Set(members.map((w) => w.learn)).size > 1) {
-      throw new ContentError(`${file}: the ways in the group "${g}" should share the same "Learn:" line`);
-    }
-  }
   return {
     id,
     name: doc.title,
-    warning: doc.fields['Warning'],
-    scene: doc.sections['Scene'],
+    pages,
     ways,
+    ...(Object.keys(ifGiven).length ? { ifGiven } : {}),
     confirm: doc.sections['Before the deadly choice'],
+    notSpared: doc.sections['If not spared'],
     spared: doc.sections['If spared'],
     epitaph: doc.sections['Epitaph'],
   };
 }
 
-function checkWords(file: string, section: string, paras: string[]) {
+function checkWords(file: string, section: string, paras: string[], max = 90) {
   const words = paras.join(' ').split(/\s+/).length;
-  if (words > 90) throw new ContentError(`${file}: "## ${section}" has ${words} words; a page is 90 words or fewer`);
+  if (words > max) throw new ContentError(`${file}: "## ${section}" has ${words} words; a page is ${max} words or fewer`);
 }
 
 /** Builds the content from file texts, keyed by their path inside content/ (e.g. "stops/reims.md"). */
@@ -309,22 +392,21 @@ export function buildContent(files: Record<string, string>): Content {
   for (const id of STOP_ORDER) {
     const file = `stops/${id}.md`;
     if (!(file in files)) throw new ContentError(`${file} is missing`);
-    const doc = parseDoc(file, files[file]);
+    const doc = parseDoc(file, files[file], ['Reveals']);
     const modern = doc.fields['Modern name'];
     if (!modern) throw new ContentError(`${file}: missing the line "Modern name: ..."`);
     if (id === START) {
       // Soissons is told by the introduction; its file only gives the names.
       expectSections(file, doc, []);
-      stops[id] = { latin: doc.title, modern, underRome: [], now: [] };
+      stops[id] = { latin: doc.title, modern, pages: [], underRome: [], now: [] };
       continue;
     }
-    expectSections(file, doc, ['Under Rome', 'Now'], { maxWords: 90 });
     const price = doc.fields['Bread price'];
     if (price !== undefined) {
       if (price !== '1' && price !== '2') throw new ContentError(`${file}: "Bread price: ${price}" should be 1 or 2`);
       breadPrice[id] = Number(price);
     }
-    stops[id] = { latin: doc.title, modern, underRome: doc.sections['Under Rome'], now: doc.sections['Now'] };
+    stops[id] = readStop(file, id, doc);
   }
 
   const introFile = 'intro.md';
@@ -426,6 +508,22 @@ export function buildContent(files: Record<string, string>): Content {
     }),
   ) as Record<CrossingId, Crossing>;
 
+  // What asking about the road tells of, at each stop: a way through the next crossing.
+  const asks: Partial<Record<StopId, string>> = {};
+  for (const id of STOP_ORDER) {
+    const ask = stops[id].ask;
+    const next = nextCrossing(id);
+    if (!ask || !next) continue;
+    const way = crossings[next].ways.find((w) => w.label === ask.reveals || w.group === ask.reveals);
+    if (!way) {
+      throw new ContentError(
+        `stops/${id}.md: "Reveals: ${ask.reveals}" is not a way through ${crossings[next].name} (its ways are: ${[...new Set(crossings[next].ways.map((w) => w.group))].join('; ')})`,
+      );
+    }
+    if (!way.needs.length) throw new ContentError(`stops/${id}.md: "${ask.reveals}" needs nothing, so it is always known; reveal another way`);
+    asks[id] = way.group;
+  }
+
   return {
     intro,
     stops,
@@ -447,6 +545,7 @@ export function buildContent(files: Record<string, string>): Content {
     favours,
     letters,
     crossings,
+    asks,
     breadPrice,
     drafts: drafts.sort(),
   };
@@ -461,7 +560,7 @@ const files = Object.fromEntries(
 
 export const content: Content = buildContent(files);
 
-export const world: World = { encounters: content.encounters, breadPrice: content.breadPrice, crossings: content.crossings };
+export const world: World = { encounters: content.encounters, breadPrice: content.breadPrice, crossings: content.crossings, asks: content.asks };
 
 /** The letters he carries for others, by their id in the rules. */
 export const LETTER_TEXT: Record<LetterId, Letter> = {

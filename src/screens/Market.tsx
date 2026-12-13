@@ -2,6 +2,7 @@ import { useState } from 'preact/hooks';
 import { BreadIcon, CoinIcon } from '../art/Icons';
 import { content, world } from '../content/content';
 import { breadPrice, MAX_PROVISIONS, maxPurchase, type Journey } from '../game/rules';
+import { Rich } from './Rich';
 import { Status } from './Status';
 
 interface Props {
@@ -24,6 +25,11 @@ export function Market({ journey, onBuy, onLeave, onTitle }: Props) {
           <h2>The market</h2>
           <p class="modern">{content.stops[journey.stop].latin}</p>
         </header>
+        {content.stops[journey.stop].market?.map((t) => (
+          <p class="market-line">
+            <Rich text={t} />
+          </p>
+        ))}
         <p class="center">
           Bread at {price} {price === 1 ? 'coin' : 'coins'} a loaf. You can carry {MAX_PROVISIONS}.
         </p>

@@ -16,6 +16,9 @@ interface Props {
   letter?: LetterId;
   confirmed?: boolean;
   beat?: number;
+  /** Which page of the scene, before a way is chosen. */
+  page?: number;
+  onPage: (page: number) => void;
   onPick: (way: Way) => void;
   onLetter: (letter: LetterId) => void;
   onConfirm: () => void;
@@ -75,7 +78,7 @@ export function Crossing(props: Props) {
         </article>
         <nav class="actions">
           <button class="btn danger" onClick={props.onConfirm}>
-            Show the warrant
+            I am certain
           </button>
           <button class="btn primary" onClick={props.onReconsider}>
             Think again
@@ -85,13 +88,21 @@ export function Crossing(props: Props) {
     );
   }
 
-  // The resolution: one beat for each thing the way needs, then what happens.
-  const beat = Math.min(props.beat ?? 0, way.needs.length);
-  const done = beat === way.needs.length;
+  // The resolution: one beat for each thing the way needs (when the text gives each its own paragraph),
+  // then what happens. Otherwise everything settles at once with the whole passage.
+  const steps = way.beats.length;
+  const beat = Math.min(props.beat ?? 0, steps);
+  const done = beat === steps;
   const deadly = isDeadly(journey, way);
   const called = letter ? LETTER_TEXT[letter].called : '';
-  const ending = way.deadlyUnless && !deadly ? (crossing.spared ?? []) : way.result;
-  const paragraphs = [...way.beats.slice(0, beat + 1), ...(done ? ending : [])];
+  const ending = way.deadlyUnless
+    ? deadly
+      ? (crossing.notSpared ?? [])
+      : (crossing.spared ?? [])
+    : letter
+      ? (crossing.ifGiven?.[letter] ?? [])
+      : [];
+  const paragraphs = [...way.beats.slice(0, beat + 1), ...(done ? [...way.result, ...ending] : [])];
 
   return (
     <div class="screen">
@@ -101,9 +112,9 @@ export function Crossing(props: Props) {
         {way.needs.length > 0 && (
           <div class="slots" aria-label="What this way needs">
             {way.needs.map((n, i) => (
-              <span class={`slot${i <= beat ? ' filled' : ''}`} key={i}>
-                {i <= beat && (
-                  <span class="token">
+              <span class={`slot${!steps || i <= beat ? ' filled' : ''}`} key={i}>
+                {(!steps || i <= beat) && (
+                  <span class="token" style={steps ? undefined : { animationDelay: `${i * 450}ms` }}>
                     <NeedIcon need={n} />
                     <span>{needName(n)}</span>
                   </span>
@@ -137,16 +148,39 @@ export function Crossing(props: Props) {
 function ChooseWay(props: Props & { status: preact.JSX.Element }) {
   const { journey, crossing } = props;
   const options = wayOptions(journey, crossing);
+  const page = Math.min(Math.max(props.page ?? 0, 0), crossing.pages.length - 1);
+  const last = page === crossing.pages.length - 1;
+  const text = (
+    <>
+      <h2 class="scene-title">{crossing.name}</h2>
+      {crossing.pages[page].map((p) => (
+        <p>
+          <Rich text={p} />
+        </p>
+      ))}
+    </>
+  );
+  if (!last) {
+    return (
+      <div class="screen">
+        {props.status}
+        <article class="reading scene">{text}</article>
+        <nav class="actions pair">
+          <button class="btn quiet" onClick={page > 0 ? () => props.onPage(page - 1) : props.onBackToMap}>
+            {page > 0 ? 'Back' : 'Back to the map'}
+          </button>
+          <button class="btn primary" onClick={() => props.onPage(page + 1)}>
+            Next
+          </button>
+        </nav>
+      </div>
+    );
+  }
   return (
     <div class="screen">
       {props.status}
       <article class="reading scene">
-        <h2 class="scene-title">{crossing.name}</h2>
-        {crossing.scene.map((p) => (
-          <p>
-            <Rich text={p} />
-          </p>
-        ))}
+        {text}
         <p class="small ways-heading">The ways through that you know of:</p>
         <div class="ways">
           {options.map((o) => {

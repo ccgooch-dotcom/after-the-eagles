@@ -1,32 +1,35 @@
-# Lupicinus, the bishop's almoner
-Status: Draft
+# Castor, the bishop's almoner
+Status: Approved story text; the Journal lines are a draft
 Where: Reims
-Hint: Feeding the hungry at the church door, and short of bread.
+Hint: Short of bread, and said to have the bishop's ear.
 
 ## Scene
-A line of people runs from the church door to the old forum: women with children on their hips, a soldier without his shield, a family from Soissons still carrying their door. At its head, a thin deacon breaks loaves into smaller and smaller pieces.
+The cold room of the old baths is a storehouse now. Deacon Castor counts loaves on the marble bench where councillors once cooled their feet, and comes up short again.
 
-"Lupicinus," he says, when you give your name. "The bishop's almoner, for my sins. You have the look of the post about you. Do you have any bread?"
+"Forty more from Soissons since noon. They walked. You look as if you did too." He takes in the satchel, the boots. "Bread, coin, or hands. Any of them, and the bishop will remember you were a friend to his poor."
 
-## Choice: Give him two loaves
+## Choice: Give two days' bread
 Cost: 2 bread
 Gain: The Bishop's Seal
-Journal: Gave two loaves at the church door. The almoner gave me the bishop's seal.
+Journal: Gave two days' bread to the bishop's poor at Reims. The almoner gave me the bishop's seal.
 
-He takes them without ceremony, and they are gone in a moment, into the line.
+He does not thank you. He breaks the first loaf at once and hands it down the line. Later he presses a lead seal on a cord into your palm. "Show that to anyone who fears God or the bishop. Around here it comes to the same."
 
-At dusk he finds you by the well. "The bishop is courting the Franks, and the Franks are courting the bishop," he says. "Neither will want a man under his protection harmed." He gives you a small lead seal on a cord.
+## Choice: Give two coins
+Cost: 2 coin
+Gain: The Bishop's Seal
+Journal: Gave two coins to the bishop's poor at Reims. The almoner gave me the bishop's seal.
 
-## Choice: Work the line with him until dark
+He weighs them and nods. "The baker will take these. He won't take prayers." The seal is lead, on a cord, still warm from his sleeve. "Anyone who fears God or the bishop will let you by."
+
+## Choice: Work the line until morning
 Cost: 1 day
 Gain: The Bishop's Seal
-Journal: Spent a day breaking bread at the church door. The almoner got me the bishop's seal.
+Journal: Worked the bread line at Reims through the night. The almoner gave me the bishop's seal.
 
-You break bread until your hands are floury to the wrist. It is the first work in a month that has needed doing.
+You carry water, cut loaves, hold a bowl for a woman whose hands shake too much to hold it. Nobody asks who you serve. In the morning Castor gives you a lead seal on a cord, and looks at you as if he has learned something he will not say.
 
-At dusk he walks you to the bishop's house, speaks to a clerk, and comes back with a small lead seal on a cord. "Show it if anyone asks whose you are."
+## Choice: Leave him to it
+Journal: Left the almoner to his counting.
 
-## Choice: Leave him to his work
-Journal: Passed the bread line at the church door.
-
-You step back into the street. Behind you the line shuffles forward, one piece of bread at a time.
+He has already turned back to his counting.

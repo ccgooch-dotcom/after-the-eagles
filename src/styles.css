@@ -691,7 +691,7 @@ h2 {
 }
 
 .actions.pair .btn.quiet {
-  flex: 0 0 34%;
+  flex: 0 0 28%;
   min-height: 56px;
 }
 
@@ -1093,15 +1093,8 @@ h2 {
 
 .epitaph p {
   margin: 0 0 1rem;
-  line-height: 1.55;
-  font-variant: small-caps;
-  letter-spacing: 0.04em;
-}
-
-.epitaph p:last-child {
-  font-variant: normal;
-  font-style: italic;
-  letter-spacing: 0;
+  font-size: 1.1rem;
+  line-height: 1.6;
 }
 
 .items li.gone {
@@ -1116,4 +1109,22 @@ h2 {
 .items .fate {
   color: var(--terracotta);
   font-style: italic;
+}
+
+.market-line {
+  margin: 0 0 1rem;
+  line-height: 1.45;
+  font-style: italic;
+  text-align: center;
+  color: var(--ink-soft);
+}
+
+.no-market {
+  font-style: italic;
+  color: var(--ink-soft);
+}
+
+.layer.pages p {
+  margin: 0 0 0.85rem;
+  line-height: 1.5;
 }

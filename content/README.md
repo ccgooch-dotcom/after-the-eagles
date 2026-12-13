@@ -32,34 +32,39 @@ What happens when you call on them. 90 words or fewer.
 Cost: 2 bread, 1 day              (shown on the button before choosing; can also name a favour)
 Gain: The Bishop's Seal           (or amounts like 2 coin, 1 bread; not shown before choosing)
 Requires: The Old Warrant         (the choice only appears with this favour)
+Requires bearing: grief           (the choice only appears with this bearing, from Milestone 4)
 Journal: The line added to the journal.
 
 What happens. 90 words or fewer.
 ```
 
-Each encounter has two or three choices. Cost, Gain and Requires are optional; Journal is not. The game checks that favours are only won where the brief allows. A Guide, for example, can only be won at Reims, the Villa or Auxerre.
+Each encounter has two to four choices. Cost, Gain and Requires are optional; Journal is not. The game checks that favours are only won where the brief allows. A Guide, for example, can only be won at Reims, the Villa or Auxerre.
 
 ## How a crossing file is laid out
 
 ```
 # The crossing's name
 Status: Draft
-Warning: Heard when asking about the road at the stop just before it (optional).
 
-## Scene
-What he sees as he comes to it. 90 words or fewer.
+## Page 1
+The scene, a page at a time. The ways through are listed under the last page.
 
 ## Way: The button label
-Needs: A Guide, 4 coin            (what he must hold; each thing is shown and spent in turn)
+Needs: A Guide, 4 coin            (what he must hold; each thing is shown, and spent)
 Price: 1 day, 1 bread             (shown on the button; also "2 coin", "1 day saved", "a letter")
-Learn: What asking about the road tells him about this way.
 Group: A shared label             (optional: ways that are one way with different things that will do)
 Deadly: unless The Bishop's Seal  (only for the deadly way)
 Journal: The line added to the journal. {letter} names a letter he gave up.
 
-One paragraph for each thing in Needs, in the same order, played one tap at a time.
-
-Then what happens.
+What happens.
 ```
 
-A way that needs nothing has no Learn line: it is always shown. At least one way must need nothing, so a man with nothing can always get through. A crossing with a deadly way also has `## Before the deadly choice` (the question asked before it is taken), `## If spared` (what happens instead when he holds the favour that saves him) and `## Epitaph`.
+When a way has more paragraphs than things it needs, each thing needed gets its own paragraph, played one tap at a time, and the rest follow. Otherwise everything settles at once with the whole passage. At least one way must need nothing, so a man with nothing can always get through.
+
+A crossing with a letter way may add `## If he gives up the Summons`, `## If he gives up the Mother's Letter` and `## If he gives up the Will`, shown after that way's passage. A crossing with a deadly way also has `## Before the deadly choice` (the question asked before it is taken), `## If not spared`, `## Epitaph` and `## If spared`.
+
+## How a stop file is laid out
+
+A stop is told either in arrival pages (`## Page 1`, `## Page 2`, one screen each) or in the two layers `## Under Rome` and `## Now`. A page can have an alternative for when a letter has gone: `## Page 2 (if the Will was lost at the bridge)`.
+
+Every stop with actions has `## Asking about the road`. Its first line, `Reveals: ...`, names the way through the next crossing that it tells of. `## At the market` is shown on the market page (or, where there is no market, under the stop's actions).

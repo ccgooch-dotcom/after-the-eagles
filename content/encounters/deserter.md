@@ -1,6 +1,6 @@
 # A deserter from Soissons
 Status: Draft
-Where: Châlons, the Villa, Troyes, Auxerre
+Where: Troyes, Auxerre
 Hint: Selling a soldier's belt by the roadside.
 
 ## Scene

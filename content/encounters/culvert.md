@@ -1,29 +1,30 @@
-# Faustus, a wine merchant
-Status: Draft
-Where: Châlons, Troyes
-Hint: His wagons are stuck where a culvert has fallen in.
+# Sabinus, a wine merchant
+Status: Approved story text; the Journal lines are a draft
+Where: Châlons
+Hint: His wagons are stuck on the south road.
 
 ## Scene
-Three wagons stand nose to tail where the road dips. Under them the old culvert has given way, and the road has become a pond with a cart in it. A heavy man in a good cloak is shouting at oxen who do not care.
+Three wagons stand nose to tail at a culvert that has fallen in. Sabinus is shouting at the hole.
 
-"Forty years this drain worked," says Faustus. "Nobody has cleared it since the soldiers left. Nobody does anything." He looks at your satchel. "Imperial post? Then you know roads. Help me."
+"Forty years this road drained itself. There was a gang for it. There was a man with a list!" He sees your boots, and knows a road man. "You. What did they do, when this happened?"
 
-## Choice: Put your shoulder to the wheels
+You know exactly what they did. You watched them do it a hundred times.
+
+## Choice: Put your shoulder to it
 Cost: 1 day
 Gain: A Debt Owed
-Journal: Spent a day freeing Faustus's wagons from a broken culvert. He owes me a turn.
+Journal: Dug out a fallen culvert for Sabinus's wagons. He owes me.
 
-You show his drovers how the culvert ran, and where to lay brushwood so the wheels bite. It is dark before the last wagon is out, and you are mud to the waist.
+You dig beside his carters until dark and again at dawn, and the first wagon goes over on a bed of rubble and vine stakes. Sabinus grips your arm. "Troyes, Auxerre, anywhere my wagons go. Say my name and you'll ride or eat."
 
-Faustus clasps your hand in both of his. "Faustus pays what he owes," he says. "Ask for me anywhere in Burgundy."
+## Choice: Take charge of the repair
+Requires bearing: pride
+Gain: A Debt Owed
+Journal: Mended the culvert as the road gangs did. Sabinus owes me.
 
-## Choice: Sell him your advice and walk on
-Gain: 1 coin
-Journal: Told a stuck merchant how to free his wagons. One coin.
+You give orders and, to your surprise, they are obeyed. Stone from the fallen parapet, laid crosswise, the way the gangs did it. By noon the wagons roll. For one morning this was a Roman road. Sabinus says he owes you. You barely hear him.
 
-You tell him where to cut the brushwood and how to lay it. He gives you a coin as if it hurt him, and you leave him shouting at the oxen in a slightly different way.
+## Choice: Wish him luck
+Journal: Left Sabinus shouting at the hole in the road.
 
-## Choice: Walk on
-Journal: Passed a merchant stuck in a broken culvert.
-
-His voice follows you a long way down the empty road.
+He has already gone back to shouting at the hole.
