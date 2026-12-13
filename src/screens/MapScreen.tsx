@@ -2,7 +2,7 @@ import { useEffect } from 'preact/hooks';
 import { BreadIcon, DayIcon } from '../art/Icons';
 import { RoadMap } from '../art/RoadMap';
 import { content } from '../content/content';
-import { findLeg, legsFrom, type Leg, type StopId } from '../game/road';
+import { START, findLeg, legsFrom, type Leg, type StopId } from '../game/road';
 import { HUNGER_EXTRA_DAYS, wouldBeHungry, type Journey } from '../game/rules';
 import { Status } from './Status';
 
@@ -96,7 +96,7 @@ function Choices({ journey, legs, onPick, onBackToStop }: { journey: Journey; le
           </button>
         ))}
         <button class="btn quiet" onClick={onBackToStop}>
-          Back to {names[journey.stop].latin}
+          {journey.stop === START ? 'Back to the introduction' : `Back to ${names[journey.stop].latin}`}
         </button>
       </div>
     </>

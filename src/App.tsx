@@ -1,8 +1,10 @@
 import { useLayoutEffect, useState } from 'preact/hooks';
-import { findLeg, type Leg, type StopId } from './game/road';
+import { START, findLeg, type Leg, type StopId } from './game/road';
+import { content } from './content/content';
 import { newJourney, travel, type Journey } from './game/rules';
 import { clear, load, save, type GameView, type View } from './game/save';
 import { ConfirmNew } from './screens/ConfirmNew';
+import { Intro } from './screens/Intro';
 import { MapScreen } from './screens/MapScreen';
 import { Stop } from './screens/Stop';
 import { Title } from './screens/Title';
@@ -33,11 +35,11 @@ export function App() {
     clear(storage);
     setWalking(null);
     setJourney(newJourney());
-    setView({ screen: 'stop' });
+    setView({ screen: 'intro', page: 0 });
   };
 
   const toTitle = () => {
-    if (view.screen === 'stop' || view.screen === 'map') setView({ screen: 'title', back: view });
+    if (view.screen === 'stop' || view.screen === 'map' || view.screen === 'intro') setView({ screen: 'title', back: view });
     else setView({ screen: 'title', back: { screen: 'stop' } });
   };
 
@@ -81,15 +83,24 @@ export function App() {
         onPreview={(s) => go(s ? { screen: 'map', preview: s } : { screen: 'map' })}
         onSetOut={setOut}
         onArrived={() => {}}
-        onBackToStop={() => go({ screen: 'stop' })}
+        onBackToStop={() => go(journey.stop === START ? { screen: 'intro', page: content.intro.length - 1 } : { screen: 'stop' })}
         onTitle={toTitle}
       />
     );
+  } else if (view.screen === 'intro' || journey.stop === START) {
+    // Soissons is told by the introduction (an older save may still point at its stop page).
+    const page = view.screen === 'intro' ? view.page : content.intro.length - 1;
+    screen = <Intro page={page} onPage={(n) => go({ screen: 'intro', page: n })} onDone={() => go({ screen: 'map' })} />;
   } else {
     screen = <Stop journey={journey} onMap={() => go({ screen: 'map' })} onTitle={toTitle} onNewJourney={startJourney} />;
   }
 
-  const key = walking || view.screen === 'map' ? 'map' : `${view.screen}-${journey?.stop}`;
+  const key =
+    walking || view.screen === 'map'
+      ? 'map'
+      : view.screen === 'intro'
+        ? `intro-${view.page}`
+        : `${view.screen}-${journey?.stop}`;
   return (
     <main class="page" key={key}>
       {screen}

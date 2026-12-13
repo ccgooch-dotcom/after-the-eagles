@@ -46,3 +46,23 @@ A short, plain-language record of what was built and what was decided.
 - Found while testing: the back way needs 9 bread in total, one more than he can carry, so it always needs one purchase on the way. This seems right (the back way is meant to cost more food) and will matter once markets exist.
 - At Autun the hunger note is not shown, since the journey is over.
 - The prologue (Milestone 4) will replace the Soissons page; for now Soissons has a short arrival page.
+
+## The introduction (December 2026)
+
+**Built**
+
+- The owner's approved story script is saved as `docs/STORY.md`, the source for all approved writing.
+- The six-page introduction at Soissons is in the game, copied word for word into `content/intro.md`. An automated check makes sure the game's copy and the script stay identical.
+- New Journey now opens the introduction. Each page has Next (and Back from page 2), and the last page's [Set out] goes to the map. Your page is saved, like everything else.
+- *Remembered speech* shows in italics.
+
+**Decided**
+
+- This is the prologue from Milestone 4, brought forward because the owner supplied the approved text. It replaces the placeholder Soissons page from Milestone 1, which has been removed.
+- When pasted, the script lost its italics. "You carry letters for a dead man." on page 3 is set in italics, as the only remembered speech. Confirmed by the owner.
+- Pages without a [button] in the script use "Next". Confirmed by the owner.
+- From the map at Soissons, the button under the roads reads "Back to the introduction" and returns to its last page.
+
+### Change after review
+
+- At the owner's request, the main buttons (Next, Set out, Look at the map, Begin again, New Journey at the end) now have the wax-seal look: terracotta wax with grain, an uneven pressed edge, the ring left by a stamp, and stamped capitals. Quieter buttons (Back, Keep my journey, the road choices) stay parchment, so the main choice stands out.
