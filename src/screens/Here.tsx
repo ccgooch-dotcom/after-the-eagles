@@ -1,7 +1,8 @@
 // What he can do at a stop: call on one of two people, or visit the market. Two actions, then no more.
 import { BreadIcon, CoinIcon } from '../art/Icons';
-import { content, encounterById, world } from '../content/content';
-import { askingAbout, breadPrice, canAsk, canCallOn, maxPurchase, type Journey } from '../game/rules';
+import { LETTER_TEXT, content, encounterById, world } from '../content/content';
+import { askingAbout, breadPrice, canAsk, canCallOn, canDeliver, letterHere, maxPurchase, type Journey } from '../game/rules';
+import type { LetterId } from '../game/crossings';
 import { crossingInSentence } from './journalText';
 import { Rich } from './Rich';
 import { Status } from './Status';
@@ -9,6 +10,7 @@ import { Status } from './Status';
 interface Props {
   journey: Journey;
   onCall: (encounter: string) => void;
+  onDeliver: (letter: LetterId) => void;
   onAsk: () => void;
   onMarket: () => void;
   onReread: () => void;
@@ -19,11 +21,12 @@ interface Props {
 
 const COUNT = ['nothing more', 'one more thing', 'two things'];
 
-export function Here({ journey, onCall, onAsk, onMarket, onReread, onMap, onTitle, onSatchel }: Props) {
+export function Here({ journey, onCall, onDeliver, onAsk, onMarket, onReread, onMap, onTitle, onSatchel }: Props) {
   const text = content.stops[journey.stop];
   const price = breadPrice(world, journey.stop);
   const left = journey.actionsLeft;
   const asking = askingAbout(journey);
+  const letter = letterHere(journey, world);
 
   return (
     <div class="screen">
@@ -47,6 +50,14 @@ export function Here({ journey, onCall, onAsk, onMarket, onReread, onMap, onTitl
       </div>
 
       <nav class="actions">
+        {letter && (
+          <button class="btn choice letter" disabled={!canDeliver(journey, world, letter)} onClick={() => onDeliver(letter)}>
+            <span class="choice-name">
+              Deliver {LETTER_TEXT[letter].called}
+              <small>To {content.letterStories[letter].addressee}</small>
+            </span>
+          </button>
+        )}
         {journey.offers.map((id) => {
           const e = encounterById(id);
           if (!e) return null;
@@ -54,7 +65,7 @@ export function Here({ journey, onCall, onAsk, onMarket, onReread, onMap, onTitl
           return (
             <button class="btn choice person" disabled={!canCallOn(journey, id)} onClick={() => onCall(id)}>
               <span class="choice-name">
-                {called ? `Called on: ${e.name}` : `Call on ${e.name}`}
+                {called ? `Called on: ${inName(e.name)}` : `Call on ${inName(e.name)}`}
                 <small>{e.hint}</small>
               </span>
             </button>
@@ -101,4 +112,9 @@ export function Here({ journey, onCall, onAsk, onMarket, onReread, onMap, onTitl
       </nav>
     </div>
   );
+}
+
+/** A name after "Call on": "a girl at the well", but "Marcellinus". */
+function inName(name: string): string {
+  return name.replace(/^(A|An|The) /, (m) => m.toLowerCase());
 }

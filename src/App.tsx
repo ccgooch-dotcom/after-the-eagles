@@ -1,11 +1,19 @@
 import { useLayoutEffect, useState } from 'preact/hooks';
 import { content, encounterById, world } from './content/content';
-import { START, crossingOn, findLeg, type Leg, type StopId } from './game/road';
+import { END, START, crossingOn, findLeg, type Leg, type StopId } from './game/road';
 import {
   askAboutRoad,
   buyBread,
   canCallOn,
+  canDeliver,
+  carryMemory,
+  chooseOwnLetter,
   crossBy,
+  deliver,
+  deliveryChoices,
+  fateOf,
+  nextAtEnd,
+  pendingMemory,
   newJourney,
   returnToMilestone,
   settleFavour,
@@ -17,16 +25,19 @@ import { clear, load, save, type GameView, type View } from './game/save';
 import { Asked } from './screens/Asked';
 import { ConfirmNew } from './screens/ConfirmNew';
 import { Crossing } from './screens/Crossing';
+import { Ending } from './screens/Ending';
 import { Epitaph } from './screens/Epitaph';
 import { Here } from './screens/Here';
 import { Intro } from './screens/Intro';
 import { Journal } from './screens/Journal';
 import { MapScreen } from './screens/MapScreen';
 import { Market } from './screens/Market';
+import { Memory } from './screens/Memory';
 import { Satchel } from './screens/Satchel';
 import { Scene } from './screens/Scene';
 import { Stop } from './screens/Stop';
 import { Title } from './screens/Title';
+import { Unsent } from './screens/Unsent';
 
 const storage = window.localStorage;
 
@@ -68,11 +79,23 @@ export function App() {
     }
   };
 
+  /** Arriving at a stop: its memory first, if one waits there, then the stop itself. */
+  const arrival = (j: Journey): GameView => {
+    const memory = pendingMemory(j, world);
+    return memory ? { screen: 'memory', id: memory.id } : { screen: 'stop' };
+  };
+
   /** Walk a leg, showing the road drawn on the map, then the new stop. */
   const walkTo = (before: Journey, after: Journey, to: StopId) => {
     setWalking({ leg: findLeg(before.stop, to)!, before });
     setJourney(after);
-    setView({ screen: 'stop' });
+    setView(arrival(after));
+  };
+
+  /** At Autun, after the stop's pages and after each step: the will, his own letter, then the ending. */
+  const atEnd = (j: Journey): GameView => {
+    const next = nextAtEnd(j, world);
+    return next.step === 'deliver' ? { screen: 'delivery', letter: next.letter } : next.step === 'own letter' ? { screen: 'unsent' } : { screen: 'ending' };
   };
 
   const setOut = (to: StopId) => {
@@ -114,10 +137,92 @@ export function App() {
         crossing={crossing}
         milestone={journey.milestone ? content.stops[journey.milestone.stop].latin : undefined}
         onReturn={() => {
-          setJourney(returnToMilestone(journey));
-          go({ screen: 'stop' });
+          const back = returnToMilestone(journey);
+          setJourney(back);
+          go(arrival(back));
         }}
         onNewJourney={() => setView({ screen: 'confirmNew' })}
+      />
+    );
+  } else if (view.screen === 'memory' && content.memories.some((m) => m.id === view.id)) {
+    const memory = content.memories.find((m) => m.id === view.id)!;
+    const chosen = journey.memories.find((m) => m.id === memory.id)?.bearing;
+    screen = (
+      <Memory
+        journey={journey}
+        memory={memory}
+        page={view.page}
+        chosen={view.chosen ? chosen : undefined}
+        onPage={(n) => go({ screen: 'memory', id: memory.id, page: n })}
+        onCarry={(b) => {
+          if (!chosen) setJourney(carryMemory(journey, world, memory.id, b));
+          go({ screen: 'memory', id: memory.id, chosen: true });
+        }}
+        onDone={() => go({ screen: 'stop' })}
+        onTitle={toTitle}
+      />
+    );
+  } else if (view.screen !== 'satchel' && view.screen !== 'journal' && pendingMemory(journey, world)) {
+    // A memory waits here that has not been met (an older save, say): it comes first.
+    const memory = pendingMemory(journey, world)!;
+    screen = (
+      <Memory
+        journey={journey}
+        memory={memory}
+        onPage={(n) => go({ screen: 'memory', id: memory.id, page: n })}
+        onCarry={(b) => {
+          setJourney(carryMemory(journey, world, memory.id, b));
+          go({ screen: 'memory', id: memory.id, chosen: true });
+        }}
+        onDone={() => go({ screen: 'stop' })}
+        onTitle={toTitle}
+      />
+    );
+  } else if (view.screen === 'delivery' && (view.choice !== undefined || canDeliver(journey, world, view.letter))) {
+    const story = content.letterStories[view.letter];
+    const choices = deliveryChoices(journey, world, view.letter);
+    const encounter = {
+      id: story.id,
+      name: story.title.replace(/^[IVX]+\. /, ''),
+      hint: '',
+      where: [story.where],
+      scene: story.scenes[fateOf(journey, world, view.letter)],
+      choices,
+    };
+    const chosenIndex = view.choice === undefined ? undefined : choices.findIndex((c) => c.label === view.choice);
+    const letter = view.letter;
+    screen = (
+      <Scene
+        journey={journey}
+        encounter={encounter}
+        chosen={chosenIndex !== undefined && chosenIndex >= 0 ? chosenIndex : undefined}
+        onChoose={(i) => {
+          setJourney(deliver(journey, world, letter, choices[i].label));
+          go({ screen: 'delivery', letter, choice: choices[i].label });
+        }}
+        onLetGo={() => {}}
+        onDone={() => go(journey.stop === END ? atEnd(journey) : { screen: 'here' })}
+        onTitle={toTitle}
+      />
+    );
+  } else if (view.screen === 'unsent' && journey.finished) {
+    screen = (
+      <Unsent
+        journey={journey}
+        onChoose={(label) => setJourney(chooseOwnLetter(journey, world, label))}
+        onDone={() => go(atEnd(journey))}
+        onTitle={toTitle}
+        onSatchel={openSatchel}
+      />
+    );
+  } else if (view.screen === 'ending' && journey.finished && journey.unsent !== undefined) {
+    screen = (
+      <Ending
+        journey={journey}
+        page={view.page}
+        onPage={(n) => go({ screen: 'ending', page: n })}
+        onNewJourney={startJourney}
+        onTitle={toTitle}
       />
     );
   } else if (view.screen === 'satchel') {
@@ -196,6 +301,7 @@ export function App() {
           go({ screen: 'asked', crossing: res.crossing, group: res.group });
         }}
         onCall={(id) => go({ screen: 'scene', encounter: id })}
+        onDeliver={(l) => go({ screen: 'delivery', letter: l })}
         onMarket={() => go({ screen: 'market' })}
         onReread={() => go({ screen: 'stop' })}
         onMap={() => go({ screen: 'map' })}
@@ -251,7 +357,7 @@ export function App() {
         onMap={() => go({ screen: 'map' })}
         onTitle={toTitle}
         onSatchel={openSatchel}
-        onNewJourney={startJourney}
+        onGoOn={() => go(atEnd(journey))}
       />
     );
   }
@@ -268,6 +374,14 @@ export function App() {
               `crossing-${view.way ?? ''}-${view.beat === undefined ? `${view.letter ?? ''}${view.confirmed ?? ''}` : 'beats'}`
             : view.screen === 'stop'
               ? `stop-${journey?.stop}-${view.page ?? 0}`
+              : view.screen === 'memory'
+                ? `memory-${view.id}-${view.page ?? 0}-${view.chosen ?? ''}`
+                : view.screen === 'delivery'
+                  ? `delivery-${view.letter}-${view.choice ?? ''}`
+                  : view.screen === 'unsent'
+                    ? `unsent-${journey?.unsent ?? ''}`
+                    : view.screen === 'ending'
+                      ? `ending-${view.page ?? 0}`
               : `${view.screen}-${journey?.stop}-${journey?.dead ?? ''}`;
   return (
     <main class="page" key={key}>

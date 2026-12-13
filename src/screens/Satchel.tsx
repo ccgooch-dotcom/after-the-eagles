@@ -50,14 +50,12 @@ export function Satchel({ journey, onJournal, onBack }: Props) {
           {content.letters.map((l, i) => {
             const state = i < LETTER_IDS.length ? journey.letters[LETTER_IDS[i]] : 'carried';
             return (
-              <li class={state === 'carried' ? '' : 'gone'}>
+              <li class={state === 'carried' && !(i >= LETTER_IDS.length && journey.unsent) ? '' : 'gone'}>
                 <LetterIcon />
                 <span>
                   <b>{l.title}</b>
                   <small>{l.text}</small>
-                  {state !== 'carried' && (
-                    <small class="fate">{content.messages.letterGivenUp.replace('{crossing}', crossingInSentence(state))}</small>
-                  )}
+                  {fateLine(journey, i) && <small class="fate">{fateLine(journey, i)}</small>}
                 </span>
               </li>
             );
@@ -74,4 +72,16 @@ export function Satchel({ journey, onJournal, onBack }: Props) {
       </nav>
     </div>
   );
+}
+
+/** What has become of a letter, if anything yet: settled with its addressee, given up, or (his own) decided. */
+function fateLine(journey: Journey, i: number): string | undefined {
+  if (i >= LETTER_IDS.length) {
+    return journey.unsent ? content.ending.ownChoices.find((c) => c.label === journey.unsent)?.journal : undefined;
+  }
+  const id = LETTER_IDS[i];
+  const state = journey.letters[id];
+  if (state === 'carried') return undefined;
+  if (state === 'settled') return content.letterStories[id].choices.find((c) => c.label === journey.outcomes[id])?.journal;
+  return content.messages.letterGivenUp.replace('{crossing}', crossingInSentence(state));
 }

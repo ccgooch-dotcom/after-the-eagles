@@ -140,3 +140,25 @@ The owner sent the next part of the story script. It is saved as `docs/STORY.md`
 - The asking passage at Châlons is 93 words, a little over the 90-word page guideline. It is approved text, so the limit for these passages is now 100 words.
 - The script gives no journal lines, and no labels for the two buttons under "Are you certain?". Drafts for these are in `docs/REVIEW.md`.
 - Châlons is now called Durocatalaunum, as in the script (it was Catalaunum).
+
+## Milestone 4: The satchel and the past
+
+**New**
+
+- **Memories.** At Reims, Châlons, the Villa, Troyes and Auxerre a memory comes first, before the arrival pages: two pages, then "How do you carry this?" with three answers (with pride, with shame, with grief), each with its own closing passage. Reims, Châlons and the Villa use the script's memories, word for word. Flavia at Troyes and the news from Italy at Auxerre are drafts.
+- **Bearing.** The way he carries most of his memories is his bearing. It colours how arrivals are written in the journal, opens the two choices that waited for it (Cotta's ferry with grief, the culvert repair with pride), and changes the ending.
+- **The letters have fates.** Each journey secretly picks one of two fates for each letter. At Troyes the tribune has either sworn to the Franks or died; at Auxerre the student is alive or dead; at Autun the nephew is a clerk at court or a monk. Delivering a letter is one of the stop's actions, with two to five choices: deliver it, keep it back, or burn it.
+- **Knowledge.** Having visited the Villa, and having asked the family there how they came by the house, open extra choices when handing over the will.
+- **Autun.** Autun is now told in two pages. Then the will (if he still has it), then his own letter to his son (send it north, keep it, or burn it), then three pages of ending put together from the journey: how he arrived (by bearing) and how long it took, what became of each letter, and afterwards.
+- **The satchel** shows what became of each letter.
+
+**Decided**
+
+- A letter he keeps back at its addressee's door counts as settled: it stays in the satchel, but can no longer be given up at a crossing.
+- The will is always taken to the nephew at Autun if he still has it, so it has no "never delivered" ending.
+- Someone who reached Autun without carrying any memory one way or another would end in grief. In practice every journey meets at least one memory.
+- The draft names: the student at Auxerre is Lucius; the nephew is Aurelius Probus (Brother Probus at the monastery).
+- The memory at Châlons has a 97-word page, so memory pages may be up to 100 words, as with the asking passages.
+- The old "The road so far" passage at Autun is gone; the ending replaces it.
+- Saves from Milestone 3 carry over: the letters get their fates from the journey's seed, no memories are met yet, and a journey that has passed the Villa remembers seeing it. If a memory is waiting at the stop he was saved at, it plays when he returns.
+- All of the new text that is not in the script is gathered in `docs/REVIEW.md`, Parts 1 to 4.

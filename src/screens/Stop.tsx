@@ -1,6 +1,6 @@
 import { content } from '../content/content';
 import { Rich } from './Rich';
-import { daysOnRoad, hasActions, type Journey } from '../game/rules';
+import { hasActions, type Journey } from '../game/rules';
 import { Status } from './Status';
 
 interface Props {
@@ -12,10 +12,11 @@ interface Props {
   onMap: () => void;
   onTitle: () => void;
   onSatchel: () => void;
-  onNewJourney: () => void;
+  /** At the end of the road: on to the last letters and the ending. */
+  onGoOn: () => void;
 }
 
-export function Stop({ journey, page = 0, onPage, onLookAround, onMap, onTitle, onSatchel, onNewJourney }: Props) {
+export function Stop({ journey, page = 0, onPage, onLookAround, onMap, onTitle, onSatchel, onGoOn }: Props) {
   const text = content.stops[journey.stop];
   const canAct = hasActions(journey.stop) && !journey.finished;
   const paged = text.pages.length > 0;
@@ -71,16 +72,6 @@ export function Stop({ journey, page = 0, onPage, onLookAround, onMap, onTitle, 
           </>
         )}
 
-        {journey.finished && (
-          <section class="layer end">
-            <p class="ornament" aria-hidden="true">
-              ❧
-            </p>
-            {content.messages.roadSoFar.map((p) => (
-              <p>{p.replace('{days}', String(daysOnRoad(journey)))}</p>
-            ))}
-          </section>
-        )}
       </article>
 
       {paged && text.pages.length > 1 && (
@@ -101,14 +92,9 @@ export function Stop({ journey, page = 0, onPage, onLookAround, onMap, onTitle, 
             Next
           </button>
         ) : journey.finished ? (
-          <>
-            <button class="btn primary" onClick={onNewJourney}>
-              New Journey
-            </button>
-            <button class="btn" onClick={onTitle}>
-              Title
-            </button>
-          </>
+          <button class="btn primary" onClick={onGoOn}>
+            Go on
+          </button>
         ) : canAct ? (
           <button class="btn primary" onClick={onLookAround}>
             Look around

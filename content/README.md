@@ -7,6 +7,9 @@ All the story text in the game lives in this folder, as plain text. You can read
 - `legs.md`: the one line of rumour shown for each leg of the road.
 - `encounters/`: one file per person on the road. See below.
 - `favours.md` and `letters.md`: the descriptions shown in the satchel.
+- `memories/`: one file per memory, met on arriving at its stop, before the arrival pages. See below.
+- `letters/`: one file per letter you carry for others: delivering it, and its line in the ending. See below.
+- `ending.md`: your own letter at Autun, and the pieces the last pages are put together from. See below.
 - `messages.md`: short passages used in several places, such as arriving hungry, and the wording of automatic journal lines.
 
 A file marked `Status: Draft` has not yet been approved. Approved text is copied word for word from `docs/STORY.md`. Everything not yet approved is gathered for reading in `docs/REVIEW.md`.
@@ -32,7 +35,8 @@ What happens when you call on them. 90 words or fewer.
 Cost: 2 bread, 1 day              (shown on the button before choosing; can also name a favour)
 Gain: The Bishop's Seal           (or amounts like 2 coin, 1 bread; not shown before choosing)
 Requires: The Old Warrant         (the choice only appears with this favour)
-Requires bearing: grief           (the choice only appears with this bearing, from Milestone 4)
+Requires bearing: grief           (the choice only appears when this is his bearing)
+Sets knowledge: the old master left of his own accord   (he comes to know this by taking the choice)
 Journal: The line added to the journal.
 
 What happens. 90 words or fewer.
@@ -68,3 +72,54 @@ A crossing with a letter way may add `## If he gives up the Summons`, `## If he 
 A stop is told either in arrival pages (`## Page 1`, `## Page 2`, one screen each) or in the two layers `## Under Rome` and `## Now`. A page can have an alternative for when a letter has gone: `## Page 2 (if the Will was lost at the bridge)`.
 
 Every stop with actions has `## Asking about the road`. Its first line, `Reveals: ...`, names the way through the next crossing that it tells of. `## At the market` is shown on the market page (or, where there is no market, under the stop's actions).
+
+
+## How a memory file is laid out
+
+```
+# The memory's title
+Where: Troyes                     (the stop it is met at; one memory per stop)
+
+## Page 1
+## Page 2                         (the last page ends with "How do you carry this?")
+
+## With pride
+Journal: The line added to the journal.
+
+The closing passage.
+
+## With shame
+## With grief
+```
+
+His **bearing** is the way he has carried most of his memories; a tie goes to the most recent. It colours his arrivals in the journal, opens some choices (`Requires bearing:`), and changes the ending.
+
+## How a letter file is laid out
+
+```
+# I. The Commander's Summons      (the same title as in letters.md)
+Where: Troyes                     (where it is delivered)
+Addressee: Decentius, tribune of the garrison
+Fates: sworn, dead                (two fates; each journey picks one in secret)
+
+## Scene: sworn                   (what he finds, for each fate)
+
+## Choice: sworn: The button label
+Requires knowledge: saw who lives on the estate   (optional: only appears once he knows this)
+Journal: The line added to the journal.
+Ending: The letter's line on the ending's last pages.
+
+What happens.
+
+## Ending: given up at the Marne
+## Ending: left at the frontier
+## Ending: never delivered        (not for a letter delivered at Autun, which is always delivered there)
+```
+
+Each fate has two to five choices, and at least two of them are always open to him. Delivering a letter takes one of the stop's actions, except at Autun.
+
+Things he can come to know: "saw who lives on the estate" (from visiting the Villa) and "the old master left of his own accord" (from Hildegund).
+
+## How the ending is laid out
+
+`ending.md` has `## Your own letter` and a `## Choice: ...` for each thing he can do with it. Then the pieces of the last pages: `## Opening: pride` (and shame, grief), `## Days: 17 or fewer` (18 to 22, 23 or more, with `{days}` filled in), `## Afterwards: <choice>, with <bearing>` for every pairing, and `## The last line`. The game is not built unless every pairing is there.

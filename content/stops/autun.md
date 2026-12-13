@@ -1,10 +1,12 @@
 # Augustodunum
 Modern name: Autun
 
-## Under Rome
-The town that took the name of the first emperor. Its schools taught rhetoric to the sons of all Gaul, and its theatre was one of the largest in the provinces.
+## Page 1
+Augustodunum lies in a fold of the hills, behind walls too long for the people left inside them. It was the town of schools once. Half of Gaul sent its sons here to learn to speak like Romans.
 
-## Now
-The walls are too long for the people left inside them. The Burgundian officials keep the old forms: a clerk, a seal, a register.
+The theatre is a quarry now. One of the schools is a church.
 
-For the first time in many days, someone asks your name and writes it down correctly.
+## Page 2
+The Burgundians keep the old forms: a clerk, a seal, a register. At the gate a man asks your name and writes it down correctly, the first in many days.
+
+*Aurelius Paulinus, of the public post.* He does not look up at the words. You find that you do not mind.

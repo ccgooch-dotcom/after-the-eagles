@@ -1,6 +1,7 @@
 // The rules of the journey. Plain functions with no screen code, so they can be tested directly.
 import { LETTER_IDS, type Crossing, type LetterId, type Way } from './crossings';
-import type { Choice, Encounter } from './encounters';
+import { BEARINGS, type Bearing, type Choice, type Encounter } from './encounters';
+import type { LetterStory, Memory } from './story';
 import { MAX_FAVOURS, favourInSentence, type FavourId } from './favours';
 import { END, START, STOPS, crossingOn, findLeg, legsFrom, nextCrossing, type CrossingId, type StopId } from './road';
 
@@ -12,15 +13,18 @@ export const OFFERS_PER_STOP = 2;
 
 /** One line of the journal, kept as plain facts; the words come from the story files when shown. */
 export type JournalEntry =
-  | { day: number; kind: 'arrive'; stop: StopId; hungry: boolean }
+  | { day: number; kind: 'arrive'; stop: StopId; hungry: boolean; bearing?: Bearing }
   | { day: number; kind: 'buy'; stop: StopId; bread: number; coin: number }
   | { day: number; kind: 'choice'; encounter: string; choice: number }
   | { day: number; kind: 'drop'; favour: FavourId }
   | { day: number; kind: 'ask'; crossing: CrossingId; group?: string }
-  | { day: number; kind: 'cross'; crossing: CrossingId; way: string; letter?: LetterId };
+  | { day: number; kind: 'cross'; crossing: CrossingId; way: string; letter?: LetterId }
+  | { day: number; kind: 'memory'; memory: string; bearing: Bearing }
+  | { day: number; kind: 'deliver'; letter: LetterId; choice: string }
+  | { day: number; kind: 'unsent'; choice: string };
 
-/** Where a letter is: still in the satchel, or given up at a crossing. */
-export type LetterState = 'carried' | CrossingId;
+/** Where a letter is: still in the satchel, given up at a crossing, or settled with its addressee (see outcomes). */
+export type LetterState = 'carried' | CrossingId | 'settled';
 
 export interface Journey {
   stop: StopId;
@@ -55,6 +59,16 @@ export interface Journey {
   askedHere: boolean;
   /** He was hanged at a crossing. The journey can only go back to the last milestone. */
   dead: boolean;
+  /** Each letter's fate (which of its two), chosen secretly when the journey begins. */
+  fates: Record<LetterId, 0 | 1>;
+  /** The memories he has met, and how he chose to carry each, in order. */
+  memories: { id: string; bearing: Bearing }[];
+  /** Things he has come to know on the road. */
+  knowledge: string[];
+  /** For each letter he settled with its addressee, the choice he made (its label). */
+  outcomes: Partial<Record<LetterId, string>>;
+  /** What he did with his own letter, at Autun. */
+  unsent?: string;
   /** The journey as it was when he arrived at the current stop: where he returns to after a death. */
   milestone?: Journey;
 }
@@ -67,6 +81,10 @@ export interface World {
   crossings: Record<CrossingId, Crossing>;
   /** The way through (its group) that asking about the road tells of, at each stop. */
   asks: Partial<Record<StopId, string>>;
+  memories: Memory[];
+  letterStories: Record<LetterId, LetterStory>;
+  /** The choices for his own letter, at Autun. */
+  ownLetterChoices: string[];
 }
 
 export function newJourney(seed: number = Math.floor(Math.random() * 2 ** 31)): Journey {
@@ -90,7 +108,34 @@ export function newJourney(seed: number = Math.floor(Math.random() * 2 ** 31)): 
     known: { marne: [], march: [] },
     askedHere: false,
     dead: false,
+    fates: chooseFates(seed),
+    memories: [],
+    knowledge: [],
+    outcomes: {},
   };
+}
+
+/** Each letter's fate, from the journey's seed: the same letter can be a different problem next time. */
+export function chooseFates(seed: number): Record<LetterId, 0 | 1> {
+  const rnd = random(seed ^ 0x5bd1e995);
+  return Object.fromEntries(LETTER_IDS.map((l) => [l, rnd() < 0.5 ? 0 : 1])) as Record<LetterId, 0 | 1>;
+}
+
+/** Things he comes to know just by arriving somewhere. */
+const KNOWN_ON_ARRIVAL: Partial<Record<StopId, string>> = { villa: 'saw who lives on the estate' };
+
+/** His dominant bearing: the one chosen most often, ties going to the most recent. None before his first memory. */
+export function dominantBearing(j: Journey): Bearing | undefined {
+  let best: Bearing | undefined;
+  let bestCount = 0;
+  j.memories.forEach((m) => {
+    const count = j.memories.filter((x) => x.bearing === m.bearing).length;
+    if (count >= bestCount) {
+      best = m.bearing;
+      bestCount = count;
+    }
+  });
+  return best;
 }
 
 /** Would this leg leave him hungry? True exactly when it costs more bread than he has. */
@@ -121,6 +166,8 @@ export function travel(j: Journey, to: StopId, world?: World): Journey {
   if (!leg) throw new Error(`No road from ${j.stop} to ${to}`);
   const hungry = leg.provisions > j.provisions;
   const day = j.day + leg.days + (hungry ? HUNGER_EXTRA_DAYS : 0);
+  const bearing = dominantBearing(j);
+  const learned = KNOWN_ON_ARRIVAL[to];
   const arrived: Journey = {
     ...j,
     stop: to,
@@ -134,7 +181,8 @@ export function travel(j: Journey, to: StopId, world?: World): Journey {
     called: [],
     marketUsed: false,
     askedHere: false,
-    journal: [...j.journal, { day, kind: 'arrive', stop: to, hungry }],
+    journal: [...j.journal, bearing ? { day, kind: 'arrive', stop: to, hungry, bearing } : { day, kind: 'arrive', stop: to, hungry }],
+    knowledge: learned && !j.knowledge.includes(learned) ? [...j.knowledge, learned] : j.knowledge,
     milestone: undefined,
   };
   const drawn = world && hasActions(to) ? drawOffers(arrived, world.encounters) : [];
@@ -218,7 +266,8 @@ export function drawOffers(j: Journey, encounters: Encounter[]): string[] {
 
 /** Can this choice be seen at all? (Some appear only with a certain favour.) */
 export function isVisible(j: Journey, choice: Choice): boolean {
-  if (choice.requiresBearing) return false; // bearing arrives with the memories, in Milestone 4
+  if (choice.requiresBearing && choice.requiresBearing !== dominantBearing(j)) return false;
+  if (choice.requiresKnowledge && !j.knowledge.includes(choice.requiresKnowledge)) return false;
   return choice.requires.every((f) => j.favours.includes(f));
 }
 
@@ -265,6 +314,7 @@ export function takeChoice(j: Journey, encounter: Encounter, index: number): Cho
     favours,
     actionsLeft: j.actionsLeft - 1,
     called: [...j.called, encounter.id],
+    knowledge: choice.setsKnowledge && !j.knowledge.includes(choice.setsKnowledge) ? [...j.knowledge, choice.setsKnowledge] : j.knowledge,
     journal: [...j.journal, { day, kind: 'choice', encounter: encounter.id, choice: index }],
   };
   return { journey, pendingFavour };
@@ -446,4 +496,89 @@ export function crossBy(j: Journey, world: World, to: StopId, wayLabel: string, 
     journal: [...j.journal, letter ? { day, kind: 'cross', crossing: id, way: way.label, letter } : { day, kind: 'cross', crossing: id, way: way.label }],
   };
   return travel(crossed, to, world);
+}
+
+// ---------- Memories ----------
+
+/** The memory waiting at this stop, if he has not met it yet. It plays before the arrival pages. */
+export function pendingMemory(j: Journey, world: World): Memory | undefined {
+  if (j.dead) return undefined;
+  return world.memories.find((m) => m.where === j.stop && !j.memories.some((x) => x.id === m.id));
+}
+
+/** Choose how he carries a memory. This takes no action. */
+export function carryMemory(j: Journey, world: World, id: string, bearing: Bearing): Journey {
+  const memory = pendingMemory(j, world);
+  if (!memory || memory.id !== id) throw new Error(`The memory ${id} is not waiting here`);
+  if (!BEARINGS.includes(bearing)) throw new Error(`No bearing ${bearing}`);
+  return {
+    ...j,
+    memories: [...j.memories, { id, bearing }],
+    journal: [...j.journal, { day: j.day, kind: 'memory', memory: id, bearing }],
+  };
+}
+
+// ---------- Letters ----------
+
+/** The letter whose addressee is here, if he still carries it. */
+export function letterHere(j: Journey, world: World): LetterId | undefined {
+  return LETTER_IDS.find((l) => world.letterStories[l].where === j.stop && j.letters[l] === 'carried');
+}
+
+/** Can he take this letter to its addressee now? On the road it is one of the stop's actions; at Autun it is part of the end. */
+export function canDeliver(j: Journey, world: World, letter: LetterId): boolean {
+  if (j.dead || j.letters[letter] !== 'carried' || world.letterStories[letter].where !== j.stop) return false;
+  return j.stop === END || j.actionsLeft > 0;
+}
+
+/** This journey's fate for the letter. */
+export function fateOf(j: Journey, world: World, letter: LetterId): string {
+  return world.letterStories[letter].fates[j.fates[letter]];
+}
+
+/** The choices at this letter's delivery, for this journey's fate (some only appear with knowledge or a bearing). */
+export function deliveryChoices(j: Journey, world: World, letter: LetterId) {
+  const fate = fateOf(j, world, letter);
+  return world.letterStories[letter].choices.filter((c) => c.fate === fate);
+}
+
+/** Settle a letter with its addressee: deliver it, withhold it, or destroy it, as the choice says. */
+export function deliver(j: Journey, world: World, letter: LetterId, label: string): Journey {
+  if (!canDeliver(j, world, letter)) throw new Error(`Cannot deliver ${letter} now`);
+  const choice = deliveryChoices(j, world, letter).find((c) => c.label === label);
+  if (!choice) throw new Error(`No choice "${label}" for ${letter}`);
+  const reason = whyNot(j, choice);
+  if (reason) throw new Error(`Cannot take "${label}": ${reason}`);
+  const day = j.day + choice.cost.days;
+  return {
+    ...j,
+    day,
+    provisions: Math.min(MAX_PROVISIONS, Math.max(0, j.provisions - choice.cost.bread + choice.gain.bread)),
+    coin: Math.max(0, j.coin - choice.cost.coin + choice.gain.coin),
+    actionsLeft: hasActions(j.stop) ? j.actionsLeft - 1 : j.actionsLeft,
+    letters: { ...j.letters, [letter]: 'settled' },
+    outcomes: { ...j.outcomes, [letter]: label },
+    journal: [...j.journal, { day, kind: 'deliver', letter, choice: label }],
+  };
+}
+
+/** At Autun, the last choice of the journey: what he does with his own letter to his son. */
+export function chooseOwnLetter(j: Journey, world: World, label: string): Journey {
+  if (j.stop !== END || j.unsent !== undefined) throw new Error('Not now');
+  if (!world.ownLetterChoices.includes(label)) throw new Error(`No choice "${label}"`);
+  return { ...j, unsent: label, journal: [...j.journal, { day: j.day, kind: 'unsent', choice: label }] };
+}
+
+/** What comes next at Autun: the will (if he still carries it), then his own letter, then the ending. */
+export function nextAtEnd(j: Journey, world: World): { step: 'deliver'; letter: LetterId } | { step: 'own letter' } | { step: 'ending' } {
+  const letter = letterHere(j, world);
+  if (letter) return { step: 'deliver', letter };
+  if (j.unsent === undefined) return { step: 'own letter' };
+  return { step: 'ending' };
+}
+
+/** How long the journey took, for the ending: 17 days or fewer, 18 to 22, or 23 and more. */
+export function dayBand(j: Journey): 0 | 1 | 2 {
+  const days = daysOnRoad(j);
+  return days <= 17 ? 0 : days <= 22 ? 1 : 2;
 }

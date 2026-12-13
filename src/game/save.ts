@@ -3,10 +3,11 @@
 import { LETTER_IDS, type LetterId } from './crossings';
 import { FAVOUR_IDS, MAX_FAVOURS, type FavourId } from './favours';
 import { CROSSINGS, STOP_ORDER, type CrossingId, type StopId } from './road';
-import type { JournalEntry, Journey, LetterState } from './rules';
+import { BEARINGS, type Bearing } from './encounters';
+import { chooseFates, type JournalEntry, type Journey, type LetterState } from './rules';
 
 export const SAVE_KEY = 'after-the-eagles/save';
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
 /** Which screen he was looking at, so reopening the game returns to it. */
 export type GameView =
@@ -23,6 +24,13 @@ export type GameView =
    */
   | { screen: 'crossing'; to: StopId; page?: number; way?: string; letter?: LetterId; confirmed?: boolean; beat?: number }
   | { screen: 'epitaph' }
+  /** A memory, before the arrival pages: its pages, then (once chosen) the closing passage. */
+  | { screen: 'memory'; id: string; page?: number; chosen?: boolean }
+  /** Taking a letter to its addressee; once chosen, the outcome. */
+  | { screen: 'delivery'; letter: LetterId; choice?: string }
+  /** At Autun: his own letter; once chosen, what follows. */
+  | { screen: 'unsent'; chosen?: boolean }
+  | { screen: 'ending'; page?: number }
   | { screen: 'satchel'; back: GameView }
   | { screen: 'journal'; back: GameView };
 /** The title page remembers which game screen Continue goes back to. */
@@ -52,13 +60,22 @@ const isText = (v: unknown): v is string => typeof v === 'string' && v.length > 
 const isTextList = (v: unknown): v is string[] => Array.isArray(v) && v.every(isText);
 const isCrossing = (v: unknown): v is CrossingId => typeof v === 'string' && CROSSINGS.some((c) => c.id === v);
 const isLetter = (v: unknown): v is LetterId => typeof v === 'string' && (LETTER_IDS as string[]).includes(v);
-const isLetterState = (v: unknown): v is LetterState => v === 'carried' || isCrossing(v);
+const isLetterState = (v: unknown): v is LetterState => v === 'carried' || v === 'settled' || isCrossing(v);
+const isBearing = (v: unknown): v is Bearing => typeof v === 'string' && (BEARINGS as string[]).includes(v);
 
 function readEntry(e: any): JournalEntry | null {
   if (!e || !isCount(e.day)) return null;
   switch (e.kind) {
     case 'arrive':
-      return isStop(e.stop) && typeof e.hungry === 'boolean' ? { day: e.day, kind: 'arrive', stop: e.stop, hungry: e.hungry } : null;
+      if (!isStop(e.stop) || typeof e.hungry !== 'boolean') return null;
+      if (e.bearing === undefined) return { day: e.day, kind: 'arrive', stop: e.stop, hungry: e.hungry };
+      return isBearing(e.bearing) ? { day: e.day, kind: 'arrive', stop: e.stop, hungry: e.hungry, bearing: e.bearing } : null;
+    case 'memory':
+      return isText(e.memory) && isBearing(e.bearing) ? { day: e.day, kind: 'memory', memory: e.memory, bearing: e.bearing } : null;
+    case 'deliver':
+      return isLetter(e.letter) && isText(e.choice) ? { day: e.day, kind: 'deliver', letter: e.letter, choice: e.choice } : null;
+    case 'unsent':
+      return isText(e.choice) ? { day: e.day, kind: 'unsent', choice: e.choice } : null;
     case 'buy':
       return isStop(e.stop) && isCount(e.bread) && isCount(e.coin) ? { day: e.day, kind: 'buy', stop: e.stop, bread: e.bread, coin: e.coin } : null;
     case 'choice':
@@ -112,6 +129,20 @@ function readGameView(v: any, depth = 0): GameView {
     }
     case 'epitaph':
       return { screen: 'epitaph' };
+    case 'memory': {
+      if (!isText(v.id)) return { screen: 'stop' };
+      const m: GameView = { screen: 'memory', id: v.id };
+      if (isCount(v.page)) m.page = v.page;
+      if (v.chosen === true) m.chosen = true;
+      return m;
+    }
+    case 'delivery':
+      if (!isLetter(v.letter)) return { screen: 'here' };
+      return isText(v.choice) ? { screen: 'delivery', letter: v.letter, choice: v.choice } : { screen: 'delivery', letter: v.letter };
+    case 'unsent':
+      return v.chosen === true ? { screen: 'unsent', chosen: true } : { screen: 'unsent' };
+    case 'ending':
+      return isCount(v.page) ? { screen: 'ending', page: v.page } : { screen: 'ending' };
     case 'satchel':
     case 'journal':
       // Satchel and journal remember the screen they were opened from (never another satchel or journal).
@@ -159,6 +190,15 @@ function readJourney(j: any, version: number, depth = 0): Journey | null {
     dead: false,
   };
 
+  // What a journey saved before the satchel's stories existed carries on with: fates from its seed,
+  // no memories met, nothing settled. If he has been to the Villa, he saw who lives there.
+  const beforeStories = (seed: number, route: StopId[]) => ({
+    fates: chooseFates(seed),
+    memories: [] as { id: string; bearing: Bearing }[],
+    knowledge: route.includes('villa') ? ['saw who lives on the estate'] : [],
+    outcomes: {},
+  });
+
   // An older save has no milestone yet: the moment it was saved will do.
   const withMilestone = (journey: Journey): Journey => ({ ...journey, milestone: { ...journey } });
 
@@ -175,6 +215,7 @@ function readJourney(j: any, version: number, depth = 0): Journey | null {
       marketUsed: false,
       journal: [],
       ...beforeCrossings,
+      ...beforeStories(1, base.route),
     });
   }
 
@@ -202,7 +243,7 @@ function readJourney(j: any, version: number, depth = 0): Journey | null {
     marketUsed: j.marketUsed,
     journal: journal as JournalEntry[],
   };
-  if (version === 2) return withMilestone({ ...base, ...people, ...beforeCrossings });
+  if (version === 2) return withMilestone({ ...base, ...people, ...beforeCrossings, ...beforeStories(people.seed, base.route) });
 
   if (
     !j.letters ||
@@ -221,7 +262,19 @@ function readJourney(j: any, version: number, depth = 0): Journey | null {
     known: Object.fromEntries(CROSSINGS.map((c) => [c.id, [...j.known[c.id]]])) as Record<CrossingId, string[]>,
     askedHere: j.askedHere,
     dead: j.dead,
+    ...beforeStories(people.seed, base.route),
   };
+  if (version >= 4) {
+    const fatesOk = j.fates && LETTER_IDS.every((l) => j.fates[l] === 0 || j.fates[l] === 1);
+    const memoriesOk = Array.isArray(j.memories) && j.memories.every((m: any) => m && isText(m.id) && isBearing(m.bearing));
+    const outcomesOk = j.outcomes && typeof j.outcomes === 'object' && Object.entries(j.outcomes).every(([l, c]) => isLetter(l) && isText(c));
+    if (!fatesOk || !memoriesOk || !isTextList(j.knowledge) || !outcomesOk || (j.unsent !== undefined && !isText(j.unsent))) return null;
+    journey.fates = Object.fromEntries(LETTER_IDS.map((l) => [l, j.fates[l]])) as Record<LetterId, 0 | 1>;
+    journey.memories = j.memories.map((m: any) => ({ id: m.id, bearing: m.bearing }));
+    journey.knowledge = [...j.knowledge];
+    journey.outcomes = { ...j.outcomes };
+    if (j.unsent !== undefined) journey.unsent = j.unsent;
+  }
   // The milestone is a journey too (one level deep). A broken one is dropped rather than losing the save.
   if (j.milestone !== undefined && depth === 0) {
     const m = readJourney(j.milestone, version, 1);
@@ -239,7 +292,7 @@ export function deserialise(text: string | null): SaveData | null {
   } catch {
     return null;
   }
-  if (!data || ![1, 2, SAVE_VERSION].includes(data.version)) return null;
+  if (!data || ![1, 2, 3, SAVE_VERSION].includes(data.version)) return null;
   const journey = readJourney(data.journey, data.version);
   if (!journey) return null;
   const v = data.view;
